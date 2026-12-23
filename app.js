@@ -2,6 +2,7 @@ import { accountPage } from "./account.js";
 import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
+import { diaryPostPage } from "./diary.js";
 import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
@@ -25,7 +26,8 @@ const accountViews = ["account", "messages", "admin"];
 const regionViews = ["regions", "region"];
 const shopViews = ["shops", "shop"];
 const columnViews = ["columns", "column"];
-const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...flowViews, ...accountViews, ...legalPages];
+const diaryViews = ["diarypost"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...legalPages];
 let storageUnavailable = false;
 
 function read(key) {
@@ -56,6 +58,8 @@ function readRoute() {
   const region = params.get("region");
   const shop = params.get("shop");
   const column = params.get("column");
+  const post = params.get("post");
+  const tab = params.get("tab");
   const district = params.get("district");
   const filter = params.get("filter");
   const period = params.get("period");
@@ -70,6 +74,8 @@ function readRoute() {
     region: /^[a-z-]{1,40}$/.test(region ?? "") ? region : null,
     shop: /^[a-z]+-[a-z0-9-]{1,40}$/.test(shop ?? "") ? shop : null,
     column: /^[a-z0-9-]{1,80}$/.test(column ?? "") ? column : null,
+    post: /^D-\d{3}$/.test(post ?? "") ? post : null,
+    tab: /^[a-z]{1,20}$/.test(tab ?? "") ? tab : null,
     district: /^[a-z-]{1,40}$/.test(district ?? "") ? district : null,
     period: rankingPeriods.includes(period) ? period : "today",
     target: params.get("target") === "shops" ? "shops" : "cast",
@@ -93,7 +99,7 @@ const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw:
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
   singleColumn: false, locating: false, geoStatus: "", castSort: "default" };
 
-function url(view, { area, cast, date, region, shop, column, district, query, filter, period, target, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -102,6 +108,8 @@ function url(view, { area, cast, date, region, shop, column, district, query, fi
   if (region) params.set("region", region);
   if (shop) params.set("shop", shop);
   if (column) params.set("column", column);
+  if (post) params.set("post", post);
+  if (view === "shop" && tab && tab !== "top") params.set("tab", tab);
   if (district) params.set("district", district);
   if (query) params.set("q", query);
   if (filter) params.set("filter", filter);
@@ -269,6 +277,7 @@ function innerPage(context) {
     </div></main>`;
   }
   if (view === "roster") return rosterPage(context);
+  if (view === "diarypost") return diaryPostPage(context);
   if (feedViews.includes(view)) return feedPage(context);
   if (regionViews.includes(view)) return regionPage(context);
   if (shopViews.includes(view)) return shopPage(context);
@@ -353,6 +362,14 @@ root.addEventListener("click", (event) => {
     loadData(true);
   } else if (action === "locate") {
     locate();
+  } else if (action === "favoriteToggle") {
+    const castId = control.dataset.cast;
+    if (/^FX-\d{3}$/.test(castId ?? "")) {
+      transact((state) => {
+        state.favorites = state.favorites.includes(castId)
+          ? state.favorites.filter((id) => id !== castId) : [...state.favorites, castId];
+      }).then(() => render(`[data-action="favoriteToggle"][data-cast="${castId}"]`));
+    }
   } else if (action === "homeFilters") {
     ui.filtersOpen = !ui.filtersOpen;
     control.setAttribute("aria-expanded", String(ui.filtersOpen));

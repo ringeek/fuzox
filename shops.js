@@ -185,6 +185,64 @@ function shopAccess(entry, context) {
       target="_blank" rel="noopener">Google Maps ›</a></p>` : ""}</section>`;
 }
 
+function shopFees(shop, context) {
+  const { lang, t } = context;
+  if (!shop.fees?.length) return "";
+  return `<section class="panel shop-fees"><h2>${t("shopFees")}</h2><table class="price-table"><tbody>
+    ${shop.fees.map(({ label, value }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
+      <td>${escape(value)}</td></tr>`).join("")}</tbody></table></section>`;
+}
+
+function shopOptions(shop, context) {
+  const { lang, t } = context;
+  if (!shop.options?.length) return "";
+  const note = localLabel(shop.optionsNote, lang);
+  return `<section class="panel shop-options"><h2>${t("shopOptions")}</h2>
+    ${shop.options.map(({ price, items }) => `<div class="option-tier">
+      <h3>${currency(price, lang)}</h3>
+      <ul class="cast-tags">${items.map((item) => `<li>${escape(item)}</li>`).join("")}</ul>
+    </div>`).join("")}
+    ${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>`;
+}
+
+function shopTravel(shop, context) {
+  const { lang, t } = context;
+  if (!shop.travel?.length) return "";
+  return `<section class="panel shop-travel"><h2>${t("shopTravel")}</h2><table class="price-table"><tbody>
+    ${shop.travel.map(({ price, areas }) => `<tr><th scope="row">${currency(price, lang)}</th>
+      <td>${areas.map(escape).join("、")}</td></tr>`).join("")}</tbody></table></section>`;
+}
+
+function shopEvents(shop, context) {
+  const { t } = context;
+  if (!shop.events?.length) return "";
+  return `<section class="panel shop-events"><h2>${t("shopEvents")}</h2>
+    ${shop.events.map((event) => `<article class="shop-event">
+      <h3>${escape(event.title)}</h3>
+      <p class="shop-prose shop-event-body">${escape(event.body)}</p>
+    </article>`).join("")}</section>`;
+}
+
+function shopNotices(shop, context) {
+  const { t } = context;
+  if (!shop.notices?.length) return "";
+  return `<section class="panel shop-notices"><h2>${t("shopNotices")}</h2>
+    <ul class="notice-list">${shop.notices.map((notice) => `<li>
+      <time datetime="${escape(notice.date.replaceAll("/", "-").replace(" ", "T"))}">${escape(notice.date)}</time>
+      <span>${escape(notice.title)}</span></li>`).join("")}</ul></section>`;
+}
+
+function shopTerms(shop, context) {
+  const { lang, t } = context;
+  const payment = localLabel(shop.paymentNote, lang);
+  const cancel = localLabel(shop.cancelPolicy, lang);
+  if (!payment && !cancel) return "";
+  return `<section class="panel shop-terms">
+    ${payment ? `<h2>${t("paymentMethod")}</h2><p class="shop-prose">${escape(payment)}</p>` : ""}
+    ${cancel ? `<h2>${t("shopCancelPolicy")}</h2><p class="shop-prose">${escape(cancel)}</p>` : ""}
+  </section>`;
+}
+
 function shopDetail(context) {
   const { shop, shops, members, day, t, lang, url, regionGroups, diary, reviews } = context;
   const entry = shops.find(({ id }) => id === shop);
@@ -204,32 +262,51 @@ function shopDetail(context) {
     [url("shops"), t("nationalShops")],
     [url("region", { region: entry.prefecture }), prefecture ? localLabel(prefecture.name, lang) : t("browseRegions")],
   ];
-  return `<main id="main" class="container content-page feed-container shop-page">
-    <nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}">${breadcrumb.map(([href, value]) =>
-      `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
-    ${pageTitle(title)}
-    ${shopHero(entry, photos, context)}
-    <section class="panel shop-profile">
-      <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
-        <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
-      ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
-    </section>
-    ${managerPicks(cast, context)}
-    ${availableNow(cast, context)}
-    ${shopRates(entry, context)}
-    ${shopBasics(entry, context)}
-    ${cast.length ? shopSchedule(onDuty, context) : ""}
-    <section class="region-list shop-cast">
+  const hasPrices = Boolean(shopRates(entry, context) || shopFees(entry, context) || shopOptions(entry, context)
+    || shopTravel(entry, context) || shopEvents(entry, context) || shopTerms(entry, context));
+  const tabs = [
+    ["top", t("shopTabTop"), true],
+    ["cast", t("shopTabCast"), cast.length > 0],
+    ["prices", t("shopTabPrices"), hasPrices],
+    ["reviews", t("shopReviews"), Boolean(reviews?.[entry.id]?.items?.length)],
+    ["diary", t("diary"), posts.length > 0],
+    ["access", t("shopTabAccess"), true],
+  ].filter(([, , show]) => show);
+  const active = tabs.some(([key]) => key === context.tab) ? context.tab : "top";
+  const tabBar = `<nav class="shop-tabs" aria-label="${t("shopTabTop")}">${tabs.map(([key, label]) =>
+    `<a href="${escape(url("shop", { shop: entry.id, tab: key }))}" data-route
+      ${active === key ? 'aria-current="page"' : ""}>${escape(label)}</a>`).join("")}</nav>`;
+  const castSection = `<section class="region-list shop-cast">
       <div class="section-heading-row"><h2>${t("shopCast")} <span class="directory-count shop-cast-count">${t("countCast", { count: cast.length })}</span>
         <span class="directory-count">${t("onDutyCount", { count: onDuty.length })}</span></h2>
         ${cast.length ? sortControl(context) : ""}</div>
       ${cast.length ? `<ul class="cast-grid">${sortCastEntries(cast, context.ui.castSort).map(({ member, shift }) =>
         castCard(member, shift, { ...context, bookingAlways: true, showDuty: true })).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalCast")}</p>`}
+    </section>`;
+  const sections = {
+    top: `${shopHero(entry, photos, context)}
+    <section class="panel shop-profile">
+      <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
+        <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
+      ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
     </section>
-    ${posts.length ? `<section class="region-list shop-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(posts, context, "h3")}</section>` : ""}
-    ${shopReviews(reviews?.[entry.id], context)}
-    ${shopAccess(entry, context)}
+    ${shopNotices(entry, context)}
+    ${managerPicks(cast, context)}
+    ${availableNow(cast, context)}`,
+    cast: `${cast.length ? shopSchedule(onDuty, context) : ""}${castSection}`,
+    prices: `${shopRates(entry, context)}${shopFees(entry, context)}${shopOptions(entry, context)}
+    ${shopTravel(entry, context)}${shopTerms(entry, context)}${shopEvents(entry, context)}`,
+    reviews: shopReviews(reviews?.[entry.id], context),
+    diary: posts.length ? `<section class="region-list shop-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(posts, context, "h3")}</section>` : "",
+    access: `${shopBasics(entry, context)}${shopAccess(entry, context)}`,
+  };
+  return `<main id="main" class="container content-page feed-container shop-page">
+    <nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}">${breadcrumb.map(([href, value]) =>
+      `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
+    ${pageTitle(title)}
+    ${tabBar}
+    ${sections[active]}
   </main>`;
 }
 

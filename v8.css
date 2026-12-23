@@ -1,0 +1,144 @@
+/* FUZOX v8: prefecture map overflow fix, card favorites, diary post page, shop tabs */
+
+/* ---------- Prefecture tile map: never exceed the viewport ---------- */
+.prefecture-map-section { max-width: 100%; }
+.prefecture-map {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+}
+.map-tile {
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 0;
+  letter-spacing: 0;
+}
+@media (max-width: 480px) {
+  .prefecture-map { gap: 2px; }
+  .map-tile {
+    min-height: 30px;
+    border-radius: 5px;
+    font-size: .5rem;
+  }
+}
+
+/* ---------- Favorite button on cast cards ---------- */
+.cast-card article { position: relative; }
+.fav-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(232, 62, 119, .35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: #c2265c;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 5px rgba(90, 10, 40, .18);
+}
+.fav-button span { transform: translateY(-1px); }
+.fav-button.is-active {
+  background: #ff5c93;
+  border-color: #e83e77;
+  color: #fff;
+}
+.fav-button:active { transform: scale(.92); }
+@media (hover: hover) {
+  .fav-button:hover { background: #ffd7e7; }
+  .fav-button.is-active:hover { background: #e83e77; }
+}
+
+/* ---------- Diary post page ---------- */
+.diary-more {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: .82rem;
+  font-weight: 700;
+  color: #d61c5b;
+  text-decoration: none;
+}
+.diary-post-page .diary-post h1 { margin: 6px 0 8px; line-height: 1.35; }
+.diary-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  margin-bottom: 12px;
+  font-size: .85rem;
+  color: var(--pink-ink, #a4133c);
+}
+.diary-post-meta a { color: #d61c5b; font-weight: 700; text-decoration: none; }
+.diary-post-photo { margin: 0 0 14px; border-radius: 12px; overflow: hidden; }
+.diary-post-photo img { display: block; width: 100%; height: auto; }
+.diary-post-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.8;
+  font-size: .95rem;
+}
+.diary-shift p { display: flex; gap: 12px; align-items: baseline; margin: 4px 0 0; }
+.diary-shift strong { color: #d61c5b; }
+.diary-cast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.diary-cast-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.diary-cast-link .photo { width: 64px; flex: none; border-radius: 10px; overflow: hidden; }
+.diary-cast-name { font-weight: 800; font-size: 1.05rem; }
+
+/* ---------- Shop tabs & full listing sections ---------- */
+.shop-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 16px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shop-tabs::-webkit-scrollbar { display: none; }
+.shop-tabs a {
+  flex: none;
+  padding: 7px 14px;
+  border: 1px solid #f0a8c4;
+  border-radius: 999px;
+  background: #fff;
+  color: #7a1030;
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shop-tabs a[aria-current="page"] {
+  background: #ff5c93;
+  border-color: #e83e77;
+  color: #fff;
+}
+.option-tier { margin-top: 10px; }
+.option-tier h3 { margin: 0 0 6px; color: #d61c5b; font-size: .95rem; }
+.option-tier .cast-tags { margin: 0; }
+.shop-event { padding: 10px 0; border-top: 1px solid #f6d3e0; }
+.shop-event:first-of-type { border-top: 0; padding-top: 2px; }
+.shop-event h3 { margin: 0 0 6px; font-size: .98rem; line-height: 1.45; }
+.shop-event-body { white-space: pre-wrap; word-break: break-word; margin: 0; }
+.notice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notice-list li { display: flex; gap: 10px; align-items: baseline; font-size: .88rem; }
+.notice-list time { flex: none; color: var(--pink-ink, #a4133c); font-weight: 700; font-size: .78rem; }
+.shop-terms h2:not(:first-child) { margin-top: 16px; }

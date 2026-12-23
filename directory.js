@@ -65,6 +65,12 @@ export function castCard(member, shift, context) {
         <p class="card-price">${fromPrice(member.prices, context)}</p>
       </div>
     </a>
+    <button type="button" class="fav-button${wallet.favorites.includes(member.id) ? " is-active" : ""}"
+      data-action="favoriteToggle" data-cast="${escape(member.id)}"
+      aria-pressed="${wallet.favorites.includes(member.id)}"
+      aria-label="${t(wallet.favorites.includes(member.id) ? "saved" : "save")} · ${escape(name)}">
+      <span aria-hidden="true">${wallet.favorites.includes(member.id) ? "♥" : "♡"}</span>
+    </button>
     ${canBook ? `<a class="card-book" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route>
       <span class="book-mark" aria-hidden="true">F</span>${t("book")}
     </a>` : ""}

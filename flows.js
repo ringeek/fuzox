@@ -1,5 +1,6 @@
 import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
 import { diaryFeed } from "./diary.js";
+import { tagLabel } from "./i18n.js";
 import { noPhoto } from "./directory.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
 import { drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
@@ -41,7 +42,7 @@ function profile(member, { t, lang }) {
   return `<section class="panel cast-profile"><h2>${t("profile")}</h2>
     ${intro ? `<p class="shop-prose muted">${escape(intro)}</p>` : ""}
     ${member.tags?.length ? `<ul class="cast-tags" aria-label="${t("castTags")}">
-      ${member.tags.map((tag) => `<li>${escape(tag)}</li>`).join("")}</ul>` : ""}
+      ${member.tags.map((tag) => `<li>${escape(tagLabel(tag, lang))}</li>`).join("")}</ul>` : ""}
     <table class="price-table"><tbody>
       ${Number.isInteger(member.age) ? `<tr><th scope="row">${t("castAge")}</th><td>${member.age}</td></tr>` : ""}
       <tr><th scope="row">${t("serviceArea")}</th><td>${t(member.area)}</td></tr>

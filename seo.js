@@ -4,10 +4,10 @@ import { prioritizeShops, shopPriceRange } from "./shops.js";
 export const publishedBase = "https://ringeek.github.io/fuzox/";
 export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods"];
 
-const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column" };
+const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column", diarypost: "post" };
 const pageLabels = {
   today: "meet", roster: "rosterTitle", regions: "browseRegions", shops: "nationalShops", columns: "columns",
-  ranking: "ranking", gacha: "gacha", diary: "diary", goods: "goods", messages: "messages", account: "account",
+  ranking: "ranking", gacha: "gacha", diary: "diary", diarypost: "diary", goods: "goods", messages: "messages", account: "account",
   points: "buyPoints", booking: "booking", admin: "admin", recruitment: "recruitment", partner: "partner",
   company: "company", terms: "terms", refunds: "refunds", disclosures: "disclosures",
 };
