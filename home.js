@@ -1,5 +1,5 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, dateLabel, escape, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
@@ -9,6 +9,52 @@ import { featuredShopSection } from "./shops.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting", "goods"];
+
+/* Deterministic shop mix for the home feed: shuffle inside each shop group
+   with a fixed seed, then deal the groups round-robin (featured shops first)
+   so casts from the same shop never cluster together. The order is stable
+   across reloads and publishes. */
+const featuredShopOrder = ["osaka-aiconnect", "osaka-aiconnect-umeda", "osaka-casabianca"];
+
+function spreadByShop(entries, context) {
+  let seed = 20261224;
+  const rand = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const groups = new Map();
+  for (const entry of entries) {
+    const key = entry.member.shopId ?? memberShop(entry.member, context.shops)?.id ?? entry.member.area ?? "";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  for (const group of groups.values()) {
+    for (let i = group.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rand() * (i + 1));
+      [group[i], group[j]] = [group[j], group[i]];
+    }
+  }
+  const queues = [...groups.entries()]
+    .sort(([a], [b]) => {
+      const rank = (key) => {
+        const index = featuredShopOrder.indexOf(key);
+        return index === -1 ? featuredShopOrder.length : index;
+      };
+      return rank(a) - rank(b);
+    })
+    .map(([, group]) => group);
+  const spread = [];
+  for (let added = true; added;) {
+    added = false;
+    for (const queue of queues) {
+      if (queue.length) {
+        spread.push(queue.shift());
+        added = true;
+      }
+    }
+  }
+  return spread;
+}
 
 const bannerTypes = {
   gacha: ["gachaTitle", "gachaCopy", "gacha"],
@@ -137,7 +183,8 @@ export function homeCards(context, selectedDay) {
     shooting: ({ member }) => member.features?.shooting,
     goods: ({ member }) => goodsCast.has(member.id),
   };
-  const filtered = filter ? eligible.filter(match[filter]) : eligible;
+  const ordered = spreadByShop(eligible, context);
+  const filtered = filter ? ordered.filter(match[filter]) : ordered;
   const cards = filtered.map(({ member, shift }) => castCard(member, shift, { ...context, selectedDay }));
   const count = `<strong class="directory-count">${t("count", { count: cards.length })}</strong>`;
   const chips = `<div class="filter-chips" aria-label="${t("filter")}">

@@ -1,0 +1,46 @@
+/* v10: still-photo tiles get a slow Ken Burns drift so they feel alive like
+   the video tiles. Display-only effect: the photos themselves are never
+   modified. Shorts photos animate only while their tile is on screen (the
+   .is-playing state the media observer already maintains); feed cast-card
+   photos drift continuously. Both stop under prefers-reduced-motion. */
+
+.clip-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: clip-kenburns 16s ease-in-out infinite alternate paused;
+  will-change: transform;
+}
+
+.is-playing .clip-photo { animation-play-state: running; }
+
+@keyframes clip-kenburns {
+  from { transform: scale(1.03) translate(0, 0); }
+  to { transform: scale(1.16) translate(-1.6%, 2.2%); }
+}
+
+.clip-tone-1 .clip-photo,
+.clip-tone-3 .clip-photo,
+.clip-tone-5 .clip-photo { animation-name: clip-kenburns-alt; }
+
+@keyframes clip-kenburns-alt {
+  from { transform: scale(1.15) translate(1.6%, -1%); }
+  to { transform: scale(1.04) translate(0, 1%); }
+}
+
+.cast-grid .photo-image {
+  animation: card-kenburns 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes card-kenburns {
+  from { transform: scale(1.02) translate(0, 0); }
+  to { transform: scale(1.1) translate(-1%, 1.4%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip-photo,
+  .cast-grid .photo-image { animation: none; }
+}

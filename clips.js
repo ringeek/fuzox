@@ -1,4 +1,4 @@
-import { assetURL, escape, fromPrice, icon, personName, rating, shopBracket } from "./components.js";
+import { assetURL, escape, fromPrice, icon, personName, photoSource, rating, shopBracket } from "./components.js";
 import { shiftForDate } from "./schedule.js";
 
 let viewport;
@@ -14,12 +14,16 @@ function clipName(clip, { members, lang }) {
 
 const hasVideo = (clip) => /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "");
 
-function clipVisual(clip) {
+function clipVisual(clip, member) {
   const video = hasVideo(clip)
     ? `<video data-src="${assetURL(`assets/shorts/${clip.video}`)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
+  const photoPath = !video && member ? photoSource(member.media?.photos?.[0]) : null;
+  const photoImg = photoPath
+    ? `<img class="clip-photo" src="${photoPath}" alt="" loading="lazy" aria-hidden="true">`
+    : "";
   return `<span class="clip-visual clip-tone-${Number(clip.tone) % 6}" aria-hidden="true">
-    <span class="clip-motion"></span>${video}
+    ${photoImg}<span class="clip-motion"></span>${video}
   </span>`;
 }
 
@@ -30,7 +34,7 @@ function clipTile(clip, context) {
   const range = shift ? `${shift.start}–${shift.end}` : context.t("off");
   return `<a class="short-card" href="${escape(context.url("detail", { cast: clip.cast }))}" data-route
     aria-label="${escape(context.t("shortFor", { name }))}">
-    ${clipVisual(clip)}
+    ${clipVisual(clip, member)}
     <span class="clip-caption">
       <span class="clip-line clip-line--head">${member?.area ? `<span class="area-pill">${escape(context.t(member.area))}</span>` : ""}<span class="clip-name">${escape(name)}</span>${member ? shopBracket(member, context) : ""}</span>
       ${member ? `<span class="clip-line clip-line--meta">${rating(member, context)}</span>
@@ -137,10 +141,10 @@ export function installMedia(root) {
 function reelMarkup(context) {
   const { t, feed, url } = context;
   return `<dialog class="reel-dialog" aria-label="${t("reel")}">
-    <div class="reel-track">${feed.shorts.map((clip) => `<section class="reel-slide">
-      ${clipVisual(clip)}
-      <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a>${(() => { const m = context.members?.find(({ id }) => id === clip.cast); return m ? shopBracket(m, context) : ""; })()}</span>
-    </section>`).join("")}</div>
+    <div class="reel-track">${feed.shorts.map((clip) => { const m = context.members?.find(({ id }) => id === clip.cast); return `<section class="reel-slide">
+      ${clipVisual(clip, m)}
+      <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a>${m ? shopBracket(m, context) : ""}</span>
+    </section>`; }).join("")}</div>
     <div class="reel-controls">
       <button type="button" data-action="reelClose" class="reel-close" aria-label="${t("close")}">×</button>
       <button type="button" data-action="reelPause" aria-label="${t("pause")}">${icon("pause")}</button>
