@@ -267,6 +267,8 @@ function mobileNav({ t, view, wallet }) {
 
 function innerPage(context) {
   const { t, copy, view, loadError } = context;
+  // v16: Cast Jobs (recruitment) is Japanese-only; other locales fall back to the feed.
+  if (view === "recruitment" && context.lang !== "ja") return feedPage({ ...context, view: "today" });
   if (legalPages.includes(view)) {
     return `<main id="main" class="container content-page">
       ${pageTitle(t(view))}<p class="legal-text">${escape(copy.legalPages[view])}</p>
