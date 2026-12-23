@@ -207,7 +207,16 @@ function startViewerAuto() {
 
 function openViewer(control, context) {
   const posts = viewerPosts(context);
-  if (!posts.length || activeViewer) return;
+  if (!posts.length) return;
+  if (activeViewer) {
+    if (activeViewer.dialog.isConnected) return;
+    /* Navigating via a link inside the viewer re-renders the app, which
+       removes the dialog without firing its close event. Drop the stale
+       state so the viewer can be opened again. */
+    stopViewerAuto();
+    document.body.classList.remove("diary-viewer-open");
+    activeViewer = null;
+  }
   const index = Math.max(0, posts.findIndex(({ id }) => id === control.dataset.post));
   control.closest("#app").insertAdjacentHTML("beforeend", viewerMarkup(context));
   const dialog = document.querySelector(".diary-viewer");
