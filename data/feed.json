@@ -71,6 +71,12 @@
       "cast": "FX-046",
       "tone": 5,
       "video": null
+    },
+    {
+      "id": "SC-013",
+      "cast": "FX-082",
+      "tone": 0,
+      "video": "SC-013.mp4"
     }
   ],
   "banners": [
