@@ -88,6 +88,7 @@ function readRoute() {
 const savedRegion = read(geoKey);
 let preferredRegion = areas.includes(savedRegion) ? savedRegion : defaultRegion;
 let route = readRoute();
+let diaryAutoPending = route.view === "diary";
 let stage = read(ageKey) === "confirmed" ? "admitted" : "gate";
 let wallet = readWallet(read(walletKey));
 let memoryWallet = false;
@@ -162,6 +163,8 @@ function go(address, focus = "#page-title") {
   if (address !== location.pathname + location.search) history.pushState(null, "", address);
   const previous = route;
   route = readRoute();
+  if (route.view === "diary" && previous.view !== "diary") diaryAutoPending = true;
+  if (route.view !== "diary") diaryAutoPending = false;
   if (route.lang !== previous.lang) write(langKey, route.lang);
   if (route.view !== "gacha") ui.lastDraw = false;
   if (route.view !== previous.view || route.cast !== previous.cast) {
@@ -299,6 +302,13 @@ function render(focus) {
   updateSEO(current, root);
   lastHomeList = data && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
   installMedia(root);
+  if (diaryAutoPending && stage === "admitted" && current.view === "diary") {
+    const opener = root.querySelector('[data-action="diaryViewerOpen"]');
+    if (opener) {
+      diaryAutoPending = false;
+      diaryAction("diaryViewerOpen", opener, current);
+    }
+  }
   const chat = root.querySelector(".chat-log");
   if (chat) chat.scrollTop = chat.scrollHeight;
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
@@ -466,6 +476,8 @@ window.addEventListener("popstate", () => {
   cancelDraw(ui);
   const previous = route;
   route = readRoute();
+  if (route.view === "diary" && previous.view !== "diary") diaryAutoPending = true;
+  if (route.view !== "diary") diaryAutoPending = false;
   if (route.view !== previous.view) ui.notice = "";
   if (route.view !== "gacha") ui.lastDraw = false;
   ui.slide = 0;
