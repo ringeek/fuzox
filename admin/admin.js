@@ -1,4 +1,7 @@
 /* FUZOX 店舗管理画面（店舗側・フロントのみ・実バックエンドなし）
+   - v23: 売上・アナリティクス（サンプル系列＋実データ集計と改善ヒント）、違反通報、
+     運営への相談チャットを追加。通報・相談は /owner/ と同じ localStorage キー
+     （fuzox.support.*）で同一ブラウザ内に限り共有される疑似連携。
    - v22: 管理画面を2系統に分離。本画面は「店舗側」で、ログインで選んだ1店舗に固定され、
      他店への切替はできない（店舗を変える場合はログアウト→再ログイン）。
      FUZOX運営側の全体管理は別系統の /owner/（運営コンソール）で行う。
@@ -13,13 +16,15 @@ const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
 const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
 const LS_API = "fuzox.admin.apiLink.v1";
+const LS_REPORTS = "fuzox.support.reports.v1";
+const LS_THREADS = "fuzox.support.threads.v1";
 const SS_SESSION = "fuzox.admin.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const root = document.getElementById("admin-root");
-const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "dashboard", shiftBase: null, shiftSelected: {}, shiftQuery: "" };
+const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "dashboard", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review" };
 const STATUS_LABELS = { available: "受付中", withGuest: "接客中", booked: "予約優先" };
 const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -157,12 +162,15 @@ function renderLogin(error = "") {
 /* ---------- 共通レイアウト ---------- */
 const NAV = [
   ["dashboard", "ダッシュボード"],
+  ["analytics", "売上・アナリティクス"],
   ["shop", "店舗情報の編集"],
   ["casts", "キャスト管理"],
   ["shifts", "出勤管理"],
   ["diary", "写メ日記"],
   ["reviews", "口コミ"],
   ["bookings", "予約一覧"],
+  ["report", "違反通報"],
+  ["support", "運営への相談"],
   ["api", "API連携設定"],
 ];
 function renderApp() {
@@ -188,8 +196,8 @@ function renderApp() {
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.shopId = null; renderLogin(); });
   const content = document.getElementById("admin-content");
-  content.classList.toggle("wide", state.view === "shifts");
-  ({ dashboard: viewDashboard, shop: viewShop, casts: viewCasts, shifts: viewShifts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings, api: viewApi }[state.view] || viewDashboard)(content, cur);
+  content.classList.toggle("wide", state.view === "shifts" || state.view === "analytics");
+  ({ dashboard: viewDashboard, analytics: viewAnalytics, shop: viewShop, casts: viewCasts, shifts: viewShifts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings, report: viewReport, support: viewSupport, api: viewApi }[state.view] || viewDashboard)(content, cur);
 }
 
 /* ---------- ダッシュボード ---------- */
@@ -612,7 +620,333 @@ function viewApi(el, cur) {
   });
 }
 
+/* ---------- 通報・相談の共有ストレージ（v23） ----------
+   /owner/ と同じキーを使うことで、同一ブラウザ内では店舗側の送信が運営側の受信箱に表示される。
+   実サーバーは無いため、別端末・別ブラウザとは共有されない（画面内に注記）。 */
+function loadReports() { const v = loadJSON(LS_REPORTS, []); return Array.isArray(v) ? v : []; }
+function saveReports(list) { saveJSON(LS_REPORTS, list); }
+function loadThreads() { const v = loadJSON(LS_THREADS, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+function saveThreads(t) { saveJSON(LS_THREADS, t); }
+function fmtDateTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+const REPORT_TYPES = { review: "口コミ", cast: "キャスト情報", other: "その他" };
+const REPORT_REASONS = ["虚偽情報", "権利侵害", "不適切な表現", "その他"];
+const AUTO_REPLY_TEXT = "お問い合わせありがとうございます。FUZOX運営です。内容を確認のうえ、営業時間内（10:00〜19:00）に担当者より回答いたします。違反など緊急のご用件は、優先して確認しています。";
+
+/* ---------- アナリティクス（v23） ----------
+   売上・PV・決済は実測データが存在しないため、店舗IDと日付から決定的に生成するサンプル系列で表示する
+   （同じ店舗・同じ日付では常に同じ値。画面内にサンプル表示の注記を必須とする）。
+   口コミ・日記・お気に入り・予約（このブラウザ内）は実データ集計。 */
+function seedHash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shopTicket(shop, casts) {
+  const course = Number(shop.prices && shop.prices.course);
+  const nomination = Number(shop.prices && shop.prices.nomination) || 0;
+  if (Number.isFinite(course) && course > 0) return course + nomination;
+  const castPrices = casts.map((c) => Number(c.prices && c.prices.course)).filter((n) => Number.isFinite(n) && n > 0);
+  if (castPrices.length) return Math.round(castPrices.reduce((a, b) => a + b, 0) / castPrices.length);
+  return 12000;
+}
+function analyticsSeries(shop, casts) {
+  const shopRnd = mulberry32(seedHash("fuzox-analytics:" + shop.id));
+  const actSum = casts.reduce((a, c) => a + (Number(c.activity && c.activity.week) || 0), 0);
+  const weeklyBase = actSum > 0 ? actSum : Math.max(1, casts.length) * 320;
+  const dailyBase = Math.max(30, weeklyBase / 7);
+  const cvrBase = 0.006 + shopRnd() * 0.008;
+  const cardRatio = 0.45 + shopRnd() * 0.25;
+  const ticket = shopTicket(shop, casts);
+  const dowFactor = [0.82, 0.78, 0.8, 0.86, 0.95, 1.18, 1.3];
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const date = addDays(new Date(), -i);
+    const rnd = mulberry32(seedHash("fuzox-analytics:" + shop.id + ":" + dateKeyOf(date)));
+    const pv = Math.round(dailyBase * dowFactor[date.getDay()] * (0.85 + rnd() * 0.3));
+    const bookings = Math.max(0, Math.round(pv * cvrBase * (0.8 + rnd() * 0.45)));
+    const dayTicket = ticket * (0.94 + rnd() * 0.12);
+    const sales = Math.round(bookings * dayTicket);
+    const cardCount = Math.min(bookings, Math.round(bookings * cardRatio * (0.9 + rnd() * 0.2)));
+    const cardSales = Math.round(sales * cardRatio * (0.95 + rnd() * 0.1));
+    days.push({ date, pv, bookings, sales, cardCount, cardSales });
+  }
+  return { days, cardRatio, ticket };
+}
+function castAttention(c) {
+  const w = Number(c.activity && c.activity.week);
+  if (Number.isFinite(w) && w > 0) return w;
+  return (Number(c.rating) || 0) * 20 + (Number(c.reviewCount) || 0) * 5 + 30;
+}
+function seriesChartSVG(days) {
+  const W = 680, H = 230, PL = 8, PR = 8, PT = 14, PB = 24;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const maxSales = Math.max(1, ...days.map((d) => d.sales));
+  const maxPv = Math.max(1, ...days.map((d) => d.pv));
+  const maxBk = Math.max(1, ...days.map((d) => d.bookings));
+  const x = (i) => PL + (days.length <= 1 ? iw / 2 : (i / (days.length - 1)) * iw);
+  const yS = (v) => PT + ih - (v / maxSales) * ih;
+  const yP = (v) => PT + ih - (v / maxPv) * ih;
+  const yB = (v) => PT + ih - (v / maxBk) * ih;
+  const bw = Math.max(3, (iw / days.length) * 0.62);
+  const bars = days.map((d, i) => `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${yS(d.sales).toFixed(1)}" width="${bw.toFixed(1)}" height="${(PT + ih - yS(d.sales)).toFixed(1)}" rx="2" fill="#d6336c" opacity="0.85"><title>${d.date.getMonth() + 1}/${d.date.getDate()} 売上 ${yen(d.sales)}</title></rect>`).join("");
+  const line = (fn, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="2" ${dash ? `stroke-dasharray="5 3"` : ""} points="${days.map((d, i) => x(i).toFixed(1) + "," + fn(d).toFixed(1)).join(" ")}"/>`;
+  const dots = days.map((d, i) => `<circle cx="${x(i).toFixed(1)}" cy="${yB(d.bookings).toFixed(1)}" r="2.4" fill="#b8860b"><title>${d.date.getMonth() + 1}/${d.date.getDate()} 予約 ${d.bookings}件</title></circle>`).join("");
+  const step = days.length > 10 ? 5 : 1;
+  const labels = days.map((d, i) => (i % step === 0 || i === days.length - 1) ? `<text x="${x(i).toFixed(1)}" y="${H - 6}" font-size="10" fill="#7a7186" text-anchor="middle">${d.date.getMonth() + 1}/${d.date.getDate()}</text>` : "").join("");
+  return `<svg class="ana-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="売上・PV・予約の推移グラフ">
+    <line x1="${PL}" y1="${PT + ih}" x2="${W - PR}" y2="${PT + ih}" stroke="#e3dde9"/>
+    ${bars}${line((d) => yP(d.pv), "#22304a")}${line((d) => yB(d.bookings), "#b8860b", true)}${dots}${labels}
+  </svg>
+  <div class="ana-legend"><span><i style="background:#d6336c"></i>売上（棒）</span><span><i style="background:#22304a"></i>PV（線）</span><span><i style="background:#b8860b"></i>予約（破線）</span><span class="hint">各系列は目盛りを自動調整しています</span></div>`;
+}
+function diaryDateValue(str) {
+  const m = String(str || "").match(/(\d{1,2})\/(\d{1,2})/);
+  return m ? Number(m[1]) * 100 + Number(m[2]) : 0;
+}
+function buildHints(cur, casts) {
+  const hints = [];
+  const names = (list) => list.slice(0, 5).map((c) => esc(ja(c.name, c.id))).join("、") + (list.length > 5 ? " ほか" + (list.length - 5) + "名" : "");
+  const fewPhotos = casts.filter((c) => ((c.media && c.media.photos) || []).length <= 1);
+  if (fewPhotos.length) hints.push({ title: "写真が少ないキャストが " + fewPhotos.length + " 名います", body: "写真が0〜1枚のキャスト：" + names(fewPhotos) + "。写真を追加すると、プロフィールの閲覧や予約につながりやすくなります。" });
+  const diary = shopDiary(cur.base.id);
+  const postedIds = new Set(diary.all.map((d) => d.castId).filter(Boolean));
+  const noDiary = casts.filter((c) => !postedIds.has(c.id));
+  if (noDiary.length) hints.push({ title: "写メ日記の投稿がまだ無いキャストが " + noDiary.length + " 名います", body: "未投稿のキャスト：" + names(noDiary) + "。日記は新着表示や検索で見つけてもらうきっかけになります。週に数回の投稿から始めてみてください。" });
+  const weights = casts.map(castAttention).sort((a, b) => a - b);
+  const median = weights.length ? weights[Math.floor(weights.length / 2)] : 0;
+  const hiddenGems = casts.filter((c) => (Number(c.rating) || 0) >= 4.7 && castAttention(c) < median);
+  if (hiddenGems.length) hints.push({ title: "評価が高いのに注目度が低いキャストが " + hiddenGems.length + " 名います", body: "★4.7以上で、注目度（公開データの人気指標）が店舗中央値を下回るキャスト：" + names(hiddenGems) + "。日記の投稿や写真の追加で露出を増やすと、実力に見合った閲覧が期待できます。" });
+  const noReviews = casts.filter((c) => (Number(c.reviewCount) || 0) === 0);
+  if (noReviews.length) hints.push({ title: "口コミがまだ付いていないキャストが " + noReviews.length + " 名います", body: "対象：" + names(noReviews) + "。口コミは予約前の不安を下げる材料になります。利用後のお客様への声かけを検討してみてください。" });
+  const workingNoPhoto = casts.filter((c) => isWorkingToday(c) && ((c.media && c.media.photos) || []).length === 0);
+  if (workingNoPhoto.length) hints.push({ title: "本日出勤なのに写真が無いキャストが " + workingNoPhoto.length + " 名います", body: "対象：" + names(workingNoPhoto) + "。本日出勤の一覧で写真が無いと選ばれにくくなります。優先して写真を用意してください。" });
+  return hints;
+}
+function viewAnalytics(el, cur) {
+  const shop = cur.base;
+  const casts = shopCasts(shop.id);
+  const { days } = analyticsSeries(shop, casts);
+  const range = state.analyticsRange === 30 ? 30 : 7;
+  const shown = days.slice(-range);
+  const today = days[days.length - 1];
+  const monthDays = days.filter((d) => d.date.getMonth() === new Date().getMonth());
+  const monthSales = monthDays.reduce((a, d) => a + d.sales, 0);
+  const cvr = today.pv ? (today.bookings / today.pv) * 100 : 0;
+  const rev = shopReviews(shop.id);
+  const diary = shopDiary(shop.id);
+  let wallet = null;
+  try { wallet = JSON.parse(localStorage.getItem(WALLET_KEY)); } catch { wallet = null; }
+  const castIds = new Set(casts.map((c) => c.id));
+  const favCount = wallet && Array.isArray(wallet.favorites) ? wallet.favorites.filter((id) => castIds.has(id)).length : 0;
+  const bookingsReal = shopReservations(shop.id);
+  const bookingsRealTotal = bookingsReal.reduce((a, r) => a + (Number(r.price || r.total) || 0), 0);
+  const pv7 = days.slice(-7).reduce((a, d) => a + d.pv, 0);
+  const bk7 = days.slice(-7).reduce((a, d) => a + d.bookings, 0);
+  const wSum = casts.reduce((a, c) => a + castAttention(c), 0) || 1;
+  const castRows = casts.map((c) => ({
+    c,
+    pv: Math.round(pv7 * castAttention(c) / wSum),
+    bk: Math.round(bk7 * castAttention(c) / wSum),
+    photos: ((c.media && c.media.photos) || []).length,
+  })).sort((a, b) => b.pv - a.pv).slice(0, 10);
+  const hints = buildHints(cur, casts);
+  const sampleBadge = `<span class="badge gray">サンプル</span>`;
+  const realBadge = `<span class="badge ok">実データ</span>`;
+  el.innerHTML = `<h2>売上・アナリティクス</h2>
+  <p class="notice"><strong>アナリティクスはサンプル表示です（実測連携後に実データへ切替）。</strong>売上・PV・クレカ決済・推移グラフ・キャスト別PV/予約は、実測データがまだ無いため、店舗データから生成したサンプル系列で表示しています（同じ店舗では常に同じ値になります）。口コミ・日記・お気に入り・予約（このブラウザ内）は実データの集計です。</p>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">${yen(today.sales)}</div><div class="lbl">本日の売上 ${sampleBadge}</div></div>
+    <div class="stat-card"><div class="num">${yen(monthSales)}</div><div class="lbl">今月の売上（当月分） ${sampleBadge}</div></div>
+    <div class="stat-card"><div class="num">${today.pv.toLocaleString("ja-JP")}</div><div class="lbl">本日の店舗ページPV ${sampleBadge}</div></div>
+    <div class="stat-card"><div class="num">${today.bookings}<span class="unit">件</span></div><div class="lbl">本日の予約 ${sampleBadge}</div></div>
+    <div class="stat-card"><div class="num">${cvr.toFixed(2)}<span class="unit">%</span></div><div class="lbl">コンバージョン率（PV→予約） ${sampleBadge}</div></div>
+    <div class="stat-card"><div class="num">${today.cardCount}<span class="unit">件</span></div><div class="lbl">本日のクレカ決済（${yen(today.cardSales)}・全体の${today.bookings ? Math.round(today.cardCount / today.bookings * 100) : 0}%） ${sampleBadge}</div></div>
+  </div>
+  <div class="stat-grid" style="margin-top:12px">
+    <div class="stat-card"><div class="num">${rev.count || rev.items.length}<span class="unit">件</span></div><div class="lbl">口コミ数（平均 ★ ${rev.rating ? Number(rev.rating).toFixed(1) : "—"}） ${realBadge}</div></div>
+    <div class="stat-card"><div class="num">${diary.all.length}<span class="unit">件</span></div><div class="lbl">写メ日記 投稿数 ${realBadge}</div></div>
+    <div class="stat-card"><div class="num">${favCount}<span class="unit">件</span></div><div class="lbl">お気に入り追加数（このブラウザ） ${realBadge}</div></div>
+    <div class="stat-card"><div class="num">${bookingsReal.length}<span class="unit">件</span></div><div class="lbl">予約数（このブラウザ内${bookingsRealTotal ? "・" + yen(bookingsRealTotal) : ""}） ${realBadge}</div></div>
+  </div>
+  <h3>推移（売上・PV・予約）</h3>
+  <div class="panel">
+    <div class="ana-toggle">
+      <button class="btn ${range === 7 ? "" : "sub"}" data-range="7">直近7日</button>
+      <button class="btn ${range === 30 ? "" : "sub"}" data-range="30">直近30日</button>
+      <span class="hint">期間合計：売上 ${yen(shown.reduce((a, d) => a + d.sales, 0))} ／ PV ${shown.reduce((a, d) => a + d.pv, 0).toLocaleString("ja-JP")} ／ 予約 ${shown.reduce((a, d) => a + d.bookings, 0)}件（すべてサンプル）</span>
+    </div>
+    ${seriesChartSVG(shown)}
+  </div>
+  <h3>キャスト別ランキング（直近7日）</h3>
+  <div class="panel">
+    <p class="hint" style="margin:0 0 10px">PV・予約はサンプル系列の7日合計を、公開データの人気指標（アクセス指標）でキャスト別に配分した推定値です。評価・口コミ数・写真枚数は実データです。</p>
+    ${castRows.length ? `<table class="list"><thead><tr><th>#</th><th>キャスト</th><th>PV（推定）</th><th>予約（推定）</th><th>評価</th><th>口コミ</th><th>写真</th></tr></thead><tbody>
+    ${castRows.map((r, i) => `<tr>
+      <td><strong>${i + 1}</strong></td>
+      <td><span class="cast-cell">${castPhoto(r.c) ? `<img src="${esc(castPhoto(r.c))}" alt="">` : ""}<span><strong>${esc(ja(r.c.name, r.c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(r.c.id)}</span></span></span></td>
+      <td>${r.pv.toLocaleString("ja-JP")}</td>
+      <td>${r.bk}件</td>
+      <td>★ ${r.c.rating ?? "—"}</td>
+      <td>${r.c.reviewCount ?? 0}件</td>
+      <td>${r.photos}枚</td>
+    </tr>`).join("")}
+    </tbody></table>` : `<p class="empty">キャストデータがありません。</p>`}
+  </div>
+  <h3>改善のヒント（実データから算出）</h3>
+  <div class="panel">
+    ${hints.length ? hints.map((h) => `<div class="hint-item"><strong>${esc(h.title)}</strong><p>${esc(h.body)}</p></div>`).join("") : `<p class="empty">現在、改善ヒントに該当する項目はありません。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-range]").forEach((b) => b.addEventListener("click", () => { state.analyticsRange = Number(b.dataset.range); renderApp(); }));
+}
+
+/* ---------- 違反通報（v23） ---------- */
+function viewReport(el, cur) {
+  const shop = cur.base;
+  const rev = shopReviews(shop.id);
+  const casts = shopCasts(shop.id);
+  const mine = loadReports().filter((r) => r.shopId === shop.id);
+  const targetField = () => {
+    if (state.reportType === "review") {
+      return `<div class="field wide"><label>対象の口コミ</label><select name="targetIdx">
+        <option value="">選択してください</option>
+        ${rev.items.map((r, i) => `<option value="${i}">★${r.score ? Number(r.score).toFixed(1) : "—"}「${esc(String(r.title || "").slice(0, 30))}」${esc(r.reviewer || "")}（${esc(r.date || "")}）</option>`).join("")}
+      </select></div>`;
+    }
+    if (state.reportType === "cast") {
+      return `<div class="field wide"><label>対象のキャスト</label><select name="targetCast">
+        <option value="">選択してください</option>
+        ${casts.map((c) => `<option value="${esc(c.id)}">${esc(ja(c.name, c.id))}（${esc(c.id)}）</option>`).join("")}
+      </select></div>`;
+    }
+    return `<div class="field wide"><label>対象（自由記入）</label><input name="targetText" placeholder="対象のページや内容を記入してください"></div>`;
+  };
+  el.innerHTML = `<h2>違反通報</h2>
+  <p class="notice">不適切な口コミや情報の誤りなどを見つけた場合は、こちらからFUZOX運営へ通報できます。送信した通報は下の一覧で状態を確認できます。通報データはこのブラウザ内（localStorage）に保存され、同じブラウザの運営コンソール（/owner/）の受信箱に表示されます（同一ブラウザ内での疑似連携です）。</p>
+  <form class="panel" id="report-form">
+    <div class="form-grid">
+      <div class="field"><label>対象種別</label><select name="type" id="report-type">
+        ${Object.entries(REPORT_TYPES).map(([v, l]) => `<option value="${v}" ${state.reportType === v ? "selected" : ""}>${l}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>理由カテゴリ</label><select name="reason">
+        ${REPORT_REASONS.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+      </select></div>
+      <span id="report-target" style="display:contents">${targetField()}</span>
+      <div class="field wide"><label>詳細</label><textarea name="detail" required placeholder="具体的な内容を記入してください（どの部分が、どのように問題か）"></textarea></div>
+    </div>
+    <button class="btn" type="submit">運営へ通報する</button><span class="saved-flash" id="report-flash"></span>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">送信した通報（全 ${mine.length} 件）</h3>
+  ${mine.length ? mine.map((r) => `<div class="review-item">
+      <span class="badge ${r.status === "対応済み" ? "ok" : ""}">${esc(r.status || "受付済み")}</span>
+      <strong>${esc(REPORT_TYPES[r.type] || r.type)}／${esc(r.reason)}</strong>
+      <div class="meta">${esc(fmtDateTime(r.createdAt))}${r.targetLabel ? " ・ 対象：" + esc(r.targetLabel) : ""}</div>
+      <p style="margin:6px 0 0">${esc(r.detail || "")}</p>
+      ${r.ownerNote ? `<p style="margin:6px 0 0"><span class="badge gray">運営メモ</span> ${esc(r.ownerNote)}</p>` : ""}
+    </div>`).join("") : `<p class="empty">まだ通報はありません。</p>`}
+  </div>`;
+  document.getElementById("report-type").addEventListener("change", (e) => {
+    state.reportType = e.target.value;
+    document.getElementById("report-target").innerHTML = targetField();
+  });
+  document.getElementById("report-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const type = String(fd.get("type") || "other");
+    let targetLabel = "";
+    if (type === "review") {
+      const idx = fd.get("targetIdx");
+      const item = idx === "" || idx === null ? null : rev.items[Number(idx)];
+      if (!item) { document.getElementById("report-flash").textContent = "対象の口コミを選択してください"; return; }
+      targetLabel = "口コミ：★" + (item.score ? Number(item.score).toFixed(1) : "—") + "「" + String(item.title || "") + "」" + (item.reviewer || "") + "（" + (item.date || "") + "）";
+      var targetKey = shop.id + "#" + Number(idx);
+    } else if (type === "cast") {
+      const cid = String(fd.get("targetCast") || "");
+      const cast = casts.find((c) => c.id === cid);
+      if (!cast) { document.getElementById("report-flash").textContent = "対象のキャストを選択してください"; return; }
+      targetLabel = "キャスト：" + ja(cast.name, cast.id) + "（" + cast.id + "）";
+      var targetKey = "cast:" + cid;
+    } else {
+      targetLabel = String(fd.get("targetText") || "").trim();
+      var targetKey = "";
+    }
+    const detail = String(fd.get("detail") || "").trim();
+    if (!detail) { document.getElementById("report-flash").textContent = "詳細を入力してください"; return; }
+    const all = loadReports();
+    all.unshift({
+      id: "R-" + Date.now().toString(36), shopId: shop.id, shopName: ja(shop.name, shop.id),
+      type, reason: String(fd.get("reason") || "その他"), detail,
+      targetKey: targetKey || "", targetLabel,
+      createdAt: new Date().toISOString(), status: "受付済み", ownerNote: "",
+    });
+    saveReports(all);
+    renderApp();
+  });
+}
+
+/* ---------- 運営への相談チャット（v23） ---------- */
+function threadOf(shopId) {
+  const all = loadThreads();
+  if (!all[shopId]) all[shopId] = { messages: [], autoDone: false };
+  return { all, thread: all[shopId] };
+}
+function viewSupport(el, cur) {
+  const shop = cur.base;
+  const { thread } = threadOf(shop.id);
+  const bubble = (m) => {
+    if (m.from === "auto") return `<div class="chat-row center"><div class="chat-sys"><strong>運営からの自動返信</strong><br>${esc(m.text)}<div class="chat-time">${esc(fmtDateTime(m.at))}</div></div></div>`;
+    const mine = m.from === "shop";
+    return `<div class="chat-row ${mine ? "mine" : "theirs"}">
+      ${mine ? "" : `<div class="chat-who">FUZOX運営</div>`}
+      <div class="chat-bubble ${mine ? "mine" : "theirs"}">${esc(m.text)}<div class="chat-time">${esc(fmtDateTime(m.at))}</div></div>
+    </div>`;
+  };
+  el.innerHTML = `<h2>運営への相談</h2>
+  <div class="panel chat-panel">
+    <div class="chat-log" id="chat-log">
+      ${thread.messages.length ? thread.messages.map(bubble).join("") : `<p class="empty">まだメッセージはありません。料金・表示・データの修正依頼など、運営への相談はこちらから送れます。</p>`}
+    </div>
+    <form class="chat-form" id="chat-form">
+      <textarea id="chat-input" rows="2" placeholder="運営への相談内容を入力" required></textarea>
+      <button class="btn" type="submit">送信</button>
+    </form>
+    <p class="hint" style="margin:10px 0 0">※ この相談チャットは現在、同一ブラウザ内での疑似連携です。運営からの返信は、このブラウザで運営コンソール（/owner/）から行われたものが表示されます。</p>
+  </div>`;
+  const log = document.getElementById("chat-log");
+  if (log) log.scrollTop = log.scrollHeight;
+  document.getElementById("chat-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chat-input");
+    const text = input.value.trim();
+    if (!text) return;
+    const { all, thread: th } = threadOf(shop.id);
+    th.messages.push({ from: "shop", text, at: new Date().toISOString() });
+    const hasOwner = th.messages.some((m) => m.from === "owner");
+    if (!hasOwner && !th.autoDone) {
+      th.messages.push({ from: "auto", text: AUTO_REPLY_TEXT, at: new Date().toISOString() });
+      th.autoDone = true;
+    }
+    saveThreads(all);
+    renderApp();
+  });
+}
+
 /* ---------- 起動 ---------- */
+/* 別タブの運営コンソールで返信・状態変更があった場合に、開いている画面へ反映する */
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => {
+  if ((e.key === LS_THREADS || e.key === LS_REPORTS) && state.shopId) renderApp();
+});
 (async function init() {
   try {
     const [shops, casts, diary, reviews] = await Promise.all([
