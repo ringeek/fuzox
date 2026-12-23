@@ -1,0 +1,94 @@
+[
+  {
+    "id": "CL-001",
+    "slug": "first-time-guide-japan-nightlife",
+    "category": {
+      "en": "Guide",
+      "ja": "ガイド"
+    },
+    "title": {
+      "en": "First Time in Japan? A Beginner's Guide to Booking a Companion Service",
+      "ja": "初めてでも安心。日本の出張型サービス予約ガイド"
+    },
+    "description": {
+      "en": "How booking works in Japan — choosing a cast, flat pricing, hotel delivery, and payment — explained step by step for first-time visitors.",
+      "ja": "キャストの選び方、一律料金の見方、ホテルへの呼び方、支払いまで。初めての人向けに手順をまとめました。"
+    },
+    "body": {
+      "en": [
+        "Booking a companion service in Japan is simpler than it looks, even if you don't speak Japanese. This guide walks through the whole flow.",
+        "1) Browse casts working today. Check ratings, review counts, and the earliest available time on each profile.",
+        "2) Pick a course. Prices on FUZOX are flat by course length, so the price you see is the price you pay — no area surcharges.",
+        "3) Choose your payment method. Credit card and cash are both accepted.",
+        "4) Meet at your hotel or a love hotel. Your cast arrives at the agreed time; just be ready to answer the door.",
+        "Tips: book a little ahead on weekends, keep your phone reachable, and use the in-app messages if you are running late."
+      ],
+      "ja": [
+        "日本語が話せなくても、日本での予約は思ったより簡単です。流れを順に説明します。",
+        "1）本日出勤のキャストから選ぶ。各プロフィールの評価・口コミ件数・最短の対応時間を確認。",
+        "2）コースを選ぶ。FUZOXはコース時間ごとの一律料金なので、表示価格がそのまま支払額。エリアによる追加料金なし。",
+        "3）支払い方法を選ぶ。クレジットカードと現金の両方に対応。",
+        "4）ホテルで待ち合わせ。約束の時間にキャストが到着するので、ドアを開けられる状態で待つだけ。",
+        "コツ：週末は少し早めの予約、電話に出られる状態にしておくこと、遅れそうな時はアプリ内メッセージで連絡を。"
+      ]
+    }
+  },
+  {
+    "id": "CL-002",
+    "slug": "flat-pricing-explained",
+    "category": {
+      "en": "Pricing",
+      "ja": "料金"
+    },
+    "title": {
+      "en": "Flat Pricing Explained: What You Pay and What You Don't",
+      "ja": "一律料金の仕組み。払うもの・払わないもの"
+    },
+    "description": {
+      "en": "No dispatch fees by area, no surprise charges. A clear breakdown of how flat pricing works on FUZOX.",
+      "ja": "エリア別の派遣料なし、後からの追加請求なし。一律料金の中身を分かりやすく解説します。"
+    },
+    "body": {
+      "en": [
+        "Many services in Japan add fees on top of the listed price — dispatch charges that change by area, late-night surcharges, nomination fees. FUZOX uses flat pricing instead: each course has one price, shown before you book.",
+        "What is included: the course fee for the full duration you selected.",
+        "What is not included: hotel costs, and any optional extras you agree on in advance — these are always shown before confirmation, never added afterwards.",
+        "If a price ever looks different at confirmation, don't complete the booking — contact support through the app first."
+      ],
+      "ja": [
+        "日本のサービスでは、表示価格にエリア別の派遣料や深夜料金、指名料が後から乗ることが少なくありません。FUZOXはその代わりに一律料金を採用し、コースごとに予約前に分かる1つの価格で提示します。",
+        "含まれるもの：選択したコース時間分の料金。",
+        "含まれないもの：ホテル代と、事前に合意したオプションのみ。これらは必ず確定前に表示され、後から追加されることはありません。",
+        "確認画面で価格が違って見えたら、予約を確定せず、まずアプリ内からサポートへ連絡してください。"
+      ]
+    }
+  },
+  {
+    "id": "CL-003",
+    "slug": "etiquette-and-safety",
+    "category": {
+      "en": "Etiquette",
+      "ja": "マナー"
+    },
+    "title": {
+      "en": "Etiquette & Safety: Making It a Good Time for Everyone",
+      "ja": "マナーと安全。お互いに気持ちよく過ごすために"
+    },
+    "description": {
+      "en": "Simple etiquette, hygiene basics, and the house rules that keep both guests and casts comfortable.",
+      "ja": "基本のマナー、清潔面の気配り、そしてゲストとキャスト双方が安心できるハウスルールをまとめました。"
+    },
+    "body": {
+      "en": [
+        "A little preparation goes a long way. Shower before your appointment, have the fee ready if you chose cash, and greet your cast warmly — first impressions matter here as anywhere.",
+        "House rules: no photos or recordings without permission, no forcing anything a cast is not comfortable with, and treat personal information shared in conversation as private.",
+        "FUZOX verifies casts through partner shops, and in-app messages keep a record of your arrangement, so both sides can relax."
+      ],
+      "ja": [
+        "少しの準備で印象は大きく変わります。待ち合わせ前にシャワーを済ませ、現金払いの場合は料金を用意しておき、笑顔で迎えること。どこの国でも第一印象は大事です。",
+        "ハウスルール：許可のない撮影・録音は禁止。キャストが嫌がる行為の強要は禁止。会話で知った個人情報は外に漏らさないこと。",
+        "FUZOXのキャストは協力店舗を通じて確認されており、やり取りはアプリ内メッセージに残るので、双方が安心して過ごせます。"
+      ]
+    }
+  }
+]

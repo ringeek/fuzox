@@ -13,7 +13,7 @@ export function shopCard(shop, context) {
   const price = shop.maxPrice > minimum
     ? `${currency(minimum, lang)}–${currency(shop.maxPrice, lang)}`
     : fromPrice(shop.prices, context);
-  return `<li class="shop-card v4-shop-card" data-shop-id="${escape(shop.id)}">
+  return `<li class="shop-card v4-shop-card" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
     <a href="${escape(url("shop", { shop: shop.id }))}" data-route class="shop-card-link">
       ${photo({ src: shop.photos[0], alt: title, label: t("photo"), shape: "wide" })}
       <div class="shop-card-copy">
@@ -25,7 +25,7 @@ export function shopCard(shop, context) {
         <span>${t("countCast", { count: shop.cast.length })}</span>
       </div>
     </a>
-  </li>`;
+  </article></li>`;
 }
 
 function shopList(context) {
@@ -47,7 +47,7 @@ function shopList(context) {
 }
 
 function shopDetail(context) {
-  const { shop, shops, members, day, t, lang, url } = context;
+  const { shop, shops, members, day, t, lang, url, regionGroups } = context;
   const entry = shops.find(({ id }) => id === shop);
   if (!entry) return `<main id="main" class="container content-page feed-container">${pageTitle(t("unavailableShop"))}
     ${buttonLink(url("shops"), t("shops"), "dark")}</main>`;
@@ -55,12 +55,14 @@ function shopDetail(context) {
   const cast = members.filter(({ id }) => entry.cast.includes(id)).map((member) => ({ member, shift: shiftForDate(member, day) }));
   cast.sort((a, b) => Number(Boolean(b.shift)) - Number(Boolean(a.shift)));
   const onDuty = cast.filter(({ shift }) => shift).length;
+  const prefecture = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === entry.prefecture);
   const breadcrumb = [
-    [url("shops"), t("shops")],
-    [url("region", { region: entry.prefecture }), t("browseRegions")],
+    [url("today"), t("home")],
+    [url("shops"), t("nationalShops")],
+    [url("region", { region: entry.prefecture }), prefecture ? localLabel(prefecture.name, lang) : t("browseRegions")],
   ];
   return `<main id="main" class="container content-page feed-container">
-    <nav class="shop-breadcrumb" aria-label="${t("area")}">${breadcrumb.map(([href, value]) =>
+    <nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}">${breadcrumb.map(([href, value]) =>
       `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
     <div class="shop-overview">
       ${photo({ src: entry.photos[0], label: t("photo"), alt: title, shape: "wide", loading: "eager" })}

@@ -1,6 +1,9 @@
 import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, priceTable, rating } from "./components.js";
+import { calendarAction, calendarFields } from "./booking-calendar.js";
+import { drawRewards, finishDraw, gachaPage } from "./gacha.js";
+import { paymentLabel, paymentOptions } from "./payment.js";
 import { bookingTimes, japanTime, nextDates, shiftForDate } from "./schedule.js";
-import { drawCost, pointPacks, stockFor } from "./wallet.js";
+import { pointPacks, stockFor } from "./wallet.js";
 
 function backLink(context, view = "today", label = "backToToday") {
   return `<a class="back-link" href="${escape(context.url(view))}" data-route>‹ ${context.t(label)}</a>`;
@@ -71,62 +74,18 @@ function detail(context) {
   </main>`;
 }
 
-function rewardCard(reward, { t, members, lang }) {
-  const member = members.find(({ id }) => id === reward.cast);
-  return `<li class="reward-card">
-    ${photo({ label: t(reward.type), shape: "wide" })}
-    <div class="reward-copy"><span class="badge badge--new">${t(reward.type)}</span>
-      <strong>${t(reward.type === "video" ? "prizeVideo" : "prizeCoupon")}</strong>
-      ${member ? `<small>${escape(personName(member, lang))}</small>` : ""}
-    </div>
-  </li>`;
-}
-
-function gacha(context) {
-  const { member, members, wallet, t, lang, url, ui } = context;
-  const chosen = member ?? members.find((candidate) => stockFor(candidate, wallet) > 0) ?? members[0];
-  const blocked = chosen && stockFor(chosen, wallet) === 0 ? "outOfStock"
-    : wallet.points < drawCost ? "lowBalance" : "";
-  return `<main id="main" class="container content-page narrow-page">
-    ${pageTitle(t("gachaTitle"))}
-    <section class="panel draw-panel">
-      <div class="balance"><span>${t("pointsLabel")}</span><strong>${t("points", { count: wallet.points })}</strong></div>
-      ${buttonLink(url("points"), t("buyPoints"), "dark")}
-      <label class="field">${t("selectCast")}
-        <select data-field="gachaCast" ${ui.drawing ? "disabled" : ""}>
-          ${members.map((candidate) => `<option value="${candidate.id}" ${candidate.id === chosen?.id ? "selected" : ""}>
-            ${escape(personName(candidate, lang))} · ${t("gachaStock", { count: stockFor(candidate, wallet) })}
-          </option>`).join("")}
-        </select>
-      </label>
-      <p class="muted">${t("gachaCost", { count: drawCost })}</p>
-      <button class="button button--primary button--large ${ui.drawing ? "is-drawing" : ""}" type="button"
-        data-action="draw" data-cast="${chosen?.id ?? ""}" ${ui.drawing || blocked || !chosen ? "disabled" : ""}>
-        ${t(ui.drawing ? "gachaDrawing" : "gachaDraw")}
-      </button>
-      ${blocked ? `<p class="error-notice" role="status">${t(blocked)}</p>` : ""}
-    </section>
-    ${ui.reward && !ui.drawing ? `<section class="panel" aria-labelledby="result-title">
-      <h2 id="result-title" tabindex="-1">${t("gachaResult")}</h2>
-      <ul class="thumbnail-grid">${rewardCard(ui.reward, context)}</ul>
-    </section>` : ""}
-    <section class="panel"><h2>${t("gachaCollection")}</h2>
-      ${wallet.rewards.length ? `<ul class="thumbnail-grid">${wallet.rewards.slice().reverse().map((reward) =>
-        rewardCard(reward, context)).join("")}</ul>` : `<p class="empty-state">${t("emptyCollection")}</p>`}
-    </section>
-  </main>`;
-}
-
-function points({ t, lang, wallet, ui }) {
+function points(context) {
+  const { t, lang, wallet, ui } = context;
   return `<main id="main" class="container content-page narrow-page">
     ${pageTitle(t("buyPoints"))}
     <section class="panel">
       <div class="balance"><span>${t("pointsLabel")}</span><strong>${t("points", { count: wallet.points })}</strong></div>
       <p class="muted">${t("mockPurchase")}</p>
+      ${paymentOptions(ui.pointMethod, context)}
       ${ui.notice ? `<p class="notice" role="status">${t("pointsAdded", { count: ui.notice })}</p>` : ""}
       <ul class="record-list">${pointPacks.map((pack) => `<li class="record">
         <div><strong>${t("pointPack", { count: pack.points })}</strong><span>${currency(pack.price, lang)}</span></div>
-        <button type="button" class="button button--primary" data-action="purchase" data-pack="${pack.points}"
+        <button type="button" class="button button--primary" data-action="purchase" data-pack="${pack.points}" ${ui.pointMethod ? "" : "disabled"}
           aria-label="${t("purchase")} · ${t("pointPack", { count: pack.points })}">${t("purchase")}</button>
       </li>`).join("")}</ul>
     </section>
@@ -141,19 +100,11 @@ function option(name, value, label, selected, required = false) {
 }
 
 function selection(booking, context) {
-  const { t, day, member, lang, wallet } = context;
-  const dates = nextDates(day);
+  const { t, day, member, wallet } = context;
   const times = bookingTimes(member, booking.date, day, wallet.reservations);
   return `<form data-form="booking" class="panel booking-form">
     ${booking.error ? `<p class="error-notice" role="alert">${t(booking.error)}</p>` : ""}
-    <fieldset><legend>${t("date")}</legend><div class="choice-row">
-      ${dates.map(({ date }) => option("date", date,
-        dateLabel(date, lang, { weekday: "short", month: "numeric", day: "numeric" }), booking.date === date)).join("")}
-    </div></fieldset>
-    <fieldset><legend>${t("time")} · ${t("timezone")}</legend><div class="choice-row">
-      ${times.length ? times.map((time) => option("time", time, time, booking.time === time, true)).join("")
-        : `<p class="muted">${t("noSlots")}</p>`}
-    </div></fieldset>
+    ${calendarFields(booking, context)}
     <fieldset><legend>${t("courseLabel")}</legend><div class="choice-row">
       ${option("course", "60", t("course"), true, true)}
     </div></fieldset>
@@ -170,19 +121,21 @@ function bookingDetails(booking, { t, lang, member }) {
     <tr><th scope="row">${t("date")}</th><td>${dateLabel(booking.date, lang)}</td></tr>
     <tr><th scope="row">${t("time")}</th><td>${booking.time} ${t("timezone")}</td></tr>
     <tr><th scope="row">${t("place")}</th><td>${t(booking.place)}</td></tr>
+    ${paymentLabel(booking.method, t) ? `<tr><th scope="row">${t("paymentMethod")}</th><td class="record-payment">${paymentLabel(booking.method, t)}</td></tr>` : ""}
   </tbody></table>`;
 }
 
 function bookingPage(context) {
-  const { t, member, ui, day, date, url } = context;
+  const { t, member, ui, day, date, url, wallet } = context;
   if (!member) return missingCast(context);
   if (ui.booking?.cast !== member.id) {
-    const selected = nextDates(day).find((entry) => entry.date === date);
-    ui.booking = { cast: member.id, date: selected?.date ?? day.date, time: "", place: "", step: 1 };
+    const selected = bookingTimes(member, date, day, wallet.reservations).length ? date : "";
+    ui.booking = { cast: member.id, date: selected, month: (selected || day.date).slice(0, 7),
+      time: "", place: "", method: "", step: 1 };
   }
   const booking = ui.booking;
-  if (booking.step === 1 && booking.date < day.date) {
-    booking.date = day.date;
+  if (booking.step === 1 && booking.date && booking.date < day.date) {
+    booking.date = "";
     booking.time = "";
   }
   return `<main id="main" class="container content-page narrow-page">
@@ -200,32 +153,39 @@ function bookingPage(context) {
         ${booking.step === 3 ? `<p class="notice">${t("bookingNumber", { id: booking.id })}</p>` : ""}
         ${bookingDetails(booking, context)}
         ${priceTable(booking.prices ?? member.prices, context)}
-        ${booking.step === 2 ? `<div class="button-row">
+        ${booking.step === 2 ? `${paymentOptions(booking.method, context, booking.busy)}
+        <div class="button-row">
           <button class="button button--light" type="button" data-action="editBooking" ${booking.busy ? "disabled" : ""}>${t("editBooking")}</button>
-          <button class="button button--primary" type="button" data-action="confirmBooking" ${booking.busy ? "disabled" : ""}>${t("confirmBooking")}</button>
+          <button class="button button--primary" type="button" data-action="confirmBooking" ${booking.busy || !booking.method ? "disabled" : ""}>${t("confirmBooking")}</button>
         </div>` : buttonLink(url("account"), t("viewReservations"))}
       </section>`}
   </main>`;
 }
 
 export function flowPage(context) {
-  const pages = { detail, gacha, points, booking: bookingPage };
+  const pages = { detail, gacha: gachaPage, points, booking: bookingPage };
   return pages[context.view](context);
 }
 
 export function flowChange(control, context) {
   const { ui, render, go, url } = context;
   if (control.dataset.field === "gachaCast") {
-    ui.reward = null;
+    ui.drawResults = null;
+    ui.drawError = "";
     go(url("gacha", { cast: control.value }), '[data-field="gachaCast"]');
   }
-  if (context.view !== "booking" || ui.booking?.step !== 1 || !control.checked) return;
-  if (control.name === "date") {
-    ui.booking.date = control.value;
-    ui.booking.time = "";
-    ui.booking.error = "";
-    render('[name="date"]:checked');
-  } else if (control.name === "time" || control.name === "place") {
+  if (control.dataset.field === "collectionOrder") {
+    ui.collectionOrder = control.value;
+    render('[data-field="collectionOrder"]');
+  }
+  if (control.checked && control.name === "payment" && paymentLabel(control.value, context.t)) {
+    if (context.view === "points") ui.pointMethod = control.value;
+    if (context.view === "booking" && ui.booking?.step === 2 && !ui.booking.busy) ui.booking.method = control.value;
+    render('[name="payment"]:checked');
+    return;
+  }
+  if (context.view === "booking" && ui.booking?.step === 1 && control.checked
+    && (control.name === "time" || control.name === "place")) {
     ui.booking[control.name] = control.value;
   }
 }
@@ -249,7 +209,7 @@ export function flowSubmit(form, context) {
 }
 
 export async function flowAction(action, control, context) {
-  const { ui, member, members, transact, render } = context;
+  const { ui, member, transact, render, t } = context;
   if (action === "slide" && member) {
     ui.slide = Number(control.dataset.index);
     render(`[data-action="slide"][data-index="${ui.slide}"]`);
@@ -261,45 +221,34 @@ export async function flowAction(action, control, context) {
     render('[data-action="favorite"]');
   } else if (action === "purchase") {
     const pack = pointPacks.find(({ points }) => points === Number(control.dataset.pack));
-    if (!pack) return;
+    const method = ui.pointMethod;
+    if (!pack || !paymentLabel(method, t)) return;
     control.disabled = true;
     await transact((state) => {
       state.points += pack.points;
       state.history.push({ type: "points", timestamp: Date.now(), pack: `points-${pack.points}`,
-        points: pack.points, price: pack.price });
+        points: pack.points, price: pack.price, method });
     });
     ui.notice = pack.points;
     render(`[data-pack="${pack.points}"]`);
-  } else if (action === "draw" && !ui.drawing) {
-    const chosen = members.find(({ id }) => id === control.dataset.cast);
-    if (!chosen) return;
-    ui.drawing = true;
-    render();
-    const reward = await transact((state) => {
-      if (state.points < drawCost || stockFor(chosen, state) < 1) return false;
-      const result = { cast: chosen.id, type: Math.random() < .5 ? "video" : "coupon" };
-      state.points -= drawCost;
-      state.rewards.push(result);
-      state.history.push({ type: "gacha", timestamp: Date.now(), cast: chosen.id,
-        result: result.type, cost: drawCost });
-      return result;
-    });
-    setTimeout(() => {
-      ui.drawing = false;
-      ui.reward = reward || null;
-      if (document.querySelector(".draw-panel")) render(reward ? "#result-title" : undefined);
-    }, reward ? 600 : 0);
+  } else if (action === "draw") {
+    await drawRewards(control, context);
+  } else if (action === "gachaSkip") {
+    finishDraw(context);
+  } else if (action === "bookingMonth" || action === "bookingDate") {
+    calendarAction(action, control, context);
   } else if (action === "editBooking" && ui.booking?.step === 2) {
     ui.booking.step = 1;
     render("#page-title");
-  } else if (action === "confirmBooking" && ui.booking?.step === 2 && !ui.booking.busy) {
+  } else if (action === "confirmBooking" && ui.booking?.step === 2 && !ui.booking.busy && paymentLabel(ui.booking.method, t)) {
     const booking = ui.booking;
     booking.busy = true;
     render();
     const result = await transact((state) => {
       if (!bookingTimes(member, booking.date, japanTime(), state.reservations).includes(booking.time)) return false;
       const reservation = { cast: member.id, id: crypto.randomUUID().slice(0, 8).toUpperCase(),
-        date: booking.date, time: booking.time, place: booking.place, prices: member.prices, status: "confirmed" };
+        date: booking.date, time: booking.time, place: booking.place, method: booking.method,
+        prices: member.prices, status: "confirmed" };
       state.reservations.push(reservation);
       return reservation;
     });

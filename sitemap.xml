@@ -1,0 +1,1300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=roster</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=roster"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=roster"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=roster"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=roster</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=roster"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=roster"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=roster"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=regions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=regions"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=regions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=regions"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=regions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=regions"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=regions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=regions"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shops</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shops"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shops"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shops"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shops</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shops"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shops"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shops"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=columns</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=columns"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=columns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=columns"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=columns</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=columns"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=columns"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=columns"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=ranking</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=ranking"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=ranking"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=ranking"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=ranking</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=ranking"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=ranking"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=ranking"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=diary</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=diary"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=diary"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=diary"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=diary</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=diary"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=diary"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=diary"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=goods</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=goods"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=goods"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=goods"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=goods</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=goods"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=goods"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=goods"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hokkaido</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hokkaido"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hokkaido"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hokkaido"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hokkaido</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hokkaido"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hokkaido"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hokkaido"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aomori</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aomori"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aomori"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aomori"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aomori</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aomori"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aomori"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aomori"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=iwate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=iwate"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=iwate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=iwate"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=iwate</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=iwate"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=iwate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=iwate"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyagi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyagi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyagi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyagi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyagi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyagi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyagi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyagi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=akita</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=akita"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=akita"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=akita"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=akita</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=akita"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=akita"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=akita"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamagata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamagata"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamagata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamagata"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamagata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamagata"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamagata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamagata"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukushima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukushima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukushima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukushima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukushima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukushima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ibaraki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ibaraki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ibaraki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ibaraki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ibaraki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ibaraki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ibaraki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ibaraki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tochigi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tochigi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tochigi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tochigi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tochigi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tochigi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tochigi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tochigi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gunma</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gunma"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gunma"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gunma"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gunma</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gunma"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gunma"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gunma"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saitama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saitama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saitama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saitama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saitama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saitama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saitama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saitama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=chiba</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=chiba"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=chiba"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=chiba"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=chiba</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=chiba"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=chiba"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=chiba"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokyo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokyo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokyo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokyo"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokyo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokyo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokyo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokyo"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kanagawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kanagawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kanagawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kanagawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kanagawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kanagawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kanagawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kanagawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=niigata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=niigata"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=niigata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=niigata"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=niigata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=niigata"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=niigata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=niigata"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=toyama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=toyama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=toyama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=toyama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=toyama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=toyama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=toyama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=toyama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ishikawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ishikawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ishikawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ishikawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ishikawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ishikawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ishikawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ishikawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukui</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukui"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukui"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukui"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukui</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukui"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukui"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukui"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamanashi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamanashi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamanashi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamanashi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamanashi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamanashi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamanashi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamanashi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagano</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagano"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagano"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagano</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagano"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagano"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagano"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gifu</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gifu"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gifu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gifu"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gifu</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gifu"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=gifu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=gifu"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shizuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shizuoka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shizuoka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shizuoka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shizuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shizuoka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shizuoka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shizuoka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aichi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aichi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aichi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aichi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aichi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aichi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=aichi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=aichi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=mie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=mie"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=mie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=mie"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=mie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=mie"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=mie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=mie"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shiga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shiga"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shiga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shiga"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shiga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shiga"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shiga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shiga"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kyoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kyoto"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kyoto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kyoto"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kyoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kyoto"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kyoto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kyoto"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=osaka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=osaka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=osaka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=osaka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=osaka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=osaka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=osaka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=osaka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hyogo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hyogo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hyogo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hyogo"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hyogo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hyogo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hyogo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hyogo"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nara</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nara"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nara"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nara"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nara</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nara"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nara"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nara"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=wakayama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=wakayama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=wakayama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=wakayama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=wakayama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=wakayama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=wakayama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=wakayama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tottori</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tottori"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tottori"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tottori"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tottori</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tottori"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tottori"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tottori"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shimane</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shimane"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shimane"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shimane"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shimane</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shimane"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=shimane"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=shimane"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okayama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okayama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okayama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okayama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okayama</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okayama"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okayama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okayama"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hiroshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hiroshima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hiroshima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hiroshima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hiroshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hiroshima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=hiroshima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=hiroshima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamaguchi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamaguchi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamaguchi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamaguchi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamaguchi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamaguchi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=yamaguchi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=yamaguchi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokushima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokushima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokushima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokushima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokushima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=tokushima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=tokushima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ehime</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ehime"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ehime"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ehime"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ehime</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ehime"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=ehime"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=ehime"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kochi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kochi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kochi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kochi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kochi</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kochi"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kochi"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kochi"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukuoka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukuoka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukuoka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukuoka</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukuoka"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=fukuoka"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=fukuoka"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saga"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saga"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saga"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=saga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=saga"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagasaki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagasaki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagasaki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagasaki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagasaki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagasaki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=nagasaki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=nagasaki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kumamoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kumamoto"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kumamoto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kumamoto"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kumamoto</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kumamoto"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kumamoto"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kumamoto"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=oita</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=oita"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=oita"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=oita"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=oita</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=oita"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=oita"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=oita"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyazaki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyazaki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyazaki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyazaki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyazaki</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyazaki"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=miyazaki"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=miyazaki"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagoshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagoshima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagoshima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagoshima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagoshima</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagoshima"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=kagoshima"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=kagoshima"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okinawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okinawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okinawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okinawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okinawa</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okinawa"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=region&amp;region=okinawa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=region&amp;region=okinawa"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-001</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-001"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-001"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-001"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-001</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-001"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-001"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-001"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-002</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-002"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-002"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-002"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-002</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-002"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-002"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-002"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-003</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-003"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-003"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-003"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-003</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-003"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-003"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-003"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-004</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-004"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-004"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-004"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-004</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-004"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-004"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-004"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-005</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-005"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-005"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-005"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-005</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-005"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-005"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-005"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-006</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-006"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-006"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-006"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-006</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-006"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-006"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-006"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-007</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-007"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-007"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-007"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-007</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-007"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-007"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-007"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-008</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-008"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-008"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-008"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-008</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-008"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-008"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-008"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-009</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-009"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-009"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-009"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-009</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-009"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-009"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-009"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-010</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-010"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-010"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-010"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-010</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-010"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-010"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-010"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-011</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-011"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-011"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-011"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-011</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-011"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-011"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-011"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-012</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-012"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-012"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-012"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-012</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-012"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-012"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-012"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-013</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-013"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-013"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-013"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-013</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-013"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-013"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-013"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-014</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-014"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-014"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-014"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-014</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-014"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-014"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-014"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-015</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-015"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-015"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-015"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-015</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-015"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-015"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-015"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-016</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-016"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-016"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-016"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-016</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-016"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-016"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-016"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-017</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-017"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-017"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-017"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-017</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-017"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-017"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-017"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-018</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-018"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-018"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-018"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-018</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-018"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-018"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-018"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-019</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-019"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-019"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-019"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-019</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-019"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-019"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-019"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-020</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-020"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-020"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-020"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-020</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-020"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-020"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-020"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-021</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-021"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-021"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-021"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-021</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-021"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-021"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-021"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-022</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-022"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-022"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-022"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-022</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-022"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-022"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-022"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-023</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-023"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-023"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-023"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-023</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-023"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-023"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-023"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-024</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-024"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-024"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-024"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-024</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-024"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-024"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-024"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-025</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-025"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-025"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-025"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-025</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-025"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-025"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-025"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-026"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-026"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-026</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-026"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-026"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-026"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-027</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-027"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-027"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-027"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-027</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-027"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-027"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-027"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-028</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-028"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-028"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-028"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-028</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-028"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-028"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-028"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-029</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-029"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-029"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-029"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-029</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-029"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-029"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-029"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-030</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-030"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-030"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-030"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-030</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-030"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-030"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-030"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-031</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-031"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-031"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-031"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-031</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-031"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-031"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-031"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-032</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-032"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-032"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-032"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-032</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-032"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-032"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-032"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-033</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-033"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-033"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-033"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-033</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-033"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-033"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-033"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-034</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-034"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-034"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-034"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-034</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-034"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-034"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-034"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-035</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-035"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-035"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-035"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-035</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-035"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-035"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-035"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-036</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-036"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-036"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-036"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-036</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-036"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-036"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-036"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-037</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-037"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-037"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-037"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-037</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-037"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-037"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-037"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-038</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-038"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-038"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-038"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-038</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-038"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-038"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-038"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-039</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-039"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-039"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-039"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-039</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-039"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=detail&amp;cast=FX-039"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=detail&amp;cast=FX-039"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=tokyo-t3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=tokyo-t3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=osaka-o3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=osaka-o3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a3</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a3"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=akita-a3"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=akita-a3"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k1"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k1"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k2</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k2"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=shop&amp;shop=kyoto-k2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=shop&amp;shop=kyoto-k2"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=first-time-guide-japan-nightlife</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=first-time-guide-japan-nightlife</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=first-time-guide-japan-nightlife"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=flat-pricing-explained</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=flat-pricing-explained"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=flat-pricing-explained"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=flat-pricing-explained"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=flat-pricing-explained</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=flat-pricing-explained"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=flat-pricing-explained"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=flat-pricing-explained"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=etiquette-and-safety</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=etiquette-and-safety"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=etiquette-and-safety"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=etiquette-and-safety"/>
+  </url>
+  <url>
+    <loc>https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=etiquette-and-safety</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=etiquette-and-safety"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ringeek.github.io/fuzox/?lang=ja&amp;view=column&amp;column=etiquette-and-safety"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ringeek.github.io/fuzox/?lang=en&amp;view=column&amp;column=etiquette-and-safety"/>
+  </url>
+</urlset>

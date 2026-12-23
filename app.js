@@ -1,14 +1,18 @@
-import { accountPage, accountSubmit, markThreadRead } from "./account.js";
+import { accountPage } from "./account.js";
+import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
+import { columnsPage } from "./columns.js";
 import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
+import { finishDraw } from "./gacha.js";
 import { feedPage, feedViews, filterKeys, homeCards, homeDate } from "./home.js";
 import { messages } from "./i18n.js";
 import { defaultRegion, nearestPrefecture } from "./location.js";
 import { rankingPeriods } from "./ranking.js";
 import { regionPage } from "./regions.js";
 import { japanTime } from "./schedule.js";
+import { publicIndexViews, updateSEO } from "./seo.js";
 import { shopPage } from "./shops.js";
 import { defaultWallet, readWallet, unreadCount, walletKey } from "./wallet.js";
 
@@ -20,7 +24,8 @@ const flowViews = ["detail", "gacha", "booking", "points"];
 const accountViews = ["account", "messages", "admin"];
 const regionViews = ["regions", "region"];
 const shopViews = ["shops", "shop"];
-const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...flowViews, ...accountViews, ...legalPages];
+const columnViews = ["columns", "column"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...flowViews, ...accountViews, ...legalPages];
 let storageUnavailable = false;
 
 function read(key) {
@@ -50,6 +55,7 @@ function readRoute() {
   const date = params.get("date");
   const region = params.get("region");
   const shop = params.get("shop");
+  const column = params.get("column");
   const district = params.get("district");
   const filter = params.get("filter");
   const period = params.get("period");
@@ -63,6 +69,7 @@ function readRoute() {
     date: /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? date : null,
     region: /^[a-z-]{1,40}$/.test(region ?? "") ? region : null,
     shop: /^[a-z]+-[a-z0-9-]{1,40}$/.test(shop ?? "") ? shop : null,
+    column: /^[a-z0-9-]{1,80}$/.test(column ?? "") ? column : null,
     district: /^[a-z-]{1,40}$/.test(district ?? "") ? district : null,
     period: rankingPeriods.includes(period) ? period : "today",
     target: params.get("target") === "shops" ? "shops" : "cast",
@@ -82,10 +89,11 @@ let data = null;
 let loadError = false;
 let loading = false;
 let lastHomeList = "";
-const ui = { booking: null, slide: 0, drawing: false, reward: null, notice: "", filtersOpen: false,
+const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, drawResults: null, drawError: "",
+  collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
   singleColumn: false, locating: false, geoStatus: "" };
 
-function url(view, { area, cast, date, region, shop, district, query, filter, period, target, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, district, query, filter, period, target, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -93,6 +101,7 @@ function url(view, { area, cast, date, region, shop, district, query, filter, pe
   if (date) params.set("date", date);
   if (region) params.set("region", region);
   if (shop) params.set("shop", shop);
+  if (column) params.set("column", column);
   if (district) params.set("district", district);
   if (query) params.set("q", query);
   if (filter) params.set("filter", filter);
@@ -148,6 +157,7 @@ function go(address, focus = "#page-title") {
     ui.slide = 0;
     ui.notice = "";
     if (route.view === "booking" && previous.view !== "booking") ui.booking = null;
+    if (route.view === "points" && previous.view !== "points") ui.pointMethod = "";
   }
   render(focus);
   const currentStrip = root.querySelector(".filter-chips, .area-filters");
@@ -197,7 +207,7 @@ function header(context) {
           <summary aria-label="${t("menu")}">${icon("menu")}</summary>
           <div class="menu-panel">
             ${languageLinks(context)}
-            ${[["regions", "browseRegions"], ["shops", "shops"], ["roster", "rosterTab"], ["gacha", "gacha"],
+            ${[["regions", "browseRegions"], ["shops", "shops"], ["roster", "rosterTab"], ["gacha", "gacha"], ["columns", "columns"],
               ["recruitment", "recruit"], ["partner", "partner"]].map(([target, label]) =>
                 `<a href="${escape(url(target))}" data-route>${t(label)}</a>`).join("")}
           </div>
@@ -259,6 +269,7 @@ function innerPage(context) {
   if (feedViews.includes(view)) return feedPage(context);
   if (regionViews.includes(view)) return regionPage(context);
   if (shopViews.includes(view)) return shopPage(context);
+  if (columnViews.includes(view)) return columnsPage(context);
   return flowViews.includes(view) ? flowPage(context) : accountPage(context);
 }
 
@@ -273,8 +284,19 @@ function render(focus) {
         ${footer(current)}${mobileNav(current)}`
       : gate(current)}`;
   document.body.classList.toggle("has-cta", Boolean(root.querySelector(".fixed-cta")));
+  updateSEO(current, root);
   lastHomeList = data && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
   installMedia(root);
+  const dialog = root.querySelector(".gacha-overlay");
+  if (dialog) {
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      finishDraw(current);
+    });
+    dialog.showModal();
+  }
+  const chat = root.querySelector(".chat-log");
+  if (chat) chat.scrollTop = chat.scrollHeight;
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
 }
 
@@ -283,24 +305,25 @@ async function loadData(focus = false) {
   loading = true;
   loadError = false;
   try {
-    const [members, feed, regionGroups, curations, shops, coordinates] = await Promise.all(
-      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates"].map(async (name) => {
+    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns] = await Promise.all(
+      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns"].map(async (name) => {
         const response = await fetch(assetURL(`data/${name}.json`));
         if (!response.ok) throw new Error(`Unavailable data: ${name}`);
         return response.json();
       }));
-    data = { members, feed, regionGroups, curations, shops, coordinates };
+    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns };
   } catch {
     loadError = true;
   } finally {
     loading = false;
   }
-  render(focus ? "#page-title" : undefined);
+  if (stage === "admitted") render(focus ? "#page-title" : undefined);
+  else updateSEO(context(), root);
   markCurrentThread();
 }
 
 function markCurrentThread() {
-  if (route.view === "messages" && route.cast) markThreadRead(context());
+  if (stage === "admitted" && route.view === "messages" && route.cast) markThreadRead(context());
 }
 
 root.addEventListener("click", (event) => {
@@ -321,7 +344,8 @@ root.addEventListener("click", (event) => {
   if (action === "gateAccept") {
     stage = "admitted";
     write(ageKey, "confirmed");
-    if (route.view !== "today" || route.date || route.filter || route.query || route.area !== preferredRegion) {
+    const isPublic = publicIndexViews.includes(route.view) || ["region", "shop", "detail", "column"].includes(route.view);
+    if (!isPublic || (route.view === "today" && (route.date || route.filter || route.query || route.area !== preferredRegion))) {
       history.replaceState(null, "", url("today"));
       route = readRoute();
     }
@@ -345,6 +369,8 @@ root.addEventListener("click", (event) => {
     root.querySelector(".view-toggle")?.focus({ preventScroll: true });
   } else if (mediaAction(action, control, context())) {
     return;
+  } else if (route.view === "messages") {
+    chatAction(action, context());
   } else if (flowViews.includes(route.view)) {
     flowAction(action, control, context());
   }
@@ -385,7 +411,7 @@ root.addEventListener("submit", (event) => {
     return;
   }
   if (flowViews.includes(route.view)) flowSubmit(event.target, context());
-  if (accountViews.includes(route.view)) accountSubmit(event.target, context());
+  if (route.view === "messages") chatSubmit(event.target, context());
 });
 
 root.addEventListener("error", (event) => {
@@ -429,8 +455,9 @@ function refreshHomeList(force = false) {
   list.innerHTML = content;
   lastHomeList = content;
   installMedia(root);
+  updateSEO(current, root);
 }
 setInterval(refreshHomeList, 30_000);
 
 render();
-if (stage === "admitted") loadData();
+loadData();

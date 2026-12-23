@@ -42,17 +42,30 @@ export function personName(member, lang) {
   return member.name[lang] ?? member.name.en;
 }
 
-export function photo({ src, alt, label, shape = "portrait", loading = "lazy" }) {
+export function photoSource(src) {
   const folder = /^FX-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"
     : /^GD-\d{3}\.(webp|jpg|png)$/.test(src ?? "") ? "goods"
     : /^SH-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "shops" : null;
-  const image = folder
-    ? `<img class="photo-image" src="${assetURL(`assets/${folder}/${src}`)}" alt="${escape(alt ?? label)}" loading="${loading}">`
+  return folder ? assetURL(`assets/${folder}/${src}`) : null;
+}
+
+export function photo({ src, alt, label, shape = "portrait", loading = "lazy" }) {
+  const path = photoSource(src);
+  const image = path
+    ? `<img class="photo-image" src="${path}" alt="${escape(alt ?? label)}" loading="${loading}">`
     : "";
   return `<div class="photo photo--${shape}">
     <span class="photo-placeholder" aria-hidden="true">${icon("photo")}<span>${escape(label)}</span></span>
     ${image}
   </div>`;
+}
+
+export function avatar(member, lang, small = false) {
+  const path = photoSource(member.media.photos[0]);
+  const initial = Array.from(personName(member, lang).trim())[0] ?? "F";
+  return `<span class="chat-avatar ${small ? "chat-avatar--small" : ""}" aria-hidden="true">
+    <span>${escape(initial)}</span>${path ? `<img class="photo-image" src="${path}" alt="">` : ""}
+  </span>`;
 }
 
 export function rating(member, { t }) {

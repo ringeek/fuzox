@@ -1,0 +1,169 @@
+import { currency, personName, photoSource, totalPrice } from "./components.js";
+
+export const publishedBase = "https://ringeek.github.io/fuzox/";
+export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods"];
+
+const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column" };
+const pageLabels = {
+  today: "meet", roster: "rosterTitle", regions: "browseRegions", shops: "nationalShops", columns: "columns",
+  ranking: "ranking", gacha: "gacha", diary: "diary", goods: "goods", messages: "messages", account: "account",
+  points: "buyPoints", booking: "booking", admin: "admin", recruitment: "recruitment", partner: "partner",
+  company: "company", terms: "terms", refunds: "refunds", disclosures: "disclosures",
+};
+
+export function publishedURL(view, lang, id) {
+  const params = new URLSearchParams({ lang });
+  if (view !== "today") params.set("view", view);
+  if (id && routeKeys[view]) params.set(routeKeys[view], id);
+  return `${publishedBase}?${params}`;
+}
+
+function absoluteAsset(path) {
+  const relative = path?.split("/assets/")[1];
+  return relative ? new URL(`assets/${relative}`, publishedBase).href : undefined;
+}
+
+function local(value, lang) {
+  return value?.[lang] ?? value?.en;
+}
+
+function list(name, entities, view, lang, label, id) {
+  return {
+    "@type": "ItemList", name, numberOfItems: entities.length,
+    itemListElement: entities.map((entry, index) => ({
+      "@type": "ListItem", position: index + 1, name: label(entry), url: publishedURL(view, lang, id(entry)),
+    })),
+  };
+}
+
+function trail(items) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([name, item], index) => ({ "@type": "ListItem", position: index + 1, name, item })),
+  };
+}
+
+export function describePage(context, root) {
+  const { t, lang, view, member, cast, shops = [], shop, columns = [], column, region, regionGroups = [] } = context;
+  const prefectures = regionGroups.flatMap((group) => group.prefectures);
+  const prefectureFor = (id) => prefectures.find((prefecture) => prefecture.id === id);
+  const entity = view === "shop" ? shops.find(({ id }) => id === shop)
+    : view === "column" ? columns.find(({ slug }) => slug === column)
+    : view === "detail" ? member : view === "region" ? prefectureFor(region) : undefined;
+  const id = context[routeKeys[view]];
+  const canonical = publishedURL(view, lang, id);
+  const description = t("siteDescription");
+  let headline = t(pageLabels[view] ?? (view === "column" ? "columns" : "meet"));
+  let summary = view === "today" ? description : `${headline} · ${description}`;
+  const image = new URL("assets/site/og.png", publishedBase).href;
+  const graph = [];
+  const home = [t("home"), publishedURL("today", lang)];
+  const breadcrumb = [home];
+  const findVisible = (selector, key, entries) => {
+    const ids = [...new Set([...root.querySelectorAll(selector)].map((item) => item.dataset[key]))];
+    return ids.map((id) => entries.find((entry) => entry.id === id)).filter(Boolean);
+  };
+  const names = (entry) => local(entry?.name, lang);
+  const ids = (entry) => entry.id;
+
+  if (entity && view === "shop") {
+    headline = names(entity);
+    summary = `${headline} · ${local(entity.area, lang)} · ${local(entity.features, lang)}`;
+    const shopImage = absoluteAsset(photoSource(entity.photos[0]));
+    const point = context.coordinates?.find(({ id }) => id === entity.prefecture);
+    const regionName = names(prefectureFor(entity.prefecture)) ?? t(entity.prefecture);
+    const minimum = totalPrice(entity.prices);
+    const priceRange = entity.maxPrice > minimum ? `${currency(minimum, lang)}–${currency(entity.maxPrice, lang)}`
+      : currency(minimum, lang);
+    graph.push({
+      "@type": "LocalBusiness", "@id": `${canonical}#business`, url: canonical, name: headline,
+      description: local(entity.features, lang), image: shopImage, priceRange,
+      address: { "@type": "PostalAddress", addressCountry: "JP", addressRegion: regionName, addressLocality: local(entity.area, lang) },
+      geo: point ? { "@type": "GeoCoordinates", latitude: point.latitude, longitude: point.longitude } : undefined,
+      openingHours: entity.openingHours,
+      aggregateRating: { "@type": "AggregateRating", ratingValue: entity.rating, reviewCount: entity.reviewCount, bestRating: 5 },
+      employee: entity.cast.map((castId) => ({ "@id": `${publishedURL("detail", lang, castId)}#person` })),
+    });
+    breadcrumb.push([t("nationalShops"), publishedURL("shops", lang)],
+      [regionName, publishedURL("region", lang, entity.prefecture)]);
+  } else if (entity && view === "detail") {
+    headline = personName(entity, lang);
+    summary = `${headline} · ${t(entity.area)} · ${local(entity.profile, lang) ?? t("profileText")}`;
+    graph.push({
+      "@type": "Person", "@id": `${canonical}#person`, url: canonical, name: headline,
+      image: absoluteAsset(photoSource(entity.media.photos[0])),
+      worksFor: shops.filter((entry) => entry.cast.includes(cast)).map((entry) =>
+        ({ "@id": `${publishedURL("shop", lang, entry.id)}#business` })),
+    });
+    breadcrumb.push([t("rosterTitle"), publishedURL("roster", lang)]);
+  } else if (entity && view === "region") {
+    headline = t("prefectureTitle", { name: names(entity) });
+    summary = `${headline} · ${local(context.curations?.[region]?.intro, lang) ?? t("prefectureIntro")}`;
+    breadcrumb.push([t("browseRegions"), publishedURL("regions", lang)]);
+    const shown = findVisible("[data-shop-id]", "shopId", shops);
+    const regional = context.curations?.[region]?.districts.flatMap((district) => district.shops) ?? [];
+    graph.push(list(t("regionalShops"), root.querySelector(".region-page") ? shown : shops.filter(({ id }) => regional.includes(id)), "shop", lang, names, ids));
+  } else if (entity && view === "column") {
+    headline = local(entity.title, lang);
+    summary = local(entity.description, lang);
+    breadcrumb.push([t("columns"), publishedURL("columns", lang)]);
+    graph.push({ "@type": "Article", "@id": `${canonical}#article`, url: canonical, headline, description: summary, inLanguage: lang, image });
+  } else if (view === "columns") {
+    graph.push(list(headline, columns, "column", lang, (entry) => local(entry.title, lang), (entry) => entry.slug));
+  } else if (view === "regions") {
+    graph.push(list(headline, prefectures, "region", lang, names, ids));
+  } else if (view === "shops") {
+    graph.push(list(headline, region ? shops.filter((entry) => entry.prefecture === region) : shops, "shop", lang, names, ids));
+  } else if (["today", "roster", "ranking"].includes(view)) {
+    const members = context.members ?? [];
+    const storeRanking = view === "ranking" && context.target === "shops";
+    const shown = storeRanking ? findVisible("[data-shop-id]", "shopId", shops) : findVisible("[data-cast-id]", "castId", members);
+    graph.push(list(headline, shown, storeRanking ? "shop" : "detail", lang, names, ids));
+  }
+
+  if (view !== "today") {
+    breadcrumb.push([headline, canonical]);
+    graph.push(trail(breadcrumb));
+  }
+  const indexable = publicIndexViews.includes(view) || Boolean(entity);
+  return { title: view === "today" ? "FUZOX（風族）" : `${headline} | FUZOX`,
+    summary, image, canonical, graph, indexable, id };
+}
+
+export function updateSEO(context, root) {
+  const { title, summary, image, canonical, graph, indexable, id } = describePage(context, root);
+  document.title = title;
+  const meta = (key, content, attribute = "name") => {
+    let tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute(attribute, key);
+      document.head.append(tag);
+    }
+    tag.content = content;
+  };
+  meta("description", summary);
+  meta("robots", indexable ? "index,follow" : "noindex,follow");
+  const og = { title, description: summary, image, url: canonical, type: context.view === "column" ? "article" : "website" };
+  for (const [key, value] of Object.entries(og)) meta(`og:${key}`, value, "property");
+  meta("twitter:card", "summary_large_image");
+  for (const [key, value] of Object.entries({ title, description: summary, image })) meta(`twitter:${key}`, value);
+
+  for (const tag of document.head.querySelectorAll("link[rel=canonical], link[rel=alternate][hreflang], #fuzox-schema")) tag.remove();
+  const addLink = (rel, href, hreflang) => {
+    const tag = document.createElement("link");
+    tag.rel = rel;
+    tag.href = href;
+    if (hreflang) tag.hreflang = hreflang;
+    document.head.append(tag);
+  };
+  addLink("canonical", canonical);
+  for (const lang of ["en", "ja", "x-default"]) addLink("alternate", publishedURL(context.view, lang === "ja" ? "ja" : "en", id), lang);
+  if (graph.length) {
+    const script = document.createElement("script");
+    script.id = "fuzox-schema";
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
+    document.head.append(script);
+  }
+}

@@ -1,5 +1,7 @@
 export const walletKey = "fuzox.wallet.v1";
 export const drawCost = 30;
+export const rarityOdds = { N: 55, R: 30, SR: 11, SSR: 4 };
+export const rarities = Object.keys(rarityOdds);
 export const pointPacks = [
   { points: 100, price: 1000 },
   { points: 300, price: 2900 },
@@ -10,10 +12,22 @@ export function defaultWallet() {
   return {
     points: 120, rewards: [], reservations: [], favorites: [], history: [],
     conversations: {
-      "FX-004": [{ notice: true, reply: true, unread: true, sentAt: 1 }],
-      "FX-014": [{ notice: true, reply: true, unread: true, sentAt: 2 }],
+      "FX-002": [{ notice: true, reply: true, unread: true, sentAt: Date.parse("2026-12-22T18:30:00+09:00") }],
+      "FX-007": [{ notice: true, reply: true, unread: true, sentAt: Date.parse("2026-12-23T09:15:00+09:00") }],
     },
   };
+}
+
+export function rewardRarity(reward) {
+  return Object.hasOwn(rarityOdds, reward.rarity) ? reward.rarity : "N";
+}
+
+export function drawRarity(roll = Math.random()) {
+  let cumulative = 0;
+  return rarities.find((rarity) => {
+    cumulative += rarityOdds[rarity];
+    return roll * 100 < cumulative;
+  }) ?? "SSR";
 }
 
 export function readWallet(value) {

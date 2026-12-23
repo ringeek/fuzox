@@ -21,7 +21,7 @@ export function castCard(member, shift, context) {
   const earliest = shift && bookingTimes(member, selectedDay.date, day, wallet.reservations)[0];
   const canBook = context.bookingAlways || (member.features?.featuredBooking && earliest);
   const range = shift ? `${shift.start}–${shift.end}` : t("off");
-  return `<li class="cast-card feed-card" data-cast-id="${escape(member.id)}">
+  return `<li class="cast-card feed-card" data-cast-id="${escape(member.id)}"><article aria-label="${escape(name)}">
     <a href="${escape(url("detail", { cast: member.id }))}" data-route class="cast-link">
       ${photo({ src: member.media.photos[0], alt: t("photoAlt", { name }), label: t("photo") })}
       <div class="card-badges">${statusBadge}${member.isNew ? `<span class="badge badge--new">${t("new")}</span>` : ""}
@@ -42,7 +42,7 @@ export function castCard(member, shift, context) {
     ${canBook ? `<a class="card-book" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route>
       <span class="book-mark" aria-hidden="true">F</span>${t("book")}
     </a>` : ""}
-  </li>`;
+  </article></li>`;
 }
 
 export function rosterPage(context) {
@@ -71,7 +71,7 @@ export function footer({ t, url }) {
     <div class="container footer-inner">
       <span class="wordmark footer-mark">FU<span>ZOX</span></span>
       <nav aria-label="${t("footerNav")}">
-        ${[["shops", "shops"], ["regions", "browseRegions"], ...legalPages.map((key) => [key, key])].map(([key, label]) =>
+        ${[["shops", "shops"], ["regions", "browseRegions"], ["columns", "columns"], ...legalPages.map((key) => [key, key])].map(([key, label]) =>
           `<a href="${escape(url(key))}" data-route>${t(label)}</a>`).join("")}
       </nav>
     </div>

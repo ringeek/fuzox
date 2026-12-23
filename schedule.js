@@ -57,20 +57,35 @@ function openingTime(minute) {
   return `${hour}:${String(minute % 60).padStart(2, "0")}`;
 }
 
-export function bookingTimes(member, date, today, reservations) {
-  const day = nextDates(today).find((entry) => entry.date === date);
-  if (!day) return [];
+export function bookingEnd(today) {
+  const [year, month, day] = today.date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + 2, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month + 1, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
+export function bookingSlots(member, date, today, reservations) {
+  if (!date || date < today.date || date > bookingEnd(today)) return [];
+  const time = new Date(`${date}T12:00:00+09:00`);
+  if (Number.isNaN(time.getTime())) return [];
+  const day = japanTime(time);
+  if (day.date !== date) return [];
   const shift = shiftForDate(member, day);
-  if (!shift || shift.status === "booked") return [];
+  if (!shift) return [];
 
   const duration = 60;
-  const start = minutes(shift.availableFrom ?? shift.start);
-  const earliest = day.date === today.date ? Math.max(start, minutes(today.time) + 1) : start;
+  const start = minutes(shift.start);
+  const open = minutes(shift.availableFrom ?? shift.start);
+  const earliest = day.date === today.date ? Math.max(open, minutes(today.time) + 1) : open;
   const timeSlots = [];
-  const taken = reservations.filter((entry) => entry.cast === member.id && entry.date === day.date);
-  for (let time = Math.ceil(earliest / 30) * 30; time + duration <= minutes(shift.end); time += 30) {
-    if (taken.some((entry) => time < minutes(entry.time) + duration && minutes(entry.time) < time + duration)) continue;
-    timeSlots.push(openingTime(time));
+  const taken = reservations.filter((entry) => entry.cast === member.id && entry.date === day.date)
+    .map((entry) => minutes(entry.time));
+  for (let time = Math.ceil(start / 30) * 30; time + duration <= minutes(shift.end); time += 30) {
+    const overlaps = taken.some((existing) => time < existing + duration && existing < time + duration);
+    timeSlots.push({ time: openingTime(time), available: shift.status !== "booked" && time >= earliest && !overlaps });
   }
   return timeSlots;
+}
+
+export function bookingTimes(member, date, today, reservations) {
+  return bookingSlots(member, date, today, reservations).filter((slot) => slot.available).map((slot) => slot.time);
 }

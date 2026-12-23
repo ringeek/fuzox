@@ -35,7 +35,9 @@
       "FX-025",
       "FX-031"
     ],
-    "photos": [],
+    "photos": [
+      "SH-001-01.png"
+    ],
     "assetId": "SH-001",
     "activity": {
       "today": 110,

@@ -85,16 +85,21 @@
     "isNew": false,
     "gachaStock": 12,
     "media": {
-      "photos": [],
+      "photos": [
+        "FX-002-01.jpg",
+        "FX-002-02.jpg"
+      ],
       "posts": [
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-002-01.jpg"
         },
         {
           "type": "video"
         },
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-002-02.jpg"
         }
       ]
     },
@@ -159,16 +164,21 @@
     "isNew": true,
     "gachaStock": 5,
     "media": {
-      "photos": [],
+      "photos": [
+        "FX-003-01.jpg",
+        "FX-003-02.jpg"
+      ],
       "posts": [
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-003-01.jpg"
         },
         {
           "type": "video"
         },
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-003-02.jpg"
         }
       ]
     },
@@ -451,16 +461,21 @@
     "isNew": false,
     "gachaStock": 9,
     "media": {
-      "photos": [],
+      "photos": [
+        "FX-007-01.jpg",
+        "FX-007-02.jpg"
+      ],
       "posts": [
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-007-01.jpg"
         },
         {
           "type": "video"
         },
         {
-          "type": "photo"
+          "type": "photo",
+          "thumbnail": "FX-007-02.jpg"
         }
       ]
     },

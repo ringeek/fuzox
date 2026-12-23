@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /fuzox/
+
+Sitemap: https://ringeek.github.io/fuzox/sitemap.xml

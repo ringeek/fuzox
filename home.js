@@ -156,6 +156,7 @@ function home(context) {
       <div id="home-list">${homeCards(context, selectedDay)}</div>
       <p class="time-note">${context.t("listedTimeZone")}</p>
       ${faq(context)}
+      <a class="back-link columns-home-link" href="${escape(context.url("columns"))}" data-route>${context.t("columns")} ›</a>
     </div>
   </main>`;
 }
@@ -176,7 +177,7 @@ function secondary(context) {
   const posts = members.slice(0, 8).map((member) => {
     const post = member.media.posts[0];
     return `<a class="goods-tile" href="${escape(url("detail", { cast: member.id }))}" data-route>
-      ${photo({ src: post?.thumbnail, label: t(post?.type ?? "photo"), shape: "square" })}
+      ${photo({ src: post?.thumbnail, alt: t("photoAlt", { name: personName(member, lang) }), label: t(post?.type ?? "photo"), shape: "square" })}
       <span class="goods-copy"><strong>${escape(personName(member, lang))}</strong></span></a>`;
   });
   return `<main id="main" class="container content-page feed-container">${pageTitle(t("diary"))}
