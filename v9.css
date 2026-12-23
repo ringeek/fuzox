@@ -2,11 +2,17 @@
 
 /* ---------- Diary post page: photo never overflows the column ---------- */
 .diary-post-photo {
+  width: 100%;
   max-width: 520px;
   margin: 0 auto 14px;
+  box-sizing: border-box;
 }
 .diary-post-photo img {
+  position: static;
+  display: block;
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   height: auto;
   max-height: 620px;
   object-fit: cover;
@@ -27,6 +33,11 @@
   cursor: pointer;
 }
 .shop-link:hover, .shop-link:focus-visible { color: #a4133c; }
+
+/* Bracket parentheses let taps fall through to the card link; the shop name
+   itself stays clickable above the overlapping booking button (.card-book). */
+.shop-bracket { pointer-events: none; }
+.shop-link { position: relative; z-index: 3; pointer-events: auto; }
 
 .card-identity { flex-wrap: wrap; row-gap: 2px; }
 .card-identity .shop-bracket { flex-basis: 100%; }
