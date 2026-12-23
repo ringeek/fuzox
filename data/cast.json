@@ -2,8 +2,8 @@
  {
   "id": "FX-001",
   "name": {
-   "en": "Cast 01",
-   "ja": "キャスト 01"
+   "en": "Airi",
+   "ja": "あいり"
   },
   "area": "tokyo",
   "rating": 4.2,
@@ -71,13 +71,14 @@
   "activity": {
    "today": 91,
    "week": 251
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-002",
   "name": {
-   "en": "Cast 02",
-   "ja": "キャスト 02"
+   "en": "Yura",
+   "ja": "ゆら"
   },
   "area": "osaka",
   "rating": 4.9,
@@ -150,13 +151,14 @@
   "activity": {
    "today": 37,
    "week": 382
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-003",
   "name": {
-   "en": "Cast 03",
-   "ja": "キャスト 03"
+   "en": "Maria",
+   "ja": "まりあ"
   },
   "area": "tokyo",
   "rating": 4.7,
@@ -227,13 +229,14 @@
   "activity": {
    "today": 110,
    "week": 513
-  }
+  },
+  "age": 24
  },
  {
   "id": "FX-004",
   "name": {
-   "en": "Cast 04",
-   "ja": "キャスト 04"
+   "en": "Rino",
+   "ja": "りの"
   },
   "area": "kyoto",
   "rating": 4.5,
@@ -300,13 +303,14 @@
   "activity": {
    "today": 56,
    "week": 644
-  }
+  },
+  "age": 20
  },
  {
   "id": "FX-005",
   "name": {
-   "en": "Cast 05",
-   "ja": "キャスト 05"
+   "en": "Yumiko",
+   "ja": "ゆみこ"
   },
   "area": "osaka",
   "rating": 4.3,
@@ -375,13 +379,14 @@
   "activity": {
    "today": 129,
    "week": 156
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-006",
   "name": {
-   "en": "Cast 06",
-   "ja": "キャスト 06"
+   "en": "Sakura",
+   "ja": "さくら"
   },
   "area": "tokyo",
   "rating": 5,
@@ -447,13 +452,14 @@
   "activity": {
    "today": 75,
    "week": 287
-  }
+  },
+  "age": 25
  },
  {
   "id": "FX-007",
   "name": {
-   "en": "Cast 07",
-   "ja": "キャスト 07"
+   "en": "Mio",
+   "ja": "みお"
   },
   "area": "tokyo",
   "rating": 4.8,
@@ -526,13 +532,14 @@
   "activity": {
    "today": 21,
    "week": 418
-  }
+  },
+  "age": 19
  },
  {
   "id": "FX-008",
   "name": {
-   "en": "Cast 08",
-   "ja": "キャスト 08"
+   "en": "Rei",
+   "ja": "れい"
   },
   "area": "osaka",
   "rating": 4.6,
@@ -601,13 +608,14 @@
   "activity": {
    "today": 94,
    "week": 549
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-009",
   "name": {
-   "en": "Cast 09",
-   "ja": "キャスト 09"
+   "en": "Kana",
+   "ja": "かな"
   },
   "area": "tokyo",
   "rating": 4.4,
@@ -672,13 +680,14 @@
   "activity": {
    "today": 40,
    "week": 680
-  }
+  },
+  "age": 26
  },
  {
   "id": "FX-010",
   "name": {
-   "en": "Cast 10",
-   "ja": "キャスト 10"
+   "en": "Honoka",
+   "ja": "ほのか"
   },
   "area": "kyoto",
   "rating": 4.2,
@@ -745,13 +754,14 @@
   "activity": {
    "today": 113,
    "week": 192
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-011",
   "name": {
-   "en": "Cast 11",
-   "ja": "キャスト 11"
+   "en": "Yui",
+   "ja": "ゆい"
   },
   "area": "osaka",
   "rating": 4.9,
@@ -821,13 +831,14 @@
   "activity": {
    "today": 59,
    "week": 323
-  }
+  },
+  "age": 20
  },
  {
   "id": "FX-012",
   "name": {
-   "en": "Cast 12",
-   "ja": "キャスト 12"
+   "en": "Aoi",
+   "ja": "あおい"
   },
   "area": "tokyo",
   "rating": 4.7,
@@ -893,13 +904,14 @@
   "activity": {
    "today": 132,
    "week": 454
-  }
+  },
+  "age": 24
  },
  {
   "id": "FX-013",
   "name": {
-   "en": "Cast 13",
-   "ja": "キャスト 13"
+   "en": "Hinata",
+   "ja": "ひなた"
   },
   "area": "tokyo",
   "rating": 4.5,
@@ -966,13 +978,14 @@
   "activity": {
    "today": 78,
    "week": 585
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-014",
   "name": {
-   "en": "Cast 14",
-   "ja": "キャスト 14"
+   "en": "Tsumugi",
+   "ja": "つむぎ"
   },
   "area": "osaka",
   "rating": 4.3,
@@ -1042,13 +1055,14 @@
   "activity": {
    "today": 24,
    "week": 716
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-015",
   "name": {
-   "en": "Cast 15",
-   "ja": "キャスト 15"
+   "en": "Kotone",
+   "ja": "ことね"
   },
   "area": "tokyo",
   "rating": 5,
@@ -1114,13 +1128,14 @@
   "activity": {
    "today": 97,
    "week": 228
-  }
+  },
+  "age": 19
  },
  {
   "id": "FX-016",
   "name": {
-   "en": "Cast 16",
-   "ja": "キャスト 16"
+   "en": "Shiori",
+   "ja": "しおり"
   },
   "area": "kyoto",
   "rating": 4.8,
@@ -1188,13 +1203,14 @@
   "activity": {
    "today": 43,
    "week": 359
-  }
+  },
+  "age": 25
  },
  {
   "id": "FX-017",
   "name": {
-   "en": "Cast 17",
-   "ja": "キャスト 17"
+   "en": "Nanami",
+   "ja": "ななみ"
   },
   "area": "osaka",
   "rating": 4.6,
@@ -1263,13 +1279,14 @@
   "activity": {
    "today": 116,
    "week": 490
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-018",
   "name": {
-   "en": "Cast 18",
-   "ja": "キャスト 18"
+   "en": "Riko",
+   "ja": "りこ"
   },
   "area": "tokyo",
   "rating": 4.4,
@@ -1335,13 +1352,14 @@
   "activity": {
    "today": 62,
    "week": 621
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-019",
   "name": {
-   "en": "Cast 19",
-   "ja": "キャスト 19"
+   "en": "Suzu",
+   "ja": "すず"
   },
   "area": "tokyo",
   "rating": 4.2,
@@ -1408,13 +1426,14 @@
   "activity": {
    "today": 135,
    "week": 133
-  }
+  },
+  "age": 20
  },
  {
   "id": "FX-020",
   "name": {
-   "en": "Cast 20",
-   "ja": "キャスト 20"
+   "en": "Haruka",
+   "ja": "はるか"
   },
   "area": "osaka",
   "rating": 4.9,
@@ -1483,13 +1502,14 @@
   "activity": {
    "today": 81,
    "week": 264
-  }
+  },
+  "age": 26
  },
  {
   "id": "FX-021",
   "name": {
-   "en": "Cast 21",
-   "ja": "キャスト 21"
+   "en": "Yuki",
+   "ja": "ゆき"
   },
   "area": "tokyo",
   "rating": 4.7,
@@ -1555,13 +1575,14 @@
   "activity": {
    "today": 27,
    "week": 395
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-022",
   "name": {
-   "en": "Cast 22",
-   "ja": "キャスト 22"
+   "en": "Mai",
+   "ja": "まい"
   },
   "area": "kyoto",
   "rating": 4.5,
@@ -1628,13 +1649,14 @@
   "activity": {
    "today": 100,
    "week": 526
-  }
+  },
+  "age": 24
  },
  {
   "id": "FX-023",
   "name": {
-   "en": "Cast 23",
-   "ja": "キャスト 23"
+   "en": "Erika",
+   "ja": "えりか"
   },
   "area": "osaka",
   "rating": 4.3,
@@ -1703,13 +1725,14 @@
   "activity": {
    "today": 46,
    "week": 657
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-024",
   "name": {
-   "en": "Cast 24",
-   "ja": "キャスト 24"
+   "en": "Akane",
+   "ja": "あかね"
   },
   "area": "tokyo",
   "rating": 5,
@@ -1774,13 +1797,14 @@
   "activity": {
    "today": 119,
    "week": 169
-  }
+  },
+  "age": 19
  },
  {
   "id": "FX-025",
   "name": {
-   "en": "Cast 25",
-   "ja": "キャスト 25"
+   "en": "Misaki",
+   "ja": "みさき"
   },
   "area": "tokyo",
   "rating": 4.8,
@@ -1846,13 +1870,14 @@
   "activity": {
    "today": 65,
    "week": 300
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-026",
   "name": {
-   "en": "Cast 26",
-   "ja": "キャスト 26"
+   "en": "Kaede",
+   "ja": "かえで"
   },
   "area": "osaka",
   "rating": 4.6,
@@ -1922,13 +1947,14 @@
   "activity": {
    "today": 138,
    "week": 431
-  }
+  },
+  "age": 25
  },
  {
   "id": "FX-027",
   "name": {
-   "en": "Cast 27",
-   "ja": "キャスト 27"
+   "en": "Rin",
+   "ja": "りん"
   },
   "area": "tokyo",
   "rating": 4.4,
@@ -1994,13 +2020,14 @@
   "activity": {
    "today": 84,
    "week": 562
-  }
+  },
+  "age": 20
  },
  {
   "id": "FX-028",
   "name": {
-   "en": "Cast 28",
-   "ja": "キャスト 28"
+   "en": "Momo",
+   "ja": "もも"
   },
   "area": "kyoto",
   "rating": 4.2,
@@ -2066,13 +2093,14 @@
   "activity": {
    "today": 30,
    "week": 693
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-029",
   "name": {
-   "en": "Cast 29",
-   "ja": "キャスト 29"
+   "en": "Sumire",
+   "ja": "すみれ"
   },
   "area": "osaka",
   "rating": 4.9,
@@ -2142,13 +2170,14 @@
   "activity": {
    "today": 103,
    "week": 205
-  }
+  },
+  "age": 24
  },
  {
   "id": "FX-030",
   "name": {
-   "en": "Cast 30",
-   "ja": "キャスト 30"
+   "en": "Chihaya",
+   "ja": "ちはや"
   },
   "area": "tokyo",
   "rating": 4.7,
@@ -2214,13 +2243,14 @@
   "activity": {
    "today": 49,
    "week": 336
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-031",
   "name": {
-   "en": "Cast 31",
-   "ja": "キャスト 31"
+   "en": "Noa",
+   "ja": "のあ"
   },
   "area": "tokyo",
   "rating": 4.5,
@@ -2287,13 +2317,14 @@
   "activity": {
    "today": 122,
    "week": 467
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-032",
   "name": {
-   "en": "Cast 32",
-   "ja": "キャスト 32"
+   "en": "Mei",
+   "ja": "めい"
   },
   "area": "osaka",
   "rating": 4.3,
@@ -2362,13 +2393,14 @@
   "activity": {
    "today": 68,
    "week": 598
-  }
+  },
+  "age": 19
  },
  {
   "id": "FX-033",
   "name": {
-   "en": "Cast 33",
-   "ja": "キャスト 33"
+   "en": "Rara",
+   "ja": "らら"
   },
   "area": "tokyo",
   "rating": 5,
@@ -2434,13 +2466,14 @@
   "activity": {
    "today": 141,
    "week": 729
-  }
+  },
+  "age": 26
  },
  {
   "id": "FX-034",
   "name": {
-   "en": "Cast 34",
-   "ja": "キャスト 34"
+   "en": "Kokoa",
+   "ja": "ここあ"
   },
   "area": "kyoto",
   "rating": 4.8,
@@ -2507,13 +2540,14 @@
   "activity": {
    "today": 87,
    "week": 241
-  }
+  },
+  "age": 22
  },
  {
   "id": "FX-035",
   "name": {
-   "en": "Cast 35",
-   "ja": "キャスト 35"
+   "en": "Miyu",
+   "ja": "みゆ"
   },
   "area": "osaka",
   "rating": 4.6,
@@ -2582,13 +2616,14 @@
   "activity": {
    "today": 33,
    "week": 372
-  }
+  },
+  "age": 20
  },
  {
   "id": "FX-036",
   "name": {
-   "en": "Cast 36",
-   "ja": "キャスト 36"
+   "en": "Sayaka",
+   "ja": "さやか"
   },
   "area": "tokyo",
   "rating": 4.4,
@@ -2655,13 +2690,14 @@
   "activity": {
    "today": 106,
    "week": 503
-  }
+  },
+  "age": 24
  },
  {
   "id": "FX-037",
   "name": {
-   "en": "Cast 37",
-   "ja": "キャスト 37"
+   "en": "Yuka",
+   "ja": "ゆうか"
   },
   "area": "akita",
   "rating": 4.3,
@@ -2730,13 +2766,14 @@
   "activity": {
    "today": 52,
    "week": 634
-  }
+  },
+  "age": 23
  },
  {
   "id": "FX-038",
   "name": {
-   "en": "Cast 38",
-   "ja": "キャスト 38"
+   "en": "Anna",
+   "ja": "あんな"
   },
   "area": "akita",
   "rating": 5,
@@ -2802,13 +2839,14 @@
   "activity": {
    "today": 125,
    "week": 146
-  }
+  },
+  "age": 21
  },
  {
   "id": "FX-039",
   "name": {
-   "en": "Cast 39",
-   "ja": "キャスト 39"
+   "en": "Runa",
+   "ja": "るな"
   },
   "area": "akita",
   "rating": 4.8,
@@ -2876,7 +2914,8 @@
   "activity": {
    "today": 71,
    "week": 277
-  }
+  },
+  "age": 25
  },
  {
   "id": "FX-040",
@@ -2911,7 +2950,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3307,7 +3371,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3371,7 +3460,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3435,7 +3549,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "withGuest",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3498,7 +3637,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "booked"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3561,7 +3724,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3624,7 +3806,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3688,7 +3895,37 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3752,7 +3989,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3816,7 +4078,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3878,7 +4165,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -3942,7 +4254,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4082,7 +4419,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4146,7 +4508,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4208,7 +4595,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4271,7 +4683,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4334,7 +4765,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4398,7 +4853,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4462,7 +4942,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4525,7 +5024,25 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4672,7 +5189,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4736,7 +5284,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4800,7 +5373,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "withGuest",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4864,7 +5468,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4928,7 +5557,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -4992,7 +5646,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5054,7 +5739,37 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5188,7 +5903,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5252,7 +5992,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "withGuest",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5316,7 +6081,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5379,7 +6168,25 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5442,7 +6249,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5581,7 +6413,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5645,7 +6496,25 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5804,7 +6673,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5868,7 +6762,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5931,7 +6856,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -5994,7 +6944,37 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6058,7 +7038,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6122,7 +7127,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "booked"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6255,7 +7284,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6414,7 +7462,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6477,7 +7544,37 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6540,7 +7637,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "withGuest",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6604,7 +7726,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6763,7 +7910,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6826,7 +7998,25 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6890,7 +8080,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "booked"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -6952,7 +8166,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7087,7 +8332,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7240,7 +8509,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "withGuest",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7304,7 +8598,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7533,7 +8851,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7595,7 +8938,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7657,7 +9019,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7720,7 +9106,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "booked"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7784,7 +9194,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7847,7 +9282,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -7981,7 +9441,25 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8043,7 +9521,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8105,7 +9607,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8335,7 +9862,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8398,7 +9950,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8686,7 +10263,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8749,7 +10351,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8812,7 +10439,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -8947,7 +10599,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9010,7 +10687,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9074,7 +10776,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9138,7 +10859,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9202,7 +10948,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9264,7 +11029,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9328,7 +11124,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "booked"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9463,7 +11283,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9526,7 +11371,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9588,7 +11452,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9650,7 +11538,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "booked"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9713,7 +11625,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9775,7 +11718,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "booked"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9922,7 +11889,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "withGuest",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -9984,7 +11976,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "thu": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10046,7 +12063,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10110,7 +12146,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "withGuest",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10172,7 +12233,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "withGuest",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10234,7 +12320,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10386,7 +12503,37 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10448,7 +12595,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "withGuest",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10600,7 +12766,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10734,7 +12925,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "booked"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "withGuest",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10797,7 +13012,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "booked"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10860,7 +13099,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -10923,7 +13181,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "booked"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11055,7 +13337,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11118,7 +13419,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "withGuest",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11181,7 +13513,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11244,7 +13595,26 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11561,7 +13931,31 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "booked"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11713,7 +14107,38 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -11858,7 +14283,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -12079,7 +14529,32 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "tue": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,

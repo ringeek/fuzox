@@ -1,4 +1,5 @@
-import { assetURL, escape, icon, personName } from "./components.js";
+import { assetURL, escape, fromPrice, icon, personName, rating } from "./components.js";
+import { shiftForDate } from "./schedule.js";
 
 let viewport;
 let carouselTimer;
@@ -6,9 +7,9 @@ let activeReel;
 const visibleTiles = new Set();
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-function clipName(clip, { members, lang, t }) {
+function clipName(clip, { members, lang }) {
   const member = members?.find(({ id }) => id === clip.cast);
-  return member ? personName(member, lang) : t("video");
+  return member ? personName(member, lang) : "";
 }
 
 function clipVisual(clip) {
@@ -21,12 +22,20 @@ function clipVisual(clip) {
 }
 
 function clipTile(clip, context) {
-  const name = clipName(clip, context);
-  return `<button class="short-card" type="button" data-action="reelOpen" data-clip="${escape(clip.id)}"
+  const member = context.members?.find(({ id }) => id === clip.cast);
+  const name = clipName(clip, context) || context.t("video");
+  const shift = member && context.day ? shiftForDate(member, context.day) : null;
+  const range = shift ? `${shift.start}–${shift.end}` : context.t("off");
+  return `<a class="short-card" href="${escape(context.url("detail", { cast: clip.cast }))}" data-route
     aria-label="${escape(context.t("shortFor", { name }))}">
     ${clipVisual(clip)}
-    <span class="clip-caption">${icon("play")}<span>${escape(name)}</span></span>
-  </button>`;
+    <span class="clip-caption">
+      <span class="clip-line clip-line--head">${member?.area ? `<span class="area-pill">${escape(context.t(member.area))}</span>` : ""}<span class="clip-name">${escape(name)}</span></span>
+      ${member ? `<span class="clip-line clip-line--meta">${rating(member, context)}</span>
+      <span class="clip-line clip-line--meta">${escape(range)}</span>
+      <span class="clip-line clip-line--price">${escape(fromPrice(member.prices, context))}</span>` : ""}
+    </span>
+  </a>`;
 }
 
 export function clipWall(context) {

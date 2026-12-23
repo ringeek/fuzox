@@ -29,13 +29,11 @@ export function castCard(member, shift, context) {
       ${earliest ? `<span class="card-earliest">${t("availableFrom", { time: earliest })}</span>` : ""}
       <div class="card-info">
         <div class="card-identity">
+          <span class="area-pill area-pill--card">${escape(t(member.area))}</span>
           <strong class="cast-name">${escape(name)}</strong>
-          <span class="cast-area">(${escape(t(member.area))})</span>
         </div>
-        <div class="card-metrics">
-          ${rating(member, context)}
-          <span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span>
-        </div>
+        <div class="card-rating-row">${rating(member, context)}</div>
+        <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>
         <p class="card-price">${fromPrice(member.prices, context)}</p>
       </div>
     </a>
