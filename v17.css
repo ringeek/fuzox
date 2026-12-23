@@ -1,0 +1,67 @@
+/* FUZOX v17: column media blocks (heading / image / video / slides). */
+
+.column-body .column-heading {
+  margin: 1.6em 0 0.6em;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.column-media {
+  margin: 1.2em 0;
+}
+
+.column-media img,
+.column-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.column-media figcaption {
+  margin-top: 0.5em;
+  font-size: 0.85rem;
+  color: #8a7380;
+  text-align: center;
+}
+
+/* Crossfade slideshow built from still photos (no video file needed).
+   Each slide runs the same cycle; per-image delay staggers the phases. */
+.column-slides {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fdf3f7;
+}
+
+.column-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0;
+  animation: column-slide-fade calc(var(--slide-count, 4) * 3.2s) linear infinite;
+}
+
+.column-slides img:nth-child(1) { animation-delay: 0s; opacity: 1; }
+.column-slides img:nth-child(2) { animation-delay: 3.2s; }
+.column-slides img:nth-child(3) { animation-delay: 6.4s; }
+.column-slides img:nth-child(4) { animation-delay: 9.6s; }
+.column-slides img:nth-child(5) { animation-delay: 12.8s; }
+.column-slides img:nth-child(6) { animation-delay: 16s; }
+
+@keyframes column-slide-fade {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  25% { opacity: 1; }
+  29% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .column-slides img { animation: none; }
+  .column-slides img:not(:first-child) { display: none; }
+}
