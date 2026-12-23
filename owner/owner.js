@@ -1,4 +1,6 @@
-/* FUZOX 運営コンソール（/owner/・フロントのみ・実バックエンドなし）
+/* FUZOX運営コンソール（/owner/・フロントのみ・実バックエンドなし）
+   - v22: 管理画面を2系統に分離。本コンソールは「FUZOX運営側」で、全店舗を横断して管理する。
+     各店舗の店舗側管理画面は別系統の /admin/（ログイン店舗に固定・他店切替なし）。
    - プラットフォーム運営側の管理画面。店舗側の /admin/ とは別系統。
    - データは公開サイトの data/*.json を読み込んで表示する（読み取り専用）。
    - 編集・フラグ類は localStorage（owner 専用キー）にのみ保存し、実データファイルは書き換えない。
@@ -95,7 +97,7 @@ function renderLogin(error = "") {
   root.innerHTML = `<div class="login-wrap"><form class="login-card" id="login-form">
     <span class="login-badge">OWNER CONSOLE</span>
     <h1>FUZOX 運営コンソール</h1>
-    <p class="login-sub">プラットフォーム運営者専用の管理画面です。店舗向けの管理画面（/admin/）とは別のシステムです。</p>
+    <p class="login-sub">FUZOX運営側専用の管理画面です。全店舗のデータを横断して確認・管理します。各店舗向けの管理画面（/admin/）とは別のシステムです。</p>
     <div class="field"><label for="login-id">運営ID</label><input id="login-id" type="text" autocomplete="username" placeholder="運営IDを入力" value="${esc(state.operator || "")}"></div>
     <div class="field"><label for="login-pass">パスワード</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="パスワードを入力">
     <p class="hint">※ デモ用ログインのため、任意のパスワードでログインできます。</p></div>
@@ -129,7 +131,7 @@ const NAV = [
 function renderApp() {
   root.innerHTML = `<div class="own-shell">
     <header class="own-header">
-      <div class="brand"><strong>FUZOX</strong><span class="owner-tag">OWNER</span><span class="sub">運営コンソール</span></div>
+      <div class="brand"><strong>FUZOX</strong><span class="owner-tag">OWNER</span><span class="sub">FUZOX運営コンソール</span></div>
       <span class="spacer"></span>
       <span class="operator">${esc(state.operator || "運営者")}</span>
       <a href="../" style="font-size:13px">一般サイトを見る</a>
@@ -184,7 +186,8 @@ function viewDashboard(el) {
       <td>${sc.length}</td><td>${sc.filter(isWorkingToday).length}</td>
       <td>${rev.items.length}</td><td>${sAvg}</td><td>${dCount}</td></tr>`;
   }).join("")}
-  </tbody></table></div></div>`;
+  </tbody></table></div></div>
+  <p class="muted" style="margin:10px 0 0">※ 本日出勤は公開データの曜日別シフトから集計しています。各店舗が店舗側管理画面の「出勤管理」で変更した内容は、各店舗のブラウザ内にのみ保存されるため、このコンソールには反映されません。</p>`;
 }
 
 /* ---------- 店舗管理 ---------- */
@@ -192,6 +195,7 @@ function viewShops(el) {
   const overrides = shopOverrides();
   el.innerHTML = `<h2>店舗管理</h2>
   ${NOTE_HTML}
+  <p class="notice">各店舗の出勤管理（日付別の出勤変更）やAPI連携設定は、各店舗の店舗側管理画面で店舗ごとに設定するものです。このコンソールでは確認・変更できません（店舗側の設定内容は各店舗のブラウザ内に保存されるため、ここには表示されません）。</p>
   <div class="panel"><div class="table-wrap"><table class="list"><thead><tr><th>店舗</th><th>エリア</th><th>キャスト</th><th>評価</th><th>featured</th><th>表示順メモ</th><th>上書き</th><th></th></tr></thead><tbody>
   ${state.shops.map((s) => {
     const d = shopDisplay(s);
@@ -286,6 +290,7 @@ function viewCasts(el) {
     </select></div>
   </div>
   <p class="muted" style="margin:0 0 10px">該当 ${matched.length} 名${matched.length > shown.length ? `（先頭 ${shown.length} 名を表示）` : ""} ／ 全 ${state.casts.length} 名</p>
+  <p class="muted" style="margin:0 0 10px">※ 本日のシフトは公開データの曜日別シフトです。各店舗が出勤管理で変更した内容（店舗側のブラウザ内保存）は反映されません。</p>
   <div class="panel"><div class="table-wrap"><table class="list"><thead><tr><th>キャスト</th><th>店舗</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>状態</th></tr></thead><tbody>
   ${shown.map((c) => `<tr>
     <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="" loading="lazy">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span class="id">${esc(c.id)}</span></span></span></td>
