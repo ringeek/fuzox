@@ -1,5 +1,6 @@
 import { assetURL, buttonLink, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
+import { trField } from "./i18n.js";
 
 function diaryDate(date) {
   const parts = /^(\d{2})\/(\d{2})\s+(\d{2}:\d{2})$/.exec(date);
@@ -13,12 +14,13 @@ function diaryPhoto(post, t) {
 }
 
 function diaryPost(post, context, castIds, heading) {
-  const { t, url } = context;
+  const { t, url, lang } = context;
   const source = diaryPhoto(post, t);
-  const characters = Array.from(post.body);
+  const bodyText = trField(post, "body", lang);
+  const characters = Array.from(bodyText);
   const limit = 105;
   const summary = characters.length > limit
-    ? `${characters.slice(0, limit).join("").trimEnd()}…` : post.body;
+    ? `${characters.slice(0, limit).join("").trimEnd()}…` : bodyText;
   const author = escape(post.author);
   const member = context.members.find(({ id }) => id === post.castId);
   return `<li><article class="diary-card" data-diary-id="${escape(post.id)}">
@@ -27,7 +29,7 @@ function diaryPost(post, context, castIds, heading) {
       alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async"></button>` : ""}
     <div class="diary-copy">
       <header>
-        <${heading}>${escape(post.title)}</${heading}>
+        <${heading}>${escape(trField(post, "title", lang))}</${heading}>
         <div class="diary-meta">
           ${castIds.has(post.castId)
             ? `<a href="${escape(url("detail", { cast: post.castId }))}" data-route>${author}</a>${member ? shopBracket(member, context) : ""}`
@@ -98,7 +100,7 @@ export function diaryPostPage(context) {
   return `<main id="main" class="container content-page feed-container diary-post-page">
     <a class="back-link" href="${escape(url("diary"))}" data-route>‹ ${t("diaryTitle")}</a>
     <article class="diary-post">
-      <h1 id="page-title" tabindex="-1">${escape(post.title)}</h1>
+      <h1 id="page-title" tabindex="-1">${escape(trField(post, "title", lang))}</h1>
       <div class="diary-post-meta">
         ${member
           ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(post.author)}</a>${shopBracket(member, context)}`
@@ -108,7 +110,7 @@ export function diaryPostPage(context) {
       </div>
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
         alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="eager" decoding="async"></div>` : ""}
-      <p class="diary-post-body">${escape(post.body)}</p>
+      <p class="diary-post-body">${escape(trField(post, "body", lang))}</p>
       ${shift ? `<section class="panel diary-shift"><h2>${t(shift.nearest ? "diaryShiftNearest" : "diaryShiftDay")}</h2>
         <p><time datetime="${shift.iso}">${escape(dateLabel(shift.iso, lang, { weekday: "short", month: "short", day: "numeric" }))}</time>
         <strong>${escape(shift.shift.start)}–${escape(shift.shift.end)}</strong></p></section>`
@@ -136,7 +138,7 @@ function viewerPosts(context) {
 }
 
 function viewerMarkup(context) {
-  const { t, url } = context;
+  const { t, url, lang } = context;
   return `<dialog class="diary-viewer" aria-label="${t("diaryViewer")}">
     <div class="diary-viewer-track">${viewerPosts(context).map((post) => {
       const member = context.members.find(({ id }) => id === post.castId);
@@ -144,7 +146,7 @@ function viewerMarkup(context) {
       <img class="diary-viewer-photo" src="${escape(diaryPhoto(post))}"
         alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async">
       <span class="diary-viewer-caption">
-        <span class="diary-viewer-post-title">${escape(post.title)}</span>
+        <span class="diary-viewer-post-title">${escape(trField(post, "title", lang))}</span>
         <span class="diary-viewer-author">${member
           ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(post.author)}</a>${shopBracket(member, context)}`
           : `<span>${escape(post.author)}</span>`}</span>
