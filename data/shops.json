@@ -1,0 +1,448 @@
+[
+  {
+    "id": "tokyo-t1",
+    "name": {
+      "en": "Sample shop T1",
+      "ja": "店舗サンプル T1"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "tokyo",
+    "district": "shinjuku",
+    "area": {
+      "en": "Shinjuku",
+      "ja": "新宿区"
+    },
+    "rating": 4.9,
+    "reviewCount": 22,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-001",
+      "FX-007",
+      "FX-013",
+      "FX-019",
+      "FX-025",
+      "FX-031"
+    ],
+    "photos": [],
+    "assetId": "SH-001",
+    "activity": {
+      "today": 110,
+      "week": 513
+    }
+  },
+  {
+    "id": "tokyo-t2",
+    "name": {
+      "en": "Sample shop T2",
+      "ja": "店舗サンプル T2"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "tokyo",
+    "district": "shibuya",
+    "area": {
+      "en": "Shibuya",
+      "ja": "渋谷区"
+    },
+    "rating": 4.7,
+    "reviewCount": 35,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-003",
+      "FX-009",
+      "FX-015",
+      "FX-021",
+      "FX-027",
+      "FX-033"
+    ],
+    "photos": [],
+    "assetId": "SH-002",
+    "activity": {
+      "today": 56,
+      "week": 644
+    }
+  },
+  {
+    "id": "tokyo-t3",
+    "name": {
+      "en": "Sample shop T3",
+      "ja": "店舗サンプル T3"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "tokyo",
+    "district": "ueno",
+    "area": {
+      "en": "Ueno Station",
+      "ja": "上野駅"
+    },
+    "rating": 4.5,
+    "reviewCount": 48,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-006",
+      "FX-012",
+      "FX-018",
+      "FX-024",
+      "FX-030",
+      "FX-036"
+    ],
+    "photos": [],
+    "assetId": "SH-003",
+    "activity": {
+      "today": 129,
+      "week": 156
+    }
+  },
+  {
+    "id": "osaka-o1",
+    "name": {
+      "en": "Sample shop O1",
+      "ja": "店舗サンプル O1"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "osaka",
+    "district": "kita",
+    "area": {
+      "en": "Kita",
+      "ja": "北区"
+    },
+    "rating": 4.3,
+    "reviewCount": 61,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-002",
+      "FX-011",
+      "FX-020",
+      "FX-029"
+    ],
+    "photos": [],
+    "assetId": "SH-004",
+    "activity": {
+      "today": 75,
+      "week": 287
+    }
+  },
+  {
+    "id": "osaka-o2",
+    "name": {
+      "en": "Sample shop O2",
+      "ja": "店舗サンプル O2"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "osaka",
+    "district": "namba",
+    "area": {
+      "en": "Namba Station",
+      "ja": "なんば駅"
+    },
+    "rating": 5,
+    "reviewCount": 74,
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-005",
+      "FX-014",
+      "FX-023",
+      "FX-032"
+    ],
+    "photos": [],
+    "assetId": "SH-005",
+    "activity": {
+      "today": 21,
+      "week": 418
+    }
+  },
+  {
+    "id": "osaka-o3",
+    "name": {
+      "en": "Sample shop O3",
+      "ja": "店舗サンプル O3"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "osaka",
+    "district": "tennoji",
+    "area": {
+      "en": "Tennoji",
+      "ja": "天王寺区"
+    },
+    "rating": 4.8,
+    "reviewCount": 87,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 18000,
+    "cast": [
+      "FX-008",
+      "FX-017",
+      "FX-026",
+      "FX-035"
+    ],
+    "photos": [],
+    "assetId": "SH-006",
+    "activity": {
+      "today": 94,
+      "week": 549
+    }
+  },
+  {
+    "id": "akita-a1",
+    "name": {
+      "en": "Sample shop A1",
+      "ja": "店舗サンプル A1"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "akita",
+    "district": "akita-city",
+    "area": {
+      "en": "Akita City",
+      "ja": "秋田市"
+    },
+    "rating": 4.6,
+    "reviewCount": 100,
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 17000,
+    "cast": [
+      "FX-037"
+    ],
+    "photos": [],
+    "assetId": "SH-007",
+    "activity": {
+      "today": 40,
+      "week": 680
+    }
+  },
+  {
+    "id": "akita-a2",
+    "name": {
+      "en": "Sample shop A2",
+      "ja": "店舗サンプル A2"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "akita",
+    "district": "akita-station",
+    "area": {
+      "en": "Akita Station",
+      "ja": "秋田駅"
+    },
+    "rating": 4.4,
+    "reviewCount": 113,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 15000,
+    "cast": [
+      "FX-038"
+    ],
+    "photos": [],
+    "assetId": "SH-008",
+    "activity": {
+      "today": 113,
+      "week": 192
+    }
+  },
+  {
+    "id": "akita-a3",
+    "name": {
+      "en": "Sample shop A3",
+      "ja": "店舗サンプル A3"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "akita",
+    "district": "yokote",
+    "area": {
+      "en": "Yokote",
+      "ja": "横手市"
+    },
+    "rating": 4.2,
+    "reviewCount": 18,
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 18000,
+    "cast": [
+      "FX-039"
+    ],
+    "photos": [],
+    "assetId": "SH-009",
+    "activity": {
+      "today": 59,
+      "week": 323
+    }
+  },
+  {
+    "id": "kyoto-k1",
+    "name": {
+      "en": "Sample shop K1",
+      "ja": "店舗サンプル K1"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "kyoto",
+    "district": "shimogyo",
+    "area": {
+      "en": "Shimogyo",
+      "ja": "下京区"
+    },
+    "rating": 4.9,
+    "reviewCount": 31,
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-004",
+      "FX-016",
+      "FX-028"
+    ],
+    "photos": [],
+    "assetId": "SH-010",
+    "activity": {
+      "today": 132,
+      "week": 454
+    }
+  },
+  {
+    "id": "kyoto-k2",
+    "name": {
+      "en": "Sample shop K2",
+      "ja": "店舗サンプル K2"
+    },
+    "genre": {
+      "en": "[Category]",
+      "ja": "［ジャンル］"
+    },
+    "features": {
+      "en": "[Shop feature placeholder]",
+      "ja": "［店舗の特徴の仮文言］"
+    },
+    "prefecture": "kyoto",
+    "district": "gion",
+    "area": {
+      "en": "Gion-shijo Station",
+      "ja": "祇園四条駅"
+    },
+    "rating": 4.7,
+    "reviewCount": 44,
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "maxPrice": 19000,
+    "cast": [
+      "FX-010",
+      "FX-022",
+      "FX-034"
+    ],
+    "photos": [],
+    "assetId": "SH-011",
+    "activity": {
+      "today": 78,
+      "week": 585
+    }
+  }
+]

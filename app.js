@@ -1,0 +1,436 @@
+import { accountPage, accountSubmit, markThreadRead } from "./account.js";
+import { installMedia, mediaAction } from "./clips.js";
+import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
+import { areas, footer, legalPages, rosterPage } from "./directory.js";
+import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
+import { feedPage, feedViews, filterKeys, homeCards, homeDate } from "./home.js";
+import { messages } from "./i18n.js";
+import { defaultRegion, nearestPrefecture } from "./location.js";
+import { rankingPeriods } from "./ranking.js";
+import { regionPage } from "./regions.js";
+import { japanTime } from "./schedule.js";
+import { shopPage } from "./shops.js";
+import { defaultWallet, readWallet, unreadCount, walletKey } from "./wallet.js";
+
+const root = document.querySelector("#app");
+const ageKey = "fuzox.age.v1";
+const langKey = "fuzox.lang.v1";
+const geoKey = "fuzox.geo.v1";
+const flowViews = ["detail", "gacha", "booking", "points"];
+const accountViews = ["account", "messages", "admin"];
+const regionViews = ["regions", "region"];
+const shopViews = ["shops", "shop"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...flowViews, ...accountViews, ...legalPages];
+let storageUnavailable = false;
+
+function read(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    storageUnavailable = true;
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    storageUnavailable = true;
+    return false;
+  }
+}
+
+function readRoute() {
+  const params = new URLSearchParams(location.search);
+  const view = params.get("view");
+  const area = params.get("area");
+  const cast = params.get("cast");
+  const date = params.get("date");
+  const region = params.get("region");
+  const shop = params.get("shop");
+  const district = params.get("district");
+  const filter = params.get("filter");
+  const period = params.get("period");
+  const preferred = params.get("lang") ?? read(langKey);
+  const currentView = views.includes(view) ? view : "today";
+  const areaUnset = currentView === "today" ? preferredRegion : "all";
+  return {
+    view: currentView,
+    area: area === "all" || areas.includes(area) ? area : areaUnset,
+    cast: /^FX-\d{3}$/.test(cast ?? "") ? cast : null,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? date : null,
+    region: /^[a-z-]{1,40}$/.test(region ?? "") ? region : null,
+    shop: /^[a-z]+-[a-z0-9-]{1,40}$/.test(shop ?? "") ? shop : null,
+    district: /^[a-z-]{1,40}$/.test(district ?? "") ? district : null,
+    period: rankingPeriods.includes(period) ? period : "today",
+    target: params.get("target") === "shops" ? "shops" : "cast",
+    query: (params.get("q") ?? "").slice(0, 60),
+    filter: filterKeys.includes(filter) ? filter : "",
+    lang: preferred === "ja" ? "ja" : "en",
+  };
+}
+
+const savedRegion = read(geoKey);
+let preferredRegion = areas.includes(savedRegion) ? savedRegion : defaultRegion;
+let route = readRoute();
+let stage = read(ageKey) === "confirmed" ? "admitted" : "gate";
+let wallet = readWallet(read(walletKey));
+let memoryWallet = false;
+let data = null;
+let loadError = false;
+let loading = false;
+let lastHomeList = "";
+const ui = { booking: null, slide: 0, drawing: false, reward: null, notice: "", filtersOpen: false,
+  singleColumn: false, locating: false, geoStatus: "" };
+
+function url(view, { area, cast, date, region, shop, district, query, filter, period, target, lang = route.lang } = {}) {
+  const params = new URLSearchParams({ lang });
+  if (view !== "today") params.set("view", view);
+  if (area && (area !== "all" || view === "today")) params.set("area", area);
+  if (cast) params.set("cast", cast);
+  if (date) params.set("date", date);
+  if (region) params.set("region", region);
+  if (shop) params.set("shop", shop);
+  if (district) params.set("district", district);
+  if (query) params.set("q", query);
+  if (filter) params.set("filter", filter);
+  if (view === "ranking" && period) params.set("period", period);
+  if (view === "ranking" && target) params.set("target", target);
+  return `${assetURL("")}?${params}`;
+}
+
+function locate() {
+  if (!data || ui.locating) return;
+  ui.locating = true;
+  ui.geoStatus = "";
+  render('[data-action="locate"]');
+  const finish = (detected) => {
+    const supported = areas.includes(detected) && data.members.some((member) => member.area === detected)
+      && data.shops.some((shop) => shop.prefecture === detected);
+    preferredRegion = supported ? detected : defaultRegion;
+    write(geoKey, preferredRegion);
+    ui.locating = false;
+    ui.geoStatus = supported ? "nearbyResult" : "nearbyFallback";
+    if (route.view === "today") go(url("today", { ...route, area: preferredRegion }), '[data-action="locate"]');
+  };
+  if (!navigator.geolocation) {
+    finish(null);
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => finish(nearestPrefecture(coords, data.coordinates)),
+    () => finish(null),
+    { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+  );
+}
+
+function context() {
+  const copy = messages[route.lang];
+  const t = (key, values = {}) => (copy[key] ?? key).replace(/\{(\w+)\}/g, (part, name) => values[name] ?? part);
+  return {
+    ...route, ...data, copy, t, url, loadError, wallet, ui,
+    member: data?.members.find(({ id }) => id === route.cast),
+    day: japanTime(),
+    render, go, transact,
+  };
+}
+
+function go(address, focus = "#page-title") {
+  const scroll = window.scrollY;
+  const strip = root.querySelector(".filter-chips, .area-filters")?.scrollLeft;
+  if (address !== location.pathname + location.search) history.pushState(null, "", address);
+  const previous = route;
+  route = readRoute();
+  if (route.lang !== previous.lang) write(langKey, route.lang);
+  if (route.view !== previous.view || route.cast !== previous.cast) {
+    ui.slide = 0;
+    ui.notice = "";
+    if (route.view === "booking" && previous.view !== "booking") ui.booking = null;
+  }
+  render(focus);
+  const currentStrip = root.querySelector(".filter-chips, .area-filters");
+  if (previous.view === route.view && strip && currentStrip) currentStrip.scrollLeft = strip;
+  window.scrollTo(0, focus === "#page-title" ? 0 : scroll);
+  markCurrentThread();
+}
+
+async function transact(update) {
+  const apply = () => {
+    const current = memoryWallet ? wallet : readWallet(read(walletKey));
+    const next = structuredClone(current);
+    const result = update(next);
+    if (result === false) {
+      wallet = current;
+      return false;
+    }
+    wallet = next;
+    memoryWallet = !write(walletKey, JSON.stringify(next));
+    return result;
+  };
+  return navigator.locks ? navigator.locks.request(walletKey, apply) : apply();
+}
+
+function languageLinks({ t, lang, view, ...params }) {
+  return `<nav class="language" aria-label="${t("language")}">
+    ${[["en", "EN", "English"], ["ja", "JP", "日本語"]].map(([code, label, description]) => `<a
+      href="${escape(url(view, { ...params, lang: code }))}" data-route data-lang="${code}" lang="${code}"
+      aria-label="${description}" ${lang === code ? 'aria-current="true"' : ""}>${label}</a>`).join("")}
+  </nav>`;
+}
+
+function header(context) {
+  const { t } = context;
+  const wordmark = 'FU<span>ZOX</span>';
+  return `<header class="site-header"><div class="container header-inner">
+    ${stage === "admitted"
+      ? `<a href="${escape(url("today"))}" class="wordmark" aria-label="FUZOX" data-route>${wordmark}</a>`
+      : `<span class="wordmark">${wordmark}</span>`}
+    <div class="header-actions">
+      ${stage === "admitted" ? `
+        <a class="recruit-link" href="${escape(url("recruitment"))}" data-route>${t("recruit")}</a>
+        <a class="point-link" href="${escape(url("points"))}" data-route aria-label="${t("pointsLabel")}, ${t("points", { count: wallet.points })}">
+          <span class="point-icon" aria-hidden="true">P</span><span>${wallet.points}</span><span class="point-add" aria-hidden="true">+</span>
+        </a>
+        <details class="header-menu">
+          <summary aria-label="${t("menu")}">${icon("menu")}</summary>
+          <div class="menu-panel">
+            ${languageLinks(context)}
+            ${[["regions", "browseRegions"], ["shops", "shops"], ["roster", "rosterTab"], ["gacha", "gacha"],
+              ["recruitment", "recruit"], ["partner", "partner"]].map(([target, label]) =>
+                `<a href="${escape(url(target))}" data-route>${t(label)}</a>`).join("")}
+          </div>
+        </details>
+      ` : languageLinks(context)}
+    </div>
+  </div></header>`;
+}
+
+function gate({ t }) {
+  const denied = stage === "denied";
+  return `<main id="main" class="gate"><section class="gate-card" aria-labelledby="page-title">
+    <div class="age-mark" aria-hidden="true">18<span>+</span></div>
+    <h1 id="page-title" tabindex="-1">${t(denied ? "gateDeniedTitle" : "gateTitle")}</h1>
+    ${denied ? `<p class="gate-rule">${t("gateDeniedBody")}</p>
+      <button class="button button--dark" data-action="gateBack">${t("gateBack")}</button>`
+      : `<p class="gate-intro">${t("gateIntro")}</p><p class="gate-rule">${t("gateRule")}</p>
+      <button class="button button--primary" data-action="gateAccept">${t("gateAccept")}</button>
+      <button class="button button--dark" data-action="gateReject">${t("gateReject")}</button>`}
+  </section></main>`;
+}
+
+function mobileNav({ t, view, wallet }) {
+  const unread = unreadCount(wallet);
+  const links = [
+    ["diary", "diary", "diary", ["diary"]],
+    ["ranking", "ranking", "ranking", ["ranking"]],
+    ["goods", "goods", "goods", ["goods", "gacha"]],
+    ["today", "meet", "cast", ["today", "roster", "detail", "booking", "regions", "region"]],
+    ["messages", "messages", "message", ["messages"]],
+    ["account", "account", "account", ["account", "points"]],
+  ];
+  return `<nav class="mobile-nav" aria-label="${t("mainNav")}">
+    <div class="bottom-nav-inner">
+    ${links.map(([target, label, symbol, active]) => `<a href="${escape(url(target))}" data-route
+      ${target === "today" ? 'class="meet-nav"' : ""} ${active.includes(view) ? 'aria-current="page"' : ""}>
+      <span class="nav-icon">${icon(symbol)}
+        ${target === "messages" && unread ? `<span class="unread-badge" aria-label="${t("unread", { count: unread })}">${unread > 99 ? "99+" : unread}</span>` : ""}
+      </span><span>${t(label)}</span></a>`).join("")}
+    </div>
+  </nav>`;
+}
+
+function innerPage(context) {
+  const { t, copy, view, loadError } = context;
+  if (legalPages.includes(view)) {
+    return `<main id="main" class="container content-page">
+      ${pageTitle(t(view))}<p class="legal-text">${escape(copy.legalPages[view])}</p>
+      ${buttonLink(url("today"), t("backToToday"), "dark")}
+    </main>`;
+  }
+  if (!data) {
+    return `<main id="main" class="container content-page"><div class="empty-state" role="status">
+      <p id="page-title" tabindex="-1">${t(loadError ? "loadError" : "loading")}</p>
+      ${loadError ? `<button type="button" class="button button--dark" data-action="retry">${t("retry")}</button>` : ""}
+    </div></main>`;
+  }
+  if (view === "roster") return rosterPage(context);
+  if (feedViews.includes(view)) return feedPage(context);
+  if (regionViews.includes(view)) return regionPage(context);
+  if (shopViews.includes(view)) return shopPage(context);
+  return flowViews.includes(view) ? flowPage(context) : accountPage(context);
+}
+
+function render(focus) {
+  const current = context();
+  document.documentElement.lang = current.lang;
+  document.body.className = stage === "admitted" ? "is-admitted" : "is-gate";
+  root.innerHTML = `<a class="skip-link" href="#main">${current.t("skip")}</a>${header(current)}
+    ${stage === "admitted"
+      ? `${innerPage(current)}
+        ${storageUnavailable ? `<p class="container storage-notice">${current.t("storageNotice")}</p>` : ""}
+        ${footer(current)}${mobileNav(current)}`
+      : gate(current)}`;
+  document.body.classList.toggle("has-cta", Boolean(root.querySelector(".fixed-cta")));
+  lastHomeList = data && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
+  installMedia(root);
+  if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
+}
+
+async function loadData(focus = false) {
+  if (loading || data) return;
+  loading = true;
+  loadError = false;
+  try {
+    const [members, feed, regionGroups, curations, shops, coordinates] = await Promise.all(
+      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates"].map(async (name) => {
+        const response = await fetch(assetURL(`data/${name}.json`));
+        if (!response.ok) throw new Error(`Unavailable data: ${name}`);
+        return response.json();
+      }));
+    data = { members, feed, regionGroups, curations, shops, coordinates };
+  } catch {
+    loadError = true;
+  } finally {
+    loading = false;
+  }
+  render(focus ? "#page-title" : undefined);
+  markCurrentThread();
+}
+
+function markCurrentThread() {
+  if (route.view === "messages" && route.cast) markThreadRead(context());
+}
+
+root.addEventListener("click", (event) => {
+  const link = event.target.closest("a[data-route]");
+  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    event.preventDefault();
+    const focus = link.dataset.lang ? (stage === "admitted" ? ".header-menu summary" : `[data-lang="${link.dataset.lang}"]`)
+      : link.dataset.stay === "homeChip" ? `[data-filter="${link.dataset.filter}"]`
+      : link.dataset.stay === "homeFilter" ? ".filter-toggle"
+      : link.dataset.stay === "ranking" ? '.ranking-tabs a[aria-current="page"]'
+      : link.closest(".area-filters") ? '.area-filters [aria-current="page"]' : "#page-title";
+    go(link.getAttribute("href"), focus);
+    return;
+  }
+  const control = event.target.closest("[data-action]");
+  if (!control) return;
+  const { action } = control.dataset;
+  if (action === "gateAccept") {
+    stage = "admitted";
+    write(ageKey, "confirmed");
+    if (route.view !== "today" || route.date || route.filter || route.query || route.area !== preferredRegion) {
+      history.replaceState(null, "", url("today"));
+      route = readRoute();
+    }
+    render("#page-title");
+    loadData(true);
+  } else if (action === "gateReject" || action === "gateBack") {
+    stage = action === "gateReject" ? "denied" : "gate";
+    render("#page-title");
+  } else if (action === "retry") {
+    loadData(true);
+  } else if (action === "locate") {
+    locate();
+  } else if (action === "homeFilters") {
+    ui.filtersOpen = !ui.filtersOpen;
+    control.setAttribute("aria-expanded", String(ui.filtersOpen));
+    root.querySelector("#home-filters").hidden = !ui.filtersOpen;
+    if (ui.filtersOpen) root.querySelector('#home-filters [name="query"]').focus({ preventScroll: true });
+  } else if (action === "homeLayout") {
+    ui.singleColumn = !ui.singleColumn;
+    refreshHomeList(true);
+    root.querySelector(".view-toggle")?.focus({ preventScroll: true });
+  } else if (mediaAction(action, control, context())) {
+    return;
+  } else if (flowViews.includes(route.view)) {
+    flowAction(action, control, context());
+  }
+});
+
+let swipeStart = null;
+root.addEventListener("touchstart", (event) => {
+  const gallery = event.target.closest(".gallery-photo")?.closest("[data-gallery]");
+  if (!gallery || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  swipeStart = { gallery, x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+root.addEventListener("touchend", (event) => {
+  if (!swipeStart) return;
+  const { gallery, x, y } = swipeStart;
+  swipeStart = null;
+  const touch = event.changedTouches[0];
+  const dx = touch.clientX - x;
+  if (!gallery.isConnected || Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(touch.clientY - y)) return;
+  const length = Number(gallery.dataset.length);
+  ui.slide = (Number(gallery.dataset.slide) + (dx < 0 ? 1 : -1) + length) % length;
+  render();
+}, { passive: true });
+root.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
+
+root.addEventListener("change", (event) => {
+  if (event.target.dataset.field === "homeDate") {
+    go(url("today", { ...route, date: event.target.value }), '[data-field="homeDate"]');
+  }
+  if (flowViews.includes(route.view)) flowChange(event.target, context());
+});
+
+root.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (event.target.dataset.form === "homeFilters") {
+    const form = new FormData(event.target);
+    go(url("today", { ...route, query: form.get("query").trim(), area: form.get("area") }), '.filter-toggle');
+    return;
+  }
+  if (flowViews.includes(route.view)) flowSubmit(event.target, context());
+  if (accountViews.includes(route.view)) accountSubmit(event.target, context());
+});
+
+root.addEventListener("error", (event) => {
+  if (event.target.classList?.contains("photo-image") || event.target.matches?.(".clip-visual video")) event.target.remove();
+}, true);
+
+document.addEventListener("click", (event) => {
+  const menu = root.querySelector(".header-menu[open]");
+  if (menu && !menu.contains(event.target)) menu.open = false;
+});
+root.addEventListener("keydown", (event) => {
+  const menu = event.target.closest(".header-menu[open]");
+  if (menu && event.key === "Escape") {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+
+window.addEventListener("popstate", () => {
+  if (route.view !== readRoute().view) ui.notice = "";
+  route = readRoute();
+  ui.slide = 0;
+  render();
+  markCurrentThread();
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === walletKey && !memoryWallet) {
+    wallet = event.newValue ? readWallet(event.newValue) : defaultWallet();
+    if (document.activeElement?.matches("input, textarea, select")) return;
+    render();
+  }
+});
+
+function refreshHomeList(force = false) {
+  const list = root.querySelector("#home-list");
+  if (!list || (!force && (list.contains(document.activeElement) || root.querySelector(".reel-dialog[open]")))) return;
+  const current = context();
+  const content = homeCards(current, homeDate(current).selectedDay);
+  if (content === lastHomeList && !force) return;
+  list.innerHTML = content;
+  lastHomeList = content;
+  installMedia(root);
+}
+setInterval(refreshHomeList, 30_000);
+
+render();
+if (stage === "admitted") loadData();

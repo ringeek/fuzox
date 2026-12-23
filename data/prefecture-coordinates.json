@@ -1,0 +1,237 @@
+[
+  {
+    "id": "hokkaido",
+    "latitude": 43.064,
+    "longitude": 141.347
+  },
+  {
+    "id": "aomori",
+    "latitude": 40.824,
+    "longitude": 140.74
+  },
+  {
+    "id": "iwate",
+    "latitude": 39.704,
+    "longitude": 141.153
+  },
+  {
+    "id": "miyagi",
+    "latitude": 38.269,
+    "longitude": 140.872
+  },
+  {
+    "id": "akita",
+    "latitude": 39.719,
+    "longitude": 140.103
+  },
+  {
+    "id": "yamagata",
+    "latitude": 38.24,
+    "longitude": 140.363
+  },
+  {
+    "id": "fukushima",
+    "latitude": 37.75,
+    "longitude": 140.468
+  },
+  {
+    "id": "ibaraki",
+    "latitude": 36.366,
+    "longitude": 140.471
+  },
+  {
+    "id": "tochigi",
+    "latitude": 36.565,
+    "longitude": 139.883
+  },
+  {
+    "id": "gunma",
+    "latitude": 36.391,
+    "longitude": 139.06
+  },
+  {
+    "id": "saitama",
+    "latitude": 35.857,
+    "longitude": 139.649
+  },
+  {
+    "id": "chiba",
+    "latitude": 35.605,
+    "longitude": 140.123
+  },
+  {
+    "id": "tokyo",
+    "latitude": 35.69,
+    "longitude": 139.692
+  },
+  {
+    "id": "kanagawa",
+    "latitude": 35.448,
+    "longitude": 139.643
+  },
+  {
+    "id": "niigata",
+    "latitude": 37.902,
+    "longitude": 139.023
+  },
+  {
+    "id": "toyama",
+    "latitude": 36.696,
+    "longitude": 137.211
+  },
+  {
+    "id": "ishikawa",
+    "latitude": 36.595,
+    "longitude": 136.626
+  },
+  {
+    "id": "fukui",
+    "latitude": 36.065,
+    "longitude": 136.222
+  },
+  {
+    "id": "yamanashi",
+    "latitude": 35.664,
+    "longitude": 138.568
+  },
+  {
+    "id": "nagano",
+    "latitude": 36.652,
+    "longitude": 138.181
+  },
+  {
+    "id": "gifu",
+    "latitude": 35.392,
+    "longitude": 136.723
+  },
+  {
+    "id": "shizuoka",
+    "latitude": 34.977,
+    "longitude": 138.383
+  },
+  {
+    "id": "aichi",
+    "latitude": 35.18,
+    "longitude": 136.907
+  },
+  {
+    "id": "mie",
+    "latitude": 34.73,
+    "longitude": 136.509
+  },
+  {
+    "id": "shiga",
+    "latitude": 35.005,
+    "longitude": 135.869
+  },
+  {
+    "id": "kyoto",
+    "latitude": 35.021,
+    "longitude": 135.756
+  },
+  {
+    "id": "osaka",
+    "latitude": 34.686,
+    "longitude": 135.52
+  },
+  {
+    "id": "hyogo",
+    "latitude": 34.692,
+    "longitude": 135.183
+  },
+  {
+    "id": "nara",
+    "latitude": 34.685,
+    "longitude": 135.833
+  },
+  {
+    "id": "wakayama",
+    "latitude": 34.226,
+    "longitude": 135.168
+  },
+  {
+    "id": "tottori",
+    "latitude": 35.504,
+    "longitude": 134.238
+  },
+  {
+    "id": "shimane",
+    "latitude": 35.472,
+    "longitude": 133.051
+  },
+  {
+    "id": "okayama",
+    "latitude": 34.662,
+    "longitude": 133.935
+  },
+  {
+    "id": "hiroshima",
+    "latitude": 34.396,
+    "longitude": 132.46
+  },
+  {
+    "id": "yamaguchi",
+    "latitude": 34.186,
+    "longitude": 131.471
+  },
+  {
+    "id": "tokushima",
+    "latitude": 34.066,
+    "longitude": 134.559
+  },
+  {
+    "id": "kagawa",
+    "latitude": 34.34,
+    "longitude": 134.043
+  },
+  {
+    "id": "ehime",
+    "latitude": 33.842,
+    "longitude": 132.766
+  },
+  {
+    "id": "kochi",
+    "latitude": 33.56,
+    "longitude": 133.531
+  },
+  {
+    "id": "fukuoka",
+    "latitude": 33.606,
+    "longitude": 130.418
+  },
+  {
+    "id": "saga",
+    "latitude": 33.249,
+    "longitude": 130.299
+  },
+  {
+    "id": "nagasaki",
+    "latitude": 32.745,
+    "longitude": 129.874
+  },
+  {
+    "id": "kumamoto",
+    "latitude": 32.79,
+    "longitude": 130.742
+  },
+  {
+    "id": "oita",
+    "latitude": 33.238,
+    "longitude": 131.612
+  },
+  {
+    "id": "miyazaki",
+    "latitude": 31.911,
+    "longitude": 131.424
+  },
+  {
+    "id": "kagoshima",
+    "latitude": 31.56,
+    "longitude": 130.558
+  },
+  {
+    "id": "okinawa",
+    "latitude": 26.212,
+    "longitude": 127.681
+  }
+]

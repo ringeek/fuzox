@@ -1,0 +1,222 @@
+import { assetURL, escape, icon, personName } from "./components.js";
+
+let viewport;
+let carouselTimer;
+let activeReel;
+const visibleTiles = new Set();
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function clipName(clip, { members, lang, t }) {
+  const member = members?.find(({ id }) => id === clip.cast);
+  return member ? personName(member, lang) : t("video");
+}
+
+function clipVisual(clip) {
+  const video = /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "")
+    ? `<video data-src="${assetURL(`assets/shorts/${clip.video}`)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
+    : "";
+  return `<span class="clip-visual clip-tone-${Number(clip.tone) % 6}" aria-hidden="true">
+    <span class="clip-motion"></span>${video}
+  </span>`;
+}
+
+function clipTile(clip, context) {
+  const name = clipName(clip, context);
+  return `<button class="short-card" type="button" data-action="reelOpen" data-clip="${escape(clip.id)}"
+    aria-label="${escape(context.t("shortFor", { name }))}">
+    ${clipVisual(clip)}
+    <span class="clip-caption">${icon("play")}<span>${escape(name)}</span></span>
+  </button>`;
+}
+
+export function clipWall(context) {
+  const clips = context.feed?.shorts ?? [];
+  return `<section class="short-wall" aria-label="${context.t("shorts")}">
+    ${clips.map((clip) => clipTile(clip, context)).join("")}
+  </section>`;
+}
+
+export function clipStrip(context) {
+  return `<section class="feed-strip"><h2>${context.t("shorts")}</h2>
+    <div class="short-strip">${context.feed.shorts.slice(4).map((clip) => clipTile(clip, context)).join("")}</div>
+  </section>`;
+}
+
+function updatePlayback(container, shouldPlay, muted = true, release = false) {
+  if (!container) return;
+  const video = container.querySelector("video");
+  if (video) {
+    video.muted = muted;
+    if (shouldPlay) {
+      if (!video.hasAttribute("src")) video.src = video.dataset.src;
+      if (video.paused) video.play().catch(() => {});
+    } else {
+      if (!video.paused) video.pause();
+      if (release && video.hasAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
+    }
+  }
+  container.classList.toggle("is-playing", shouldPlay);
+}
+
+function syncPreviews() {
+  for (const tile of visibleTiles) updatePlayback(tile, !activeReel && !document.hidden);
+}
+
+function positionCarousel(carousel, index, behavior = "smooth") {
+  const track = carousel.querySelector(".banner-track");
+  const slide = track.children[index];
+  if (!slide) return;
+  const start = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+  track.scrollTo({ left: start, behavior: reduced.matches ? "instant" : behavior });
+}
+
+export function installMedia(root) {
+  viewport?.disconnect();
+  clearInterval(carouselTimer);
+  for (const tile of visibleTiles) updatePlayback(tile, false, true, !tile.isConnected);
+  visibleTiles.clear();
+  if (activeReel && !activeReel.dialog.isConnected) {
+    activeReel = null;
+    document.body.classList.remove("reel-open");
+  }
+  const header = root.querySelector(".site-header")?.offsetHeight ?? 0;
+  const bottom = root.querySelector(".mobile-nav")?.offsetHeight ?? 0;
+  viewport = new IntersectionObserver((entries) => {
+    for (const { target, intersectionRatio } of entries) {
+      const visible = intersectionRatio >= .35;
+      target.dataset.visible = String(visible);
+      if (!target.classList.contains("short-card")) continue;
+      if (visible) visibleTiles.add(target);
+      else visibleTiles.delete(target);
+      updatePlayback(target, visible && !activeReel && !document.hidden, true, !visible);
+    }
+  }, { rootMargin: `-${header}px 0px -${bottom}px 0px`, threshold: .35 });
+  root.querySelectorAll(".short-card, .banner-carousel").forEach((item) => viewport.observe(item));
+
+  const carousel = root.querySelector(".banner-carousel");
+  if (!carousel) return;
+  const track = carousel.querySelector(".banner-track");
+  const slides = [...track.children];
+  const dots = [...carousel.querySelectorAll(".carousel-dot")];
+  let current = slides.length > 1 ? 1 : 0;
+  const markCurrent = () => dots.forEach((dot, index) => dot.setAttribute("aria-current", String(index === current)));
+  markCurrent();
+  positionCarousel(carousel, current, "instant");
+  track.addEventListener("scroll", () => {
+    const center = track.scrollLeft + track.clientWidth / 2;
+    current = slides.reduce((best, slide, index) => {
+      const distance = (item) => Math.abs(item.offsetLeft + item.offsetWidth / 2 - center);
+      return distance(slide) < distance(slides[best]) ? index : best;
+    }, current);
+    markCurrent();
+  }, { passive: true });
+  carouselTimer = setInterval(() => {
+    if (slides.length < 2 || reduced.matches || activeReel || document.hidden || carousel.dataset.visible !== "true"
+      || carousel.matches(":hover, :focus-within")) return;
+    positionCarousel(carousel, (current + 1) % slides.length);
+  }, 5200);
+}
+
+function reelMarkup(context) {
+  const { t, feed, url } = context;
+  return `<dialog class="reel-dialog" aria-label="${t("reel")}">
+    <div class="reel-track">${feed.shorts.map((clip) => `<section class="reel-slide">
+      ${clipVisual(clip)}
+      <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a></span>
+    </section>`).join("")}</div>
+    <div class="reel-controls">
+      <button type="button" data-action="reelClose" class="reel-close" aria-label="${t("close")}">×</button>
+      <button type="button" data-action="reelPause" aria-label="${t("pause")}">${icon("pause")}</button>
+      <button type="button" data-action="reelMute" aria-label="${t("muted")}" hidden>${icon("volume")}</button>
+    </div>
+    <div class="reel-steps">
+      <button type="button" data-action="reelPrevious" aria-label="${t("previous")}">↑</button>
+      <button type="button" data-action="reelNext" aria-label="${t("next")}">↓</button>
+    </div>
+  </dialog>`;
+}
+
+function syncReel() {
+  if (!activeReel) return;
+  const { dialog, track, t, paused, muted } = activeReel;
+  if (!dialog.open || !track.clientHeight) return;
+  const slides = track.children;
+  const index = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollTop / track.clientHeight)));
+  if (activeReel.playingIndex !== index) {
+    updatePlayback(slides[activeReel.playingIndex], false, true, true);
+    activeReel.playingIndex = index;
+  }
+  updatePlayback(slides[index], !paused && !document.hidden, muted);
+  const button = dialog.querySelector('[data-action="reelPause"]');
+  button.setAttribute("aria-label", t(paused ? "play" : "pause"));
+  button.innerHTML = icon(paused ? "play" : "pause");
+  dialog.querySelector('[data-action="reelPrevious"]').disabled = index === 0;
+  dialog.querySelector('[data-action="reelNext"]').disabled = index === slides.length - 1;
+  const sound = dialog.querySelector('[data-action="reelMute"]');
+  sound.hidden = !slides[index].querySelector("video");
+  sound.setAttribute("aria-label", t(muted ? "muted" : "unmuted"));
+  activeReel.index = index;
+}
+
+function moveReel(offset) {
+  const { track, index } = activeReel;
+  track.scrollTo({ top: (index + offset) * track.clientHeight, behavior: reduced.matches ? "instant" : "smooth" });
+}
+
+function openReel(control, context) {
+  const index = context.feed.shorts.findIndex(({ id }) => id === control.dataset.clip);
+  if (index < 0 || activeReel) return;
+  control.closest("#app").insertAdjacentHTML("beforeend", reelMarkup(context));
+  const dialog = document.querySelector(".reel-dialog");
+  const track = dialog.querySelector(".reel-track");
+  activeReel = { dialog, track, index, paused: false, muted: true, t: context.t };
+  dialog.showModal();
+  document.body.classList.add("reel-open");
+  track.scrollTop = index * track.clientHeight;
+  syncPreviews();
+  syncReel();
+  dialog.querySelector(".reel-close").focus();
+  track.addEventListener("scroll", () => {
+    if (activeReel && Math.round(track.scrollTop / track.clientHeight) !== activeReel.index) syncReel();
+  }, { passive: true });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    moveReel(event.key === "ArrowDown" ? 1 : -1);
+  });
+  dialog.addEventListener("close", () => {
+    if (activeReel?.dialog !== dialog) return;
+    updatePlayback(track.children[activeReel.playingIndex], false, true, true);
+    dialog.remove();
+    activeReel = null;
+    document.body.classList.remove("reel-open");
+    syncPreviews();
+    control.focus({ preventScroll: true });
+  }, { once: true });
+}
+
+export function mediaAction(action, control, context) {
+  if (action === "carousel") {
+    positionCarousel(control.closest(".banner-carousel"), Number(control.dataset.index));
+  } else if (action === "reelOpen") {
+    openReel(control, context);
+  } else if (activeReel) {
+    if (action === "reelClose") {
+      activeReel.dialog.close();
+      return true;
+    }
+    if (action === "reelPrevious" || action === "reelNext") moveReel(action === "reelNext" ? 1 : -1);
+    if (action === "reelPause") activeReel.paused = !activeReel.paused;
+    if (action === "reelMute") activeReel.muted = !activeReel.muted;
+    syncReel();
+  } else return false;
+  return true;
+}
+
+document.addEventListener("visibilitychange", () => {
+  syncPreviews();
+  syncReel();
+});

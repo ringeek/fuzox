@@ -1,0 +1,188 @@
+import { clipStrip, clipWall } from "./clips.js";
+import { dateLabel, escape, icon, pageTitle, personName, photo } from "./components.js";
+import { areas, castCard, faq } from "./directory.js";
+import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
+import { defaultRegion } from "./location.js";
+import { rankingPage } from "./ranking.js";
+
+export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
+export const filterKeys = ["available", "new", "shooting", "goods"];
+
+const bannerTypes = {
+  gacha: ["gachaTitle", "gachaCopy", "gacha"],
+  regions: ["browseRegions", "regionsCopy", "regions"],
+  recruitment: ["recruitment", "recruitmentCopy", "recruitment"],
+  partner: ["partner", "partnerCopy", "partner"],
+};
+
+function promo(type, { t, url }, style = "") {
+  const [title, body, destination] = bannerTypes[type];
+  return `<a class="promo promo--${type} ${style}" href="${escape(url(destination))}" data-route>
+    <span class="promo-copy"><strong>${t(title)}</strong><span>${t(body)}</span></span>
+    <span class="promo-picture">${icon("photo")}</span>
+    <span class="promo-arrow" aria-hidden="true">↗</span>
+  </a>`;
+}
+
+function carousel(context) {
+  const { feed, t } = context;
+  const banners = feed.banners.filter(({ type }) => Object.hasOwn(bannerTypes, type));
+  if (!banners.length) return "";
+  return `<section class="banner-carousel" aria-label="${t("carousel")}">
+    <div class="banner-track">${banners.map(({ type }) => promo(type, context)).join("")}</div>
+    <div class="carousel-dots">${banners.map((_, index) => `
+      <button class="carousel-dot" type="button" data-action="carousel" data-index="${index}" aria-label="${t("banner", { number: index + 1 })}"><span></span></button>
+    `).join("")}</div>
+  </section>`;
+}
+
+function goodsTile(item, context) {
+  const { t, lang, url, members } = context;
+  if (item.type === "gacha") {
+    return `<a class="goods-tile goods-tile--gacha" href="${escape(url("gacha"))}" data-route>
+      ${photo({ label: t("gacha") })}<span class="goods-copy"><strong>${t("gacha")}</strong></span></a>`;
+  }
+  const member = members.find(({ id }) => id === item.cast);
+  const name = member ? personName(member, lang) : "";
+  const title = item.title[lang] ?? item.title.en;
+  return `<a href="${escape(member ? url("detail", { cast: member.id }) : url("goods"))}" data-route class="goods-tile">
+    ${photo({ src: item.image, label: t("photo"), alt: title })}
+    <span class="goods-copy"><strong>${escape(title)}</strong><span>${escape(name)}</span></span>
+  </a>`;
+}
+
+function goodsStrip(context) {
+  return `<section class="feed-strip goods-section">
+    <div class="feed-strip-title"><h2>${context.t("newGoods")}</h2><a href="${escape(context.url("goods"))}" data-route>${context.t("goods")} ›</a></div>
+    <div class="goods-strip">${context.feed.goods.map((item) => goodsTile(item, context)).join("")}</div>
+  </section>`;
+}
+
+function filterControls(context, dates, selectedDay) {
+  const { t, day, lang, area, query, ui, url } = context;
+  const shopRegion = area === "all" ? defaultRegion : area;
+  return `<div class="filter-controls">
+    <div class="filter-top">
+      <label class="feed-date">${icon("calendar")}<span class="sr-only">${t("date")}</span>
+        <select data-field="homeDate">${dates.map(({ date }) => {
+          const label = dateLabel(date, lang, { weekday: "short", month: "numeric", day: "numeric" });
+          return `<option value="${date}" ${selectedDay.date === date ? "selected" : ""}>
+            ${day.date === date ? t("todayDate", { date: label }) : label}</option>`;
+        }).join("")}</select>
+      </label>
+      <button class="filter-toggle" type="button" data-action="homeFilters" aria-controls="home-filters" aria-expanded="${ui.filtersOpen}">
+        ${icon("filter")}${t("filter")}</button>
+    </div>
+    <form id="home-filters" data-form="homeFilters" ${ui.filtersOpen ? "" : "hidden"}>
+      <label class="field">${t("searchCast")}<input type="search" name="query" maxlength="60" value="${escape(query)}"></label>
+      <label class="field">${t("area")}<select name="area">
+        ${["all", ...areas].map((item) => `<option value="${item}" ${item === area ? "selected" : ""}>${t(item === "all" ? "allAreas" : item)}</option>`).join("")}
+      </select></label>
+      <div class="button-row"><button class="button button--primary">${t("apply")}</button>
+        <a class="button button--light" href="${escape(url("today", { date: selectedDay.date }))}" data-route data-stay="homeFilter">${t("clear")}</a>
+      </div>
+    </form>
+    <div class="location-row">
+      <button type="button" class="chip" data-action="locate" ${ui.locating ? "disabled" : ""}>${t(ui.locating ? "locating" : "nearby")}</button>
+      <span class="location-area">${t("activeArea", { area: t(area === "all" ? "allAreas" : area) })}</span>
+      <a class="back-link" href="${escape(url("shops", { region: shopRegion }))}" data-route>${t("nearbyShops", { area: t(shopRegion) })} ›</a>
+    </div>
+    ${ui.geoStatus ? `<p class="location-status" role="status">${t(ui.geoStatus, { area: t(area) })}</p>` : ""}
+  </div>`;
+}
+
+function homeSlots(cards, context) {
+  const { every, order } = context.feed.slots;
+  if (!Number.isSafeInteger(every) || every < 1) return cards.join("");
+  const insert = {
+    shorts: () => clipStrip(context),
+    goods: () => goodsStrip(context),
+    recruitment: () => promo("recruitment", context, "promo--slot"),
+    partner: () => promo("partner", context, "promo--slot"),
+  };
+  return cards.map((card, index) => {
+    const position = index + 1;
+    const slot = position % every === 0 ? order[position / every - 1] : null;
+    return card + (position < cards.length && slot && Object.hasOwn(insert, slot)
+      ? `<li class="feed-slot feed-slot--${slot}" data-after="${position}">${insert[slot]()}</li>` : "");
+  }).join("");
+}
+
+export function homeCards(context, selectedDay) {
+  const { t, members, feed, day, area, query, filter, url, ui, lang } = context;
+  const queryText = query.trim().toLocaleLowerCase(lang);
+  const goodsCast = new Set(feed.goods.map((item) => item.cast));
+  const eligible = members.map((member) => ({ member, shift: shiftForDate(member, selectedDay) }))
+    .filter(({ member, shift }) => shift && (area === "all" || member.area === area)
+      && (!queryText || Object.values(member.name).some((name) => name.toLocaleLowerCase(lang).includes(queryText))));
+
+  const match = {
+    available: ({ shift }) => selectedDay.date === day.date && shiftStatus(shift, day.time).key === "available",
+    new: ({ member }) => member.isNew,
+    shooting: ({ member }) => member.features?.shooting,
+    goods: ({ member }) => goodsCast.has(member.id),
+  };
+  const filtered = filter ? eligible.filter(match[filter]) : eligible;
+  const cards = filtered.map(({ member, shift }) => castCard(member, shift, { ...context, selectedDay }));
+  const count = `<strong class="directory-count">${t("count", { count: cards.length })}</strong>`;
+  const chips = `<div class="filter-chips" aria-label="${t("filter")}">
+    <a class="chip chip--outline" href="${escape(url("roster"))}" data-route>${t("rosterTab")} <strong>${members.length}</strong></a>
+    ${filterKeys.map((key) => `<a class="chip chip--outline" href="${escape(url("today", {
+      date: selectedDay.date, area, query, filter: filter === key ? "" : key,
+    }))}" data-route data-stay="homeChip" data-filter="${key}" ${filter === key ? 'aria-current="true"' : ""}>
+      ${t(`${key}Filter`)} <strong>${eligible.filter(match[key]).length}</strong></a>`).join("")}
+  </div>`;
+  return `${chips}<div class="feed-heading">
+    <h2 id="schedule-heading" tabindex="-1">${t(selectedDay.date === day.date ? "todayTitle" : "schedule")} ${count}</h2>
+    <button class="view-toggle" type="button" data-action="homeLayout" aria-pressed="${ui.singleColumn}"
+      aria-label="${t(ui.singleColumn ? "gridView" : "listView")}">${icon(ui.singleColumn ? "grid" : "list")}</button>
+  </div>
+  ${cards.length ? `<ul class="cast-grid ${ui.singleColumn ? "cast-grid--single" : ""}">${homeSlots(cards, context)}</ul>`
+    : `<p class="empty-state">${t(filter || query || area !== "all" ? "noMatches" : "emptyToday")}</p>`}`;
+}
+
+export function homeDate(context) {
+  const dates = nextDates(context.day);
+  return { dates, selectedDay: dates.find(({ date }) => date === context.date) ?? dates[0] };
+}
+
+function home(context) {
+  const { dates, selectedDay } = homeDate(context);
+  return `<main id="main" class="home-page"><h1 id="page-title" class="sr-only" tabindex="-1">${context.t("feed")}</h1>
+    ${clipWall(context)}
+    <div class="container feed-container">
+      ${carousel(context)}
+      ${filterControls(context, dates, selectedDay)}
+      <div id="home-list">${homeCards(context, selectedDay)}</div>
+      <p class="time-note">${context.t("listedTimeZone")}</p>
+      ${faq(context)}
+    </div>
+  </main>`;
+}
+
+function secondary(context) {
+  const { t, feed, view, lang, members, url } = context;
+  if (view === "recruitment" || view === "partner") {
+    return `<main id="main" class="container content-page narrow-page">
+      ${pageTitle(t(view))}<div class="panel"><p>${t(bannerTypes[view][1])}</p></div></main>`;
+  }
+  if (view === "goods") {
+    return `<main id="main" class="container content-page feed-container">${pageTitle(t("goods"))}
+      <div class="goods-grid">${feed.goods.map((item) => goodsTile(item, context)).join("")}</div></main>`;
+  }
+  if (view === "ranking") {
+    return rankingPage(context);
+  }
+  const posts = members.slice(0, 8).map((member) => {
+    const post = member.media.posts[0];
+    return `<a class="goods-tile" href="${escape(url("detail", { cast: member.id }))}" data-route>
+      ${photo({ src: post?.thumbnail, label: t(post?.type ?? "photo"), shape: "square" })}
+      <span class="goods-copy"><strong>${escape(personName(member, lang))}</strong></span></a>`;
+  });
+  return `<main id="main" class="container content-page feed-container">${pageTitle(t("diary"))}
+    <div class="goods-grid">${posts.join("")}</div></main>`;
+}
+
+export function feedPage(context) {
+  return context.view === "today" ? home(context) : secondary(context);
+}

@@ -1,0 +1,2866 @@
+[
+  {
+    "id": "FX-001",
+    "name": {
+      "en": "Cast 01",
+      "ja": "キャスト 01"
+    },
+    "area": "tokyo",
+    "rating": 4.2,
+    "reviewCount": 8,
+    "isNew": true,
+    "gachaStock": 3,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "withGuest",
+          "availableFrom": "15:00"
+        },
+        "wed": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 91,
+      "week": 251
+    }
+  },
+  {
+    "id": "FX-002",
+    "name": {
+      "en": "Cast 02",
+      "ja": "キャスト 02"
+    },
+    "area": "osaka",
+    "rating": 4.9,
+    "reviewCount": 25,
+    "isNew": false,
+    "gachaStock": 12,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "booked"
+        },
+        "wed": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "fri": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sat": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        },
+        "sun": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 37,
+      "week": 382
+    }
+  },
+  {
+    "id": "FX-003",
+    "name": {
+      "en": "Cast 03",
+      "ja": "キャスト 03"
+    },
+    "area": "tokyo",
+    "rating": 4.7,
+    "reviewCount": 42,
+    "isNew": true,
+    "gachaStock": 5,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        },
+        "tue": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "withGuest",
+          "availableFrom": "12:00"
+        },
+        "sat": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 110,
+      "week": 513
+    }
+  },
+  {
+    "id": "FX-004",
+    "name": {
+      "en": "Cast 04",
+      "ja": "キャスト 04"
+    },
+    "area": "kyoto",
+    "rating": 4.5,
+    "reviewCount": 59,
+    "isNew": false,
+    "gachaStock": 14,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "fri": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "booked"
+        },
+        "sat": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 56,
+      "week": 644
+    }
+  },
+  {
+    "id": "FX-005",
+    "name": {
+      "en": "Cast 05",
+      "ja": "キャスト 05"
+    },
+    "area": "osaka",
+    "rating": 4.3,
+    "reviewCount": 76,
+    "isNew": false,
+    "gachaStock": 7,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sun": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available",
+          "availableFrom": "15:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 129,
+      "week": 156
+    }
+  },
+  {
+    "id": "FX-006",
+    "name": {
+      "en": "Cast 06",
+      "ja": "キャスト 06"
+    },
+    "area": "tokyo",
+    "rating": 5,
+    "reviewCount": 93,
+    "isNew": false,
+    "gachaStock": 16,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 75,
+      "week": 287
+    }
+  },
+  {
+    "id": "FX-007",
+    "name": {
+      "en": "Cast 07",
+      "ja": "キャスト 07"
+    },
+    "area": "tokyo",
+    "rating": 4.8,
+    "reviewCount": 110,
+    "isNew": false,
+    "gachaStock": 9,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "withGuest",
+          "availableFrom": "15:00"
+        },
+        "wed": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "sun": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 21,
+      "week": 418
+    }
+  },
+  {
+    "id": "FX-008",
+    "name": {
+      "en": "Cast 08",
+      "ja": "キャスト 08"
+    },
+    "area": "osaka",
+    "rating": 4.6,
+    "reviewCount": 15,
+    "isNew": true,
+    "gachaStock": 18,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "wed": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "thu": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sat": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        },
+        "sun": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available",
+          "availableFrom": "12:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 94,
+      "week": 549
+    }
+  },
+  {
+    "id": "FX-009",
+    "name": {
+      "en": "Cast 09",
+      "ja": "キャスト 09"
+    },
+    "area": "tokyo",
+    "rating": 4.4,
+    "reviewCount": 32,
+    "isNew": false,
+    "gachaStock": 11,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        },
+        "sat": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 40,
+      "week": 680
+    }
+  },
+  {
+    "id": "FX-010",
+    "name": {
+      "en": "Cast 10",
+      "ja": "キャスト 10"
+    },
+    "area": "kyoto",
+    "rating": 4.2,
+    "reviewCount": 49,
+    "isNew": false,
+    "gachaStock": 0,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "withGuest",
+          "availableFrom": "12:00"
+        },
+        "fri": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        },
+        "sat": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 113,
+      "week": 192
+    }
+  },
+  {
+    "id": "FX-011",
+    "name": {
+      "en": "Cast 11",
+      "ja": "キャスト 11"
+    },
+    "area": "osaka",
+    "rating": 4.9,
+    "reviewCount": 66,
+    "isNew": false,
+    "gachaStock": 13,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sat": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 59,
+      "week": 323
+    }
+  },
+  {
+    "id": "FX-012",
+    "name": {
+      "en": "Cast 12",
+      "ja": "キャスト 12"
+    },
+    "area": "tokyo",
+    "rating": 4.7,
+    "reviewCount": 83,
+    "isNew": false,
+    "gachaStock": 6,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        },
+        "tue": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 132,
+      "week": 454
+    }
+  },
+  {
+    "id": "FX-013",
+    "name": {
+      "en": "Cast 13",
+      "ja": "キャスト 13"
+    },
+    "area": "tokyo",
+    "rating": 4.5,
+    "reviewCount": 100,
+    "isNew": false,
+    "gachaStock": 15,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "booked"
+        },
+        "wed": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "sun": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 78,
+      "week": 585
+    }
+  },
+  {
+    "id": "FX-014",
+    "name": {
+      "en": "Cast 14",
+      "ja": "キャスト 14"
+    },
+    "area": "osaka",
+    "rating": 4.3,
+    "reviewCount": 117,
+    "isNew": true,
+    "gachaStock": 8,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "wed": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "thu": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        },
+        "sat": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sun": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available",
+          "availableFrom": "12:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 24,
+      "week": 716
+    }
+  },
+  {
+    "id": "FX-015",
+    "name": {
+      "en": "Cast 15",
+      "ja": "キャスト 15"
+    },
+    "area": "tokyo",
+    "rating": 5,
+    "reviewCount": 22,
+    "isNew": true,
+    "gachaStock": 17,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        },
+        "thu": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        },
+        "sat": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 97,
+      "week": 228
+    }
+  },
+  {
+    "id": "FX-016",
+    "name": {
+      "en": "Cast 16",
+      "ja": "キャスト 16"
+    },
+    "area": "kyoto",
+    "rating": 4.8,
+    "reviewCount": 39,
+    "isNew": false,
+    "gachaStock": 10,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "withGuest",
+          "availableFrom": "12:00"
+        },
+        "wed": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        },
+        "sat": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        },
+        "sun": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 43,
+      "week": 359
+    }
+  },
+  {
+    "id": "FX-017",
+    "name": {
+      "en": "Cast 17",
+      "ja": "キャスト 17"
+    },
+    "area": "osaka",
+    "rating": 4.6,
+    "reviewCount": 56,
+    "isNew": false,
+    "gachaStock": 3,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "booked"
+        },
+        "wed": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sat": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 116,
+      "week": 490
+    }
+  },
+  {
+    "id": "FX-018",
+    "name": {
+      "en": "Cast 18",
+      "ja": "キャスト 18"
+    },
+    "area": "tokyo",
+    "rating": 4.4,
+    "reviewCount": 73,
+    "isNew": false,
+    "gachaStock": 12,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "tue": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "withGuest",
+          "availableFrom": "15:00"
+        },
+        "sat": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 62,
+      "week": 621
+    }
+  },
+  {
+    "id": "FX-019",
+    "name": {
+      "en": "Cast 19",
+      "ja": "キャスト 19"
+    },
+    "area": "tokyo",
+    "rating": 4.2,
+    "reviewCount": 90,
+    "isNew": false,
+    "gachaStock": 5,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "fri": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "booked"
+        },
+        "sun": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 135,
+      "week": 133
+    }
+  },
+  {
+    "id": "FX-020",
+    "name": {
+      "en": "Cast 20",
+      "ja": "キャスト 20"
+    },
+    "area": "osaka",
+    "rating": 4.9,
+    "reviewCount": 107,
+    "isNew": false,
+    "gachaStock": 14,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "wed": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "thu": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sun": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available",
+          "availableFrom": "12:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 81,
+      "week": 264
+    }
+  },
+  {
+    "id": "FX-021",
+    "name": {
+      "en": "Cast 21",
+      "ja": "キャスト 21"
+    },
+    "area": "tokyo",
+    "rating": 4.7,
+    "reviewCount": 12,
+    "isNew": false,
+    "gachaStock": 7,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 27,
+      "week": 395
+    }
+  },
+  {
+    "id": "FX-022",
+    "name": {
+      "en": "Cast 22",
+      "ja": "キャスト 22"
+    },
+    "area": "kyoto",
+    "rating": 4.5,
+    "reviewCount": 29,
+    "isNew": true,
+    "gachaStock": 16,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        },
+        "wed": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        },
+        "sat": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "sun": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 100,
+      "week": 526
+    }
+  },
+  {
+    "id": "FX-023",
+    "name": {
+      "en": "Cast 23",
+      "ja": "キャスト 23"
+    },
+    "area": "osaka",
+    "rating": 4.3,
+    "reviewCount": 46,
+    "isNew": false,
+    "gachaStock": 0,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "wed": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        },
+        "sat": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "sun": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available",
+          "availableFrom": "15:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 46,
+      "week": 657
+    }
+  },
+  {
+    "id": "FX-024",
+    "name": {
+      "en": "Cast 24",
+      "ja": "キャスト 24"
+    },
+    "area": "tokyo",
+    "rating": 5,
+    "reviewCount": 63,
+    "isNew": false,
+    "gachaStock": 18,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "booked"
+        },
+        "sat": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 119,
+      "week": 169
+    }
+  },
+  {
+    "id": "FX-025",
+    "name": {
+      "en": "Cast 25",
+      "ja": "キャスト 25"
+    },
+    "area": "tokyo",
+    "rating": 4.8,
+    "reviewCount": 80,
+    "isNew": true,
+    "gachaStock": 11,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 65,
+      "week": 300
+    }
+  },
+  {
+    "id": "FX-026",
+    "name": {
+      "en": "Cast 26",
+      "ja": "キャスト 26"
+    },
+    "area": "osaka",
+    "rating": 4.6,
+    "reviewCount": 97,
+    "isNew": false,
+    "gachaStock": 4,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available",
+          "availableFrom": "13:00"
+        },
+        "tue": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "thu": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "fri": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sun": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "withGuest",
+          "availableFrom": "12:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 138,
+      "week": 431
+    }
+  },
+  {
+    "id": "FX-027",
+    "name": {
+      "en": "Cast 27",
+      "ja": "キャスト 27"
+    },
+    "area": "tokyo",
+    "rating": 4.4,
+    "reviewCount": 114,
+    "isNew": false,
+    "gachaStock": 13,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        },
+        "wed": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 84,
+      "week": 562
+    }
+  },
+  {
+    "id": "FX-028",
+    "name": {
+      "en": "Cast 28",
+      "ja": "キャスト 28"
+    },
+    "area": "kyoto",
+    "rating": 4.2,
+    "reviewCount": 19,
+    "isNew": false,
+    "gachaStock": 6,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "booked"
+        },
+        "wed": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        },
+        "sat": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "booked"
+        },
+        "sun": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 30,
+      "week": 693
+    }
+  },
+  {
+    "id": "FX-029",
+    "name": {
+      "en": "Cast 29",
+      "ja": "キャスト 29"
+    },
+    "area": "osaka",
+    "rating": 4.9,
+    "reviewCount": 36,
+    "isNew": true,
+    "gachaStock": 15,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "wed": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        },
+        "sat": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sun": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available",
+          "availableFrom": "15:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 103,
+      "week": 205
+    }
+  },
+  {
+    "id": "FX-030",
+    "name": {
+      "en": "Cast 30",
+      "ja": "キャスト 30"
+    },
+    "area": "tokyo",
+    "rating": 4.7,
+    "reviewCount": 53,
+    "isNew": false,
+    "gachaStock": 8,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 49,
+      "week": 336
+    }
+  },
+  {
+    "id": "FX-031",
+    "name": {
+      "en": "Cast 31",
+      "ja": "キャスト 31"
+    },
+    "area": "tokyo",
+    "rating": 4.5,
+    "reviewCount": 70,
+    "isNew": false,
+    "gachaStock": 17,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "tue": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "withGuest",
+          "availableFrom": "15:00"
+        },
+        "wed": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 122,
+      "week": 467
+    }
+  },
+  {
+    "id": "FX-032",
+    "name": {
+      "en": "Cast 32",
+      "ja": "キャスト 32"
+    },
+    "area": "osaka",
+    "rating": 4.3,
+    "reviewCount": 87,
+    "isNew": false,
+    "gachaStock": 10,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "tue": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "fri": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available",
+          "availableFrom": "17:00"
+        },
+        "sat": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "withGuest",
+          "availableFrom": "17:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 68,
+      "week": 598
+    }
+  },
+  {
+    "id": "FX-033",
+    "name": {
+      "en": "Cast 33",
+      "ja": "キャスト 33"
+    },
+    "area": "tokyo",
+    "rating": 5,
+    "reviewCount": 104,
+    "isNew": false,
+    "gachaStock": 3,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 13500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        },
+        "tue": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "withGuest",
+          "availableFrom": "12:00"
+        },
+        "sun": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 141,
+      "week": 729
+    }
+  },
+  {
+    "id": "FX-034",
+    "name": {
+      "en": "Cast 34",
+      "ja": "キャスト 34"
+    },
+    "area": "kyoto",
+    "rating": 4.8,
+    "reviewCount": 9,
+    "isNew": false,
+    "gachaStock": 12,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 16500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "10:00",
+          "end": "19:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "fri": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "booked"
+        },
+        "sun": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 87,
+      "week": 241
+    }
+  },
+  {
+    "id": "FX-035",
+    "name": {
+      "en": "Cast 35",
+      "ja": "キャスト 35"
+    },
+    "area": "osaka",
+    "rating": 4.6,
+    "reviewCount": 26,
+    "isNew": false,
+    "gachaStock": 5,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "wed": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "withGuest",
+          "availableFrom": "19:00"
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "sat": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sun": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available",
+          "availableFrom": "15:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 33,
+      "week": 372
+    }
+  },
+  {
+    "id": "FX-036",
+    "name": {
+      "en": "Cast 36",
+      "ja": "キャスト 36"
+    },
+    "area": "tokyo",
+    "rating": 4.4,
+    "reviewCount": 43,
+    "isNew": true,
+    "gachaStock": 0,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "tue": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "withGuest",
+          "availableFrom": "11:00"
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 106,
+      "week": 503
+    }
+  },
+  {
+    "id": "FX-037",
+    "name": {
+      "en": "Cast 37",
+      "ja": "キャスト 37"
+    },
+    "area": "akita",
+    "rating": 4.3,
+    "reviewCount": 76,
+    "isNew": true,
+    "gachaStock": 7,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 14500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "tue": {
+          "start": "16:00",
+          "end": "23:30",
+          "status": "available",
+          "availableFrom": "19:00"
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available",
+          "availableFrom": "11:00"
+        },
+        "sun": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available",
+          "availableFrom": "15:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 52,
+      "week": 634
+    }
+  },
+  {
+    "id": "FX-038",
+    "name": {
+      "en": "Cast 38",
+      "ja": "キャスト 38"
+    },
+    "area": "akita",
+    "rating": 5,
+    "reviewCount": 93,
+    "isNew": false,
+    "gachaStock": 16,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "ja"
+    ],
+    "prices": {
+      "course": 12500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "available"
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "17:00",
+          "status": "booked"
+        },
+        "thu": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "fri": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "sun": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        }
+      }
+    },
+    "features": {
+      "shooting": true,
+      "featuredBooking": true
+    },
+    "activity": {
+      "today": 125,
+      "week": 146
+    }
+  },
+  {
+    "id": "FX-039",
+    "name": {
+      "en": "Cast 39",
+      "ja": "キャスト 39"
+    },
+    "area": "akita",
+    "rating": 4.8,
+    "reviewCount": 110,
+    "isNew": false,
+    "gachaStock": 9,
+    "media": {
+      "photos": [],
+      "posts": [
+        {
+          "type": "photo"
+        },
+        {
+          "type": "video"
+        },
+        {
+          "type": "photo"
+        }
+      ]
+    },
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "prices": {
+      "course": 15500,
+      "nomination": 1500,
+      "travel": 1000
+    },
+    "schedule": {
+      "weekly": {
+        "mon": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "withGuest",
+          "availableFrom": "15:00"
+        },
+        "wed": {
+          "start": "12:00",
+          "end": "22:00",
+          "status": "available"
+        },
+        "thu": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "available"
+        },
+        "sat": {
+          "start": "11:00",
+          "end": "20:00",
+          "status": "withGuest",
+          "availableFrom": "13:00"
+        },
+        "sun": {
+          "start": "14:00",
+          "end": "23:00",
+          "status": "booked"
+        }
+      }
+    },
+    "features": {
+      "shooting": false,
+      "featuredBooking": false
+    },
+    "activity": {
+      "today": 71,
+      "week": 277
+    }
+  }
+]

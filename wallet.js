@@ -1,0 +1,37 @@
+export const walletKey = "fuzox.wallet.v1";
+export const drawCost = 30;
+export const pointPacks = [
+  { points: 100, price: 1000 },
+  { points: 300, price: 2900 },
+  { points: 600, price: 5600 },
+];
+
+export function defaultWallet() {
+  return {
+    points: 120, rewards: [], reservations: [], favorites: [], history: [],
+    conversations: {
+      "FX-004": [{ notice: true, reply: true, unread: true, sentAt: 1 }],
+      "FX-014": [{ notice: true, reply: true, unread: true, sentAt: 2 }],
+    },
+  };
+}
+
+export function readWallet(value) {
+  if (!value) return defaultWallet();
+  try {
+    const saved = JSON.parse(value);
+    return { ...defaultWallet(), ...saved };
+  } catch {
+    return defaultWallet();
+  }
+}
+
+export function stockFor(member, wallet) {
+  const won = wallet.rewards.filter((reward) => reward.cast === member.id).length;
+  return Math.max(0, member.gachaStock - won);
+}
+
+export function unreadCount(wallet) {
+  return Object.values(wallet.conversations).reduce((count, thread) =>
+    count + thread.filter((entry) => entry.unread).length, 0);
+}
