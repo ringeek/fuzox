@@ -1,7 +1,7 @@
 import { escape, pageTitle } from "./components.js";
 import { castCard } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
-import { shopCard } from "./shops.js";
+import { prioritizeShops, shopCard } from "./shops.js";
 
 export const rankingPeriods = ["today", "week", "overall"];
 
@@ -12,8 +12,9 @@ export function rankingPage(context) {
       ${key === active ? 'aria-current="page"' : ""}>${t(title)}</a>`).join("")}
   </nav>`;
   const byRating = (a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount || a.id.localeCompare(b.id);
-  const entries = [...(target === "shops" ? shops : members)].sort((a, b) =>
-    (period === "overall" ? 0 : (b.activity?.[period] ?? 0) - (a.activity?.[period] ?? 0)) || byRating(a, b)).slice(0, 12);
+  const ranked = [...(target === "shops" ? shops : members)].sort((a, b) =>
+    (period === "overall" ? 0 : (b.activity?.[period] ?? 0) - (a.activity?.[period] ?? 0)) || byRating(a, b));
+  const entries = (target === "shops" ? prioritizeShops(ranked) : ranked).slice(0, 12);
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("ranking"))}
     ${tabs([["cast", "cast", { target: "cast", period }], ["shops", "shopTarget", { target: "shops", period }]], "target", target)}

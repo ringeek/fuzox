@@ -1,7 +1,7 @@
 import { buttonLink, escape, pageTitle } from "./components.js";
 import { castCard } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
-import { shopCard } from "./shops.js";
+import { prioritizeShops, shopCard } from "./shops.js";
 
 function label(value, lang) {
   return value[lang] ?? value.en;
@@ -35,7 +35,8 @@ function regional(context) {
   const castIds = new Set(visible.flatMap((entry) => entry.cast));
   const cast = members.filter(({ id }) => castIds.has(id));
   const shopIds = new Set(visible.flatMap((entry) => entry.shops));
-  const regionalShops = shops.filter((shop) => shopIds.has(shop.id));
+  const regionalShops = prioritizeShops(shops.filter((shop) => shopIds.has(shop.id)
+    || (!current && shop.featured && shop.prefecture === region)));
   const related = regionGroups.flatMap((entry) => entry.prefectures.filter((item) =>
     item.id !== region && (entry === group || Object.hasOwn(curations, item.id))));
   return `<main id="main" class="container content-page feed-container region-page">

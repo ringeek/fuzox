@@ -1,6 +1,6 @@
-import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, priceTable, rating } from "./components.js";
+import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
-import { drawRewards, finishDraw, gachaPage } from "./gacha.js";
+import { drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
 import { paymentLabel, paymentOptions } from "./payment.js";
 import { bookingTimes, japanTime, nextDates, shiftForDate } from "./schedule.js";
 import { pointPacks, stockFor } from "./wallet.js";
@@ -16,7 +16,8 @@ function missingCast(context) {
 
 function gallery(context, name) {
   const { member, t, ui } = context;
-  const photos = member.media.photos.length ? member.media.photos : [null, null, null];
+  const photos = member.media.photos.filter(photoSource);
+  if (!photos.length) return "";
   const active = (ui.slide + photos.length) % photos.length;
   return `<div class="gallery" data-gallery data-slide="${active}" data-length="${photos.length}">
     <div class="gallery-photo">${photo({ src: photos[active], alt: t("photoAlt", { name }),
@@ -29,15 +30,36 @@ function gallery(context, name) {
   </div>`;
 }
 
+function profile(member, { t, lang }) {
+  const lines = ["height", "bust", "waist", "hip"].filter((part) => member.size?.[part] != null)
+    .map((part) => [t(part === "height" ? "castHeight" : `cast${part[0].toUpperCase()}${part.slice(1)}`),
+      `${member.size[part]} cm${part === "bust" && member.size.cup ? ` (${member.size.cup})` : ""}`]);
+  if (member.size?.cup && member.size.bust == null) lines.push([t("castCup"), member.size.cup]);
+  const intro = member.profile?.[lang] ?? member.profile?.en;
+  return `<section class="panel cast-profile"><h2>${t("profile")}</h2>
+    ${intro ? `<p class="shop-prose muted">${escape(intro)}</p>` : ""}
+    ${member.tags?.length ? `<ul class="cast-tags" aria-label="${t("castTags")}">
+      ${member.tags.map((tag) => `<li>${escape(tag)}</li>`).join("")}</ul>` : ""}
+    <table class="price-table"><tbody>
+      ${Number.isInteger(member.age) ? `<tr><th scope="row">${t("castAge")}</th><td>${member.age}</td></tr>` : ""}
+      <tr><th scope="row">${t("serviceArea")}</th><td>${t(member.area)}</td></tr>
+      <tr><th scope="row">${t("languages")}</th><td>${member.languages.map((code) => t(code === "ja" ? "japanese" : "english")).join(" / ")}</td></tr>
+      ${lines.map(([label, value]) => `<tr><th scope="row">${label}</th><td>${escape(value)}</td></tr>`).join("")}
+    </tbody></table>
+  </section>`;
+}
+
 function detail(context) {
   const { t, day, member, lang, wallet, url } = context;
   if (!member) return missingCast(context);
   const name = personName(member, lang);
   const saved = wallet.favorites.includes(member.id);
+  const images = gallery(context, name);
+  const posts = member.media.posts.filter((post) => photoSource(post.thumbnail));
   return `<main id="main" class="container content-page detail-page">
     ${backLink(context)}
-    <div class="detail-grid">
-      ${gallery(context, name)}
+    <div class="detail-grid${images ? "" : " detail-grid--text"}">
+      ${images}
       <div class="detail-info">
         ${pageTitle(name)}
         <div class="detail-meta"><span>${t(member.area)}</span>${rating(member, context)}</div>
@@ -45,13 +67,10 @@ function detail(context) {
           <button class="button button--light" type="button" data-action="favorite" aria-pressed="${saved}">${t(saved ? "saved" : "save")}</button>
           ${buttonLink(url("gacha", { cast: member.id }), t("gachaStock", { count: stockFor(member, wallet) }), "dark")}
         </div>
-        <section class="panel">
-          <h2>${t("profile")}</h2><p class="muted">${escape(member.profile?.[lang] ?? member.profile?.en ?? t("profileText"))}</p>
-          <table class="price-table"><tbody>
-            <tr><th scope="row">${t("serviceArea")}</th><td>${t(member.area)}</td></tr>
-            <tr><th scope="row">${t("languages")}</th><td>${member.languages.map((code) => t(code === "ja" ? "japanese" : "english")).join(" / ")}</td></tr>
-          </tbody></table>
-        </section>
+        ${profile(member, context)}
+        ${member.qa?.length ? `<section class="panel cast-qa"><h2>${t("castQa")}</h2><dl>
+          ${member.qa.map(({ q, a }) => `<div><dt>${escape(q)}</dt><dd>${escape(a)}</dd></div>`).join("")}
+        </dl></section>` : ""}
         <section class="panel"><h2>${t("schedule")}</h2>
           <table class="price-table"><tbody>${nextDates(day).map((date) => {
             const shift = shiftForDate(member, date);
@@ -60,9 +79,9 @@ function detail(context) {
           }).join("")}</tbody></table>
         </section>
         <section class="panel"><h2>${t("pricing")}</h2>${priceTable(member.prices, context)}</section>
-        <section class="panel"><h2>${t("posts")}</h2><ul class="thumbnail-grid">
-          ${member.media.posts.map((post) => `<li>${photo({ src: post.thumbnail, label: t(post.type), shape: "square" })}</li>`).join("")}
-        </ul></section>
+        ${posts.length ? `<section class="panel"><h2>${t("posts")}</h2><ul class="thumbnail-grid">
+          ${posts.map((post) => `<li>${photo({ src: post.thumbnail, label: t(post.type), shape: "square" })}</li>`).join("")}
+        </ul></section>` : ""}
       </div>
     </div>
     <aside class="fixed-cta" aria-label="${t("booking")}">
@@ -168,9 +187,9 @@ export function flowPage(context) {
 }
 
 export function flowChange(control, context) {
+  if (control.dataset.field === "drawEffect") drawSettingChanged(control);
   const { ui, render, go, url } = context;
   if (control.dataset.field === "gachaCast") {
-    ui.drawResults = null;
     ui.drawError = "";
     go(url("gacha", { cast: control.value }), '[data-field="gachaCast"]');
   }
@@ -233,8 +252,6 @@ export async function flowAction(action, control, context) {
     render(`[data-pack="${pack.points}"]`);
   } else if (action === "draw") {
     await drawRewards(control, context);
-  } else if (action === "gachaSkip") {
-    finishDraw(context);
   } else if (action === "bookingMonth" || action === "bookingDate") {
     calendarAction(action, control, context);
   } else if (action === "editBooking" && ui.booking?.step === 2) {

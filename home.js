@@ -5,6 +5,7 @@ import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
+import { featuredShopSection } from "./shops.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting", "goods"];
@@ -96,17 +97,23 @@ function homeSlots(cards, context) {
   const { every, order } = context.feed.slots;
   if (!Number.isSafeInteger(every) || every < 1) return cards.join("");
   const insert = {
+    shops: () => featuredShopSection(context.shops, context),
     shorts: () => clipStrip(context),
     goods: () => goodsStrip(context),
     recruitment: () => promo("recruitment", context, "promo--slot"),
     partner: () => promo("partner", context, "promo--slot"),
   };
-  return cards.map((card, index) => {
+  const slotMarkup = (slot, position) => {
+    const content = Object.hasOwn(insert, slot) ? insert[slot]() : "";
+    return content ? `<li class="feed-slot feed-slot--${slot}" data-after="${position}">${content}</li>` : "";
+  };
+  const grid = cards.map((card, index) => {
     const position = index + 1;
     const slot = position % every === 0 ? order[position / every - 1] : null;
-    return card + (position < cards.length && slot && Object.hasOwn(insert, slot)
-      ? `<li class="feed-slot feed-slot--${slot}" data-after="${position}">${insert[slot]()}</li>` : "");
+    return card + (slot ? slotMarkup(slot, position) : "");
   }).join("");
+  const shopPosition = (order.indexOf("shops") + 1) * every;
+  return grid + (shopPosition > cards.length ? slotMarkup("shops", cards.length) : "");
 }
 
 export function homeCards(context, selectedDay) {
@@ -139,7 +146,8 @@ export function homeCards(context, selectedDay) {
       aria-label="${t(ui.singleColumn ? "gridView" : "listView")}">${icon(ui.singleColumn ? "grid" : "list")}</button>
   </div>
   ${cards.length ? `<ul class="cast-grid ${ui.singleColumn ? "cast-grid--single" : ""}">${homeSlots(cards, context)}</ul>`
-    : `<p class="empty-state">${t(filter || query || area !== "all" ? "noMatches" : "emptyToday")}</p>`}`;
+    : `<p class="empty-state">${t(filter || query || area !== "all" ? "noMatches" : "emptyToday")}</p>
+      ${featuredShopSection(context.shops, context)}`}`;
 }
 
 export function homeDate(context) {

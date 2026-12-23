@@ -1,4 +1,5 @@
-import { currency, personName, photoSource, totalPrice } from "./components.js";
+import { personName, photoSource } from "./components.js";
+import { prioritizeShops, shopPriceRange } from "./shops.js";
 
 export const publishedBase = "https://ringeek.github.io/fuzox/";
 export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods"];
@@ -25,6 +26,13 @@ function absoluteAsset(path) {
 
 function local(value, lang) {
   return value?.[lang] ?? value?.en;
+}
+
+function openingHours(value) {
+  const match = /^(\d{2}:\d{2})\s*[-–]\s*(\d{2}):(\d{2})$/.exec(value ?? "");
+  if (!match) return undefined;
+  const [, opens, hour, minute] = match;
+  return `Mo-Su ${opens}-${String(Number(hour) % 24).padStart(2, "0")}:${minute}`;
 }
 
 function list(name, entities, view, lang, label, id) {
@@ -70,18 +78,18 @@ export function describePage(context, root) {
     headline = names(entity);
     summary = `${headline} · ${local(entity.area, lang)} · ${local(entity.features, lang)}`;
     const shopImage = absoluteAsset(photoSource(entity.photos[0]));
-    const point = context.coordinates?.find(({ id }) => id === entity.prefecture);
+    const address = local(entity.address, lang);
+    const addressPublished = address && !/非公開|no public/i.test(address);
     const regionName = names(prefectureFor(entity.prefecture)) ?? t(entity.prefecture);
-    const minimum = totalPrice(entity.prices);
-    const priceRange = entity.maxPrice > minimum ? `${currency(minimum, lang)}–${currency(entity.maxPrice, lang)}`
-      : currency(minimum, lang);
     graph.push({
       "@type": "LocalBusiness", "@id": `${canonical}#business`, url: canonical, name: headline,
-      description: local(entity.features, lang), image: shopImage, priceRange,
-      address: { "@type": "PostalAddress", addressCountry: "JP", addressRegion: regionName, addressLocality: local(entity.area, lang) },
-      geo: point ? { "@type": "GeoCoordinates", latitude: point.latitude, longitude: point.longitude } : undefined,
-      openingHours: entity.openingHours,
-      aggregateRating: { "@type": "AggregateRating", ratingValue: entity.rating, reviewCount: entity.reviewCount, bestRating: 5 },
+      description: local(entity.features, lang), image: shopImage, priceRange: shopPriceRange(entity, lang),
+      address: addressPublished ? { "@type": "PostalAddress", addressCountry: "JP", addressRegion: regionName,
+        addressLocality: local(entity.area, lang), streetAddress: address } : undefined,
+      telephone: entity.tel,
+      openingHours: openingHours(entity.hours),
+      aggregateRating: entity.reviewCount > 0
+        ? { "@type": "AggregateRating", ratingValue: entity.rating, reviewCount: entity.reviewCount, bestRating: 5 } : undefined,
       employee: entity.cast.map((castId) => ({ "@id": `${publishedURL("detail", lang, castId)}#person` })),
     });
     breadcrumb.push([t("nationalShops"), publishedURL("shops", lang)],
@@ -113,7 +121,7 @@ export function describePage(context, root) {
   } else if (view === "regions") {
     graph.push(list(headline, prefectures, "region", lang, names, ids));
   } else if (view === "shops") {
-    graph.push(list(headline, region ? shops.filter((entry) => entry.prefecture === region) : shops, "shop", lang, names, ids));
+    graph.push(list(headline, prioritizeShops(region ? shops.filter((entry) => entry.prefecture === region) : shops), "shop", lang, names, ids));
   } else if (["today", "roster", "ranking"].includes(view)) {
     const members = context.members ?? [];
     const storeRanking = view === "ranking" && context.target === "shops";

@@ -5,7 +5,7 @@ import { columnsPage } from "./columns.js";
 import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
-import { finishDraw } from "./gacha.js";
+import { cancelDraw } from "./gacha.js";
 import { feedPage, feedViews, filterKeys, homeCards, homeDate } from "./home.js";
 import { messages } from "./i18n.js";
 import { defaultRegion, nearestPrefecture } from "./location.js";
@@ -89,7 +89,7 @@ let data = null;
 let loadError = false;
 let loading = false;
 let lastHomeList = "";
-const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, drawResults: null, drawError: "",
+const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
   singleColumn: false, locating: false, geoStatus: "" };
 
@@ -147,12 +147,14 @@ function context() {
 }
 
 function go(address, focus = "#page-title") {
+  cancelDraw(ui);
   const scroll = window.scrollY;
   const strip = root.querySelector(".filter-chips, .area-filters")?.scrollLeft;
   if (address !== location.pathname + location.search) history.pushState(null, "", address);
   const previous = route;
   route = readRoute();
   if (route.lang !== previous.lang) write(langKey, route.lang);
+  if (route.view !== "gacha") ui.lastDraw = false;
   if (route.view !== previous.view || route.cast !== previous.cast) {
     ui.slide = 0;
     ui.notice = "";
@@ -287,14 +289,6 @@ function render(focus) {
   updateSEO(current, root);
   lastHomeList = data && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
   installMedia(root);
-  const dialog = root.querySelector(".gacha-overlay");
-  if (dialog) {
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      finishDraw(current);
-    });
-    dialog.showModal();
-  }
   const chat = root.querySelector(".chat-log");
   if (chat) chat.scrollTop = chat.scrollHeight;
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
@@ -305,13 +299,13 @@ async function loadData(focus = false) {
   loading = true;
   loadError = false;
   try {
-    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary] = await Promise.all(
-      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns", "diary"].map(async (name) => {
+    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary, reviews] = await Promise.all(
+      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns", "diary", "reviews"].map(async (name) => {
         const response = await fetch(assetURL(`data/${name}.json`));
         if (!response.ok) throw new Error(`Unavailable data: ${name}`);
         return response.json();
       }));
-    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary };
+    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary, reviews };
   } catch {
     loadError = true;
   } finally {
@@ -431,8 +425,11 @@ root.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("popstate", () => {
-  if (route.view !== readRoute().view) ui.notice = "";
+  cancelDraw(ui);
+  const previous = route;
   route = readRoute();
+  if (route.view !== previous.view) ui.notice = "";
+  if (route.view !== "gacha") ui.lastDraw = false;
   ui.slide = 0;
   render();
   markCurrentThread();

@@ -7,7 +7,7 @@ function diaryDate(date) {
   return `<time datetime="${month}-${day}">${month}/${day}</time> <time datetime="${time}">${time}</time>`;
 }
 
-function diaryPost(post, { t, url }, castIds) {
+function diaryPost(post, { t, url }, castIds, heading) {
   const source = /^D-\d+\.jpg$/.test(post.photo) ? assetURL(`assets/diary/${post.photo}`) : null;
   const characters = Array.from(post.body);
   const limit = 105;
@@ -19,7 +19,7 @@ function diaryPost(post, { t, url }, castIds) {
       alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async"></div>` : ""}
     <div class="diary-copy">
       <header>
-        <h2>${escape(post.title)}</h2>
+        <${heading}>${escape(post.title)}</${heading}>
         <div class="diary-meta">
           ${castIds.has(post.castId)
             ? `<a href="${escape(url("detail", { cast: post.castId }))}" data-route>${author}</a>`
@@ -39,12 +39,16 @@ function diaryPost(post, { t, url }, castIds) {
   </article></li>`;
 }
 
+export function diaryFeed(posts, context, heading = "h2") {
+  const castIds = new Set(context.members.map(({ id }) => id));
+  return `<ul class="diary-feed">${posts.map((post) => diaryPost(post, context, castIds, heading)).join("")}</ul>`;
+}
+
 export function diaryPage(context) {
-  const { diary, members, t } = context;
-  const castIds = new Set(members.map(({ id }) => id));
+  const { diary, t } = context;
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("diaryTitle"), `<strong class="directory-count">${t("diaryCount", { count: diary.length })}</strong>`)}
-    ${diary.length ? `<ul class="diary-feed">${diary.map((post) => diaryPost(post, context, castIds)).join("")}</ul>`
+    ${diary.length ? diaryFeed(diary, context)
       : `<p class="empty-state">${t("diaryEmpty")}</p>`}
   </main>`;
 }

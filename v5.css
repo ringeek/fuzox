@@ -166,26 +166,6 @@
 .reward-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .rarity-badge { background: var(--reward-ink); color: white; padding: 3px 5px; border-radius: 5px; font-size: .72rem; font-weight: 900; }
 .reward-type { color: var(--reward-ink); font-size: .69rem; font-weight: 750; }
-.gacha-overlay { width: min(calc(100% - 22px), 400px); max-width: none; padding: 0; border: 0; border-radius: 16px; background: #251630; color: white; }
-.gacha-overlay::backdrop { background: #170e1bd9; }
-.gacha-stage { position: relative; display: grid; min-height: 265px; gap: 9px; place-items: center; align-content: center; overflow: hidden; padding: 16px; text-align: center; }
-.gacha-stage > h2, .gacha-stage > button { z-index: 1; }
-.gacha-rays {
-  position: absolute;
-  width: 320px;
-  height: 320px;
-  background: repeating-conic-gradient(from 15deg, #ff64ab65 0 13deg, transparent 13deg 45deg);
-  mask-image: radial-gradient(black 16%, transparent 68%);
-  animation: gacha-rays 1.9s ease-out both;
-}
-.gacha-capsule { position: relative; width: 90px; height: 90px; margin-bottom: 20px; animation: gacha-drop 1.9s ease both; }
-.gacha-capsule span { position: absolute; inset: 0 0 50%; border-radius: 50px 50px 0 0; background: linear-gradient(145deg, #ffc5e3, #ed2c7b); }
-.gacha-capsule span + span { inset: 50% 0 0; border-radius: 0 0 50px 50px; background: linear-gradient(145deg, #fff, #d4addd); animation: gacha-open 1.9s ease both; }
-@keyframes gacha-drop { 0% { transform: translateY(-110px) rotate(-14deg); opacity: 0; } 38% { transform: translateY(8px) rotate(8deg); opacity: 1; } 54% { transform: translateY(-8px) rotate(-4deg); } 78%, 100% { transform: translateY(0); } }
-@keyframes gacha-open { 0%, 68% { transform: translateY(0); } 100% { transform: translateY(13px) rotate(12deg); } }
-@keyframes gacha-rays { 0%, 46% { transform: scale(.45); opacity: .1; } 100% { transform: rotate(50deg) scale(1.4); opacity: .95; } }
-@media (prefers-reduced-motion: reduce) { .gacha-capsule, .gacha-capsule span + span, .gacha-rays { animation: none; } }
-
 .column-grid { display: grid; gap: 9px; }
 .column-card { border: 1px solid var(--line); border-radius: 10px; }
 .column-card > a { display: block; padding: 12px; border-radius: inherit; text-decoration: none; }

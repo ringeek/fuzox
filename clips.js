@@ -12,8 +12,10 @@ function clipName(clip, { members, lang }) {
   return member ? personName(member, lang) : "";
 }
 
+const hasVideo = (clip) => /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "");
+
 function clipVisual(clip) {
-  const video = /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "")
+  const video = hasVideo(clip)
     ? `<video data-src="${assetURL(`assets/shorts/${clip.video}`)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
   return `<span class="clip-visual clip-tone-${Number(clip.tone) % 6}" aria-hidden="true">
@@ -39,15 +41,18 @@ function clipTile(clip, context) {
 }
 
 export function clipWall(context) {
-  const clips = context.feed?.shorts ?? [];
+  const clips = (context.feed?.shorts ?? []).filter(hasVideo);
+  if (!clips.length) return "";
   return `<section class="short-wall" aria-label="${context.t("shorts")}">
     ${clips.map((clip) => clipTile(clip, context)).join("")}
   </section>`;
 }
 
 export function clipStrip(context) {
+  const clips = context.feed.shorts.filter(hasVideo);
+  if (!clips.length) return "";
   return `<section class="feed-strip"><h2>${context.t("shorts")}</h2>
-    <div class="short-strip">${context.feed.shorts.slice(4).map((clip) => clipTile(clip, context)).join("")}</div>
+    <div class="short-strip">${clips.map((clip) => clipTile(clip, context)).join("")}</div>
   </section>`;
 }
 

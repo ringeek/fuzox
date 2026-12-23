@@ -1,4 +1,4 @@
-import { escape, fromPrice, personName, photo, rating } from "./components.js";
+import { escape, fromPrice, personName, photo, photoSource, rating } from "./components.js";
 import { bookingTimes, shiftForDate, shiftStatus } from "./schedule.js";
 
 export const legalPages = ["company", "terms", "refunds", "disclosures"];
@@ -20,12 +20,13 @@ export function castCard(member, shift, context) {
     : "";
   const earliest = shift && bookingTimes(member, selectedDay.date, day, wallet.reservations)[0];
   const canBook = context.bookingAlways || (member.features?.featuredBooking && earliest);
+  const source = member.media.photos.find(photoSource);
   const range = shift ? `${shift.start}–${shift.end}` : t("off");
-  return `<li class="cast-card feed-card" data-cast-id="${escape(member.id)}"><article aria-label="${escape(name)}">
+  return `<li class="cast-card feed-card${source ? "" : " feed-card--text"}" data-cast-id="${escape(member.id)}"><article aria-label="${escape(name)}">
     <a href="${escape(url("detail", { cast: member.id }))}" data-route class="cast-link">
-      ${photo({ src: member.media.photos[0], alt: t("photoAlt", { name }), label: t("photo") })}
+      ${source ? photo({ src: source, alt: t("photoAlt", { name }), label: t("photo") }) : ""}
       <div class="card-badges">${statusBadge}${member.isNew ? `<span class="badge badge--new">${t("new")}</span>` : ""}
-        ${context.showDuty && shift ? `<span class="badge badge--duty">${t("todayTab")}</span>` : ""}</div>
+        ${context.showDuty && shift ? `<span class="badge badge--duty">${t("onDutyBadge")}</span>` : ""}</div>
       ${earliest ? `<span class="card-earliest">${t("availableFrom", { time: earliest })}</span>` : ""}
       <div class="card-info">
         <div class="card-identity">

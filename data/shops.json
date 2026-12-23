@@ -449,6 +449,7 @@
  },
  {
   "id": "osaka-aiconnect",
+  "featured": true,
   "name": {
    "en": "ai-connect Nihonbashi",
    "ja": "あいこねくと日本橋店"
@@ -622,6 +623,415 @@
   "activity": {
    "today": 78,
    "week": 403
+  }
+ },
+ {
+  "id": "osaka-aiconnect-umeda",
+  "featured": true,
+  "name": {
+   "en": "ai-connect Umeda",
+   "ja": "あいこねくと梅田店"
+  },
+  "genre": {
+   "en": "Onakura / Hotel Health",
+   "ja": "オナクラ・ホテヘル"
+  },
+  "features": {
+   "en": "Partner shop in Umeda, Osaka. Open 10:00-24:00. Basic course from JPY 4,000 (20 min, tax incl.). Taiyuji-cho, Kita-ku, Osaka.",
+   "ja": "大阪・梅田の協力店舗。営業時間10:00～24:00。基本コース20分4,000円～（税込み・ホテル代別途）。〒530-0051 大阪府大阪市北区太融寺町4-20／06-6809-3209"
+  },
+  "prefecture": "osaka",
+  "district": "umeda",
+  "area": {
+   "en": "Umeda, Osaka",
+   "ja": "大阪・梅田"
+  },
+  "rating": 4.7,
+  "reviewCount": 0,
+  "prices": {
+   "course": 11000,
+   "nomination": 1000,
+   "travel": 1000
+  },
+  "maxPrice": 21000,
+  "priceTable": [
+   {
+    "label": {
+     "ja": "基本コース 20分",
+     "en": "Basic 20 min"
+    },
+    "price": 4000
+   },
+   {
+    "label": {
+     "ja": "基本コース 30分",
+     "en": "Basic 30 min"
+    },
+    "price": 6000
+   },
+   {
+    "label": {
+     "ja": "基本コース 45分",
+     "en": "Basic 45 min"
+    },
+    "price": 9000
+   },
+   {
+    "label": {
+     "ja": "基本コース 60分",
+     "en": "Basic 60 min"
+    },
+    "price": 11000
+   },
+   {
+    "label": {
+     "ja": "基本コース 75分",
+     "en": "Basic 75 min"
+    },
+    "price": 14000
+   },
+   {
+    "label": {
+     "ja": "基本コース 90分",
+     "en": "Basic 90 min"
+    },
+    "price": 18000
+   },
+   {
+    "label": {
+     "ja": "基本コース 120分",
+     "en": "Basic 120 min"
+    },
+    "price": 21000
+   },
+   {
+    "label": {
+     "ja": "入会金",
+     "en": "Membership fee"
+    },
+    "price": 1000
+   },
+   {
+    "label": {
+     "ja": "指名料",
+     "en": "Nomination fee"
+    },
+    "price": 1000
+   }
+  ],
+  "hours": "10:00-24:00",
+  "tel": "06-6809-3209",
+  "address": {
+   "ja": "大阪府大阪市北区太融寺町4-20",
+   "en": "4-20 Taiyuji-cho, Kita-ku, Osaka"
+  },
+  "cast": [
+   "FX-177",
+   "FX-178",
+   "FX-179",
+   "FX-180",
+   "FX-181",
+   "FX-182",
+   "FX-183",
+   "FX-184",
+   "FX-185",
+   "FX-186",
+   "FX-187",
+   "FX-188",
+   "FX-189",
+   "FX-190",
+   "FX-191",
+   "FX-192",
+   "FX-193",
+   "FX-194",
+   "FX-195",
+   "FX-196",
+   "FX-197",
+   "FX-198",
+   "FX-199",
+   "FX-200",
+   "FX-201",
+   "FX-202",
+   "FX-203",
+   "FX-204",
+   "FX-205",
+   "FX-206",
+   "FX-207",
+   "FX-208",
+   "FX-209",
+   "FX-210",
+   "FX-211",
+   "FX-212",
+   "FX-213",
+   "FX-214",
+   "FX-215",
+   "FX-216",
+   "FX-217",
+   "FX-218",
+   "FX-219",
+   "FX-220",
+   "FX-221",
+   "FX-222",
+   "FX-223",
+   "FX-224",
+   "FX-225",
+   "FX-226",
+   "FX-227",
+   "FX-228",
+   "FX-229",
+   "FX-230",
+   "FX-231",
+   "FX-232",
+   "FX-233",
+   "FX-234",
+   "FX-235",
+   "FX-236",
+   "FX-237",
+   "FX-238",
+   "FX-239",
+   "FX-240",
+   "FX-241",
+   "FX-242",
+   "FX-243",
+   "FX-244",
+   "FX-245",
+   "FX-246",
+   "FX-247",
+   "FX-248",
+   "FX-249",
+   "FX-250",
+   "FX-251",
+   "FX-252",
+   "FX-253",
+   "FX-254",
+   "FX-255",
+   "FX-256",
+   "FX-257",
+   "FX-258",
+   "FX-259",
+   "FX-260",
+   "FX-261",
+   "FX-262",
+   "FX-263",
+   "FX-264",
+   "FX-265",
+   "FX-266",
+   "FX-267",
+   "FX-268",
+   "FX-269",
+   "FX-270",
+   "FX-271",
+   "FX-272",
+   "FX-273",
+   "FX-274",
+   "FX-275",
+   "FX-276",
+   "FX-277",
+   "FX-278",
+   "FX-279",
+   "FX-280"
+  ],
+  "photos": [
+   "SH-013-01.png",
+   "SH-013-02.png"
+  ],
+  "assetId": "SH-013",
+  "activity": {
+   "today": 64,
+   "week": 350
+  }
+ },
+ {
+  "id": "osaka-casabianca",
+  "featured": true,
+  "name": {
+   "en": "Casa Bianca",
+   "ja": "カーサビアンカ"
+  },
+  "genre": {
+   "en": "Luxury Delivery Health",
+   "ja": "高級デリヘル"
+  },
+  "features": {
+   "en": "Members-only luxury delivery health in Umeda, Osaka. Open 10:00-3:00, every day. Standard course from JPY 20,000 (60 min). Dispatch across Osaka city.",
+   "ja": "大阪・梅田の完全会員制高級デリバリーヘルス。営業時間10:00～翌3:00・年中無休。通常コース60分20,000円～。入会金5,000円／指名料2,000円。06-4708-1313"
+  },
+  "prefecture": "osaka",
+  "district": "umeda",
+  "area": {
+   "en": "Umeda, Osaka",
+   "ja": "大阪・梅田"
+  },
+  "rating": 4.9,
+  "reviewCount": 292,
+  "prices": {
+   "course": 20000,
+   "nomination": 2000,
+   "travel": 0
+  },
+  "maxPrice": 70000,
+  "priceTable": [
+   {
+    "label": {
+     "ja": "お試しコース 70分",
+     "en": "Trial 70 min"
+    },
+    "price": 25000
+   },
+   {
+    "label": {
+     "ja": "通常コース 90分",
+     "en": "Standard 90 min"
+    },
+    "price": 33000
+   },
+   {
+    "label": {
+     "ja": "通常コース 120分",
+     "en": "Standard 120 min"
+    },
+    "price": 45000
+   },
+   {
+    "label": {
+     "ja": "通常コース 150分",
+     "en": "Standard 150 min"
+    },
+    "price": 58000
+   },
+   {
+    "label": {
+     "ja": "通常コース 180分",
+     "en": "Standard 180 min"
+    },
+    "price": 70000
+   },
+   {
+    "label": {
+     "ja": "入会金",
+     "en": "Membership fee"
+    },
+    "price": 5000
+   },
+   {
+    "label": {
+     "ja": "指名料",
+     "en": "Nomination fee"
+    },
+    "price": 2000
+   }
+  ],
+  "priceNote": {
+   "ja": "通常コース60分20,000円～（公式サイト表記）。料金表はポータル掲載の通常コース表を併記。",
+   "en": "Standard course from JPY 20,000 for 60 min (official site). Table shows the portal-listed standard courses."
+  },
+  "hours": "10:00-27:00",
+  "tel": "06-4708-1313",
+  "address": {
+   "ja": "大阪市内（デリバリー専門のため店舗住所は非公開）",
+   "en": "Osaka city (delivery only; no public store address)"
+  },
+  "cast": [
+   "FX-281",
+   "FX-282",
+   "FX-283",
+   "FX-284",
+   "FX-285",
+   "FX-286",
+   "FX-287",
+   "FX-288",
+   "FX-289",
+   "FX-290",
+   "FX-291",
+   "FX-292",
+   "FX-293",
+   "FX-294",
+   "FX-295",
+   "FX-296",
+   "FX-297",
+   "FX-298",
+   "FX-299",
+   "FX-300",
+   "FX-301",
+   "FX-302",
+   "FX-303",
+   "FX-304",
+   "FX-305",
+   "FX-306",
+   "FX-307",
+   "FX-308",
+   "FX-309",
+   "FX-310",
+   "FX-311",
+   "FX-312",
+   "FX-313",
+   "FX-314",
+   "FX-315",
+   "FX-316",
+   "FX-317",
+   "FX-318",
+   "FX-319",
+   "FX-320",
+   "FX-321",
+   "FX-322",
+   "FX-323",
+   "FX-324",
+   "FX-325",
+   "FX-326",
+   "FX-327",
+   "FX-328",
+   "FX-329",
+   "FX-330",
+   "FX-331",
+   "FX-332",
+   "FX-333",
+   "FX-334",
+   "FX-335",
+   "FX-336",
+   "FX-337",
+   "FX-338",
+   "FX-339",
+   "FX-340",
+   "FX-341",
+   "FX-342",
+   "FX-343",
+   "FX-344",
+   "FX-345",
+   "FX-346",
+   "FX-347",
+   "FX-348",
+   "FX-349",
+   "FX-350",
+   "FX-351",
+   "FX-352",
+   "FX-353",
+   "FX-354",
+   "FX-355",
+   "FX-356",
+   "FX-357",
+   "FX-358",
+   "FX-359",
+   "FX-360",
+   "FX-361",
+   "FX-362",
+   "FX-363",
+   "FX-364",
+   "FX-365",
+   "FX-366",
+   "FX-367",
+   "FX-368",
+   "FX-369",
+   "FX-370",
+   "FX-371",
+   "FX-372",
+   "FX-373",
+   "FX-374"
+  ],
+  "photos": [],
+  "assetId": "SH-014",
+  "activity": {
+   "today": 52,
+   "week": 288
   }
  }
 ]

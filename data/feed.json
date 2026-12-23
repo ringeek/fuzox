@@ -8,7 +8,7 @@
     },
     {
       "id": "SC-002",
-      "cast": "FX-007",
+      "cast": "FX-279",
       "tone": 1,
       "video": "SC-002.mp4"
     },
@@ -90,6 +90,7 @@
   "slots": {
     "every": 6,
     "order": [
+      "shops",
       "shorts",
       "goods",
       "recruitment",

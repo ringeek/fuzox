@@ -132,6 +132,31 @@
     "shops": [
      "osaka-aiconnect"
     ]
+   },
+   {
+    "id": "umeda",
+    "name": {
+     "en": "Umeda",
+     "ja": "梅田"
+    },
+    "cast": [
+     "FX-177",
+     "FX-178",
+     "FX-179",
+     "FX-180",
+     "FX-181",
+     "FX-182",
+     "FX-281",
+     "FX-282",
+     "FX-283",
+     "FX-284",
+     "FX-285",
+     "FX-286"
+    ],
+    "shops": [
+     "osaka-aiconnect-umeda",
+     "osaka-casabianca"
+    ]
    }
   ]
  },
