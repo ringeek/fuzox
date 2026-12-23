@@ -1,6 +1,6 @@
 import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating, shopBracket } from "./components.js";
 import { diaryFeed } from "./diary.js";
-import { tagLabel } from "./i18n.js";
+import { tagLabel, trField } from "./i18n.js";
 import { noPhoto } from "./directory.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
 import { drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
@@ -53,7 +53,7 @@ function profile(member, { t, lang }) {
 }
 
 function castReviews(context) {
-  const { member, shops, reviews, t } = context;
+  const { member, shops, reviews, t, lang } = context;
   if (!reviews) return "";
   const names = new Set([member.name.ja, member.name.en].filter(Boolean));
   const items = shops.filter((shop) => shop.cast.includes(member.id))
@@ -65,8 +65,8 @@ function castReviews(context) {
       <div class="shop-review-meta"><strong>${escape(entry.reviewer)}</strong>
         <time datetime="${escape(entry.date.replaceAll("/", "-"))}">${escape(entry.date)}</time>
         <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
-      ${entry.title ? `<h3>${escape(entry.title)}</h3>` : ""}
-      <p class="shop-prose">${escape(entry.body)}</p>
+      ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
+      <p class="shop-prose">${escape(trField(entry, "body", lang))}</p>
     </article></li>`).join("")}</ol></section>`;
 }
 
