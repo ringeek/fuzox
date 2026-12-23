@@ -1,0 +1,118 @@
+/* FUZOX v11: shorts reel entry on video tiles, photo diary slideshow viewer */
+
+/* ---------- Video short tiles are now <button>s that open the reel ---------- */
+button.short-card {
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* ---------- Diary card photo becomes the slideshow entry point ---------- */
+button.diary-picture {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  cursor: zoom-in;
+  appearance: none;
+  -webkit-appearance: none;
+}
+button.diary-picture:focus-visible { outline: 2px solid #ff75ae; outline-offset: -2px; }
+
+.diary-viewer-bar { margin: 10px 0 14px; }
+
+/* ---------- Photo diary slideshow (mirrors the shorts reel shell) ---------- */
+.diary-viewer-open { overflow: hidden; }
+.diary-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #111;
+  color: white;
+}
+.diary-viewer::backdrop { background: #111; }
+.diary-viewer-track {
+  height: 100%;
+  width: min(100%, 530px);
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.diary-viewer-track::-webkit-scrollbar { display: none; }
+.diary-viewer-slide {
+  position: relative;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  place-items: center;
+  background: #111;
+}
+.diary-viewer-photo {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.diary-viewer-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 46px 15px max(26px, env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, #141319d9);
+  color: white;
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-align: left;
+}
+.diary-viewer-post-title { font-size: 1.08rem; }
+.diary-viewer-author a { color: white; text-underline-offset: 3px; }
+.diary-viewer-caption .shop-bracket { color: rgba(255, 255, 255, .85); font-size: .92em; }
+.diary-viewer-caption .shop-link { color: #ffd7e7; }
+.diary-viewer-more {
+  margin-top: 4px;
+  color: #ffb9d4;
+  font-size: .92rem;
+  text-underline-offset: 3px;
+}
+.diary-viewer-controls, .diary-viewer-steps {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  top: 12px;
+  right: max(12px, calc((100% - 530px) / 2 + 12px));
+}
+.diary-viewer-steps { flex-direction: column; top: calc(50% - 45px); }
+.diary-viewer button {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  padding: 0;
+  border: 1px solid #ffffff55;
+  border-radius: 50%;
+  background: #141319c9;
+  color: white;
+  font-size: 1.22rem;
+  cursor: pointer;
+}
+.diary-viewer button[hidden] { display: none; }
+.diary-viewer button:disabled { opacity: .35; cursor: default; }
+.diary-viewer :focus-visible { outline-color: #ff75ae; outline-offset: 1px; }

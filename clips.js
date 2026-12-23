@@ -32,15 +32,24 @@ function clipTile(clip, context) {
   const name = clipName(clip, context) || context.t("video");
   const shift = member && context.day ? shiftForDate(member, context.day) : null;
   const range = shift ? `${shift.start}–${shift.end}` : context.t("off");
-  return `<a class="short-card" href="${escape(context.url("detail", { cast: clip.cast }))}" data-route
-    aria-label="${escape(context.t("shortFor", { name }))}">
+  const inner = `
     ${clipVisual(clip, member)}
     <span class="clip-caption">
       <span class="clip-line clip-line--head">${member?.area ? `<span class="area-pill">${escape(context.t(member.area))}</span>` : ""}<span class="clip-name">${escape(name)}</span>${member ? shopBracket(member, context) : ""}</span>
       ${member ? `<span class="clip-line clip-line--meta">${rating(member, context)}</span>
       <span class="clip-line clip-line--meta">${escape(range)}</span>
       <span class="clip-line clip-line--price">${escape(fromPrice(member.prices, context))}</span>` : ""}
-    </span>
+    </span>`;
+  /* Video tiles open the full-screen reel (starting at that clip); the reel
+     caption keeps the link through to the cast detail page. Photo-only tiles
+     keep the direct link to the cast detail page. */
+  if (hasVideo(clip)) {
+    return `<button type="button" class="short-card" data-action="reelOpen" data-clip="${escape(clip.id)}"
+    aria-label="${escape(context.t("shortFor", { name }))}">${inner}
+  </button>`;
+  }
+  return `<a class="short-card" href="${escape(context.url("detail", { cast: clip.cast }))}" data-route
+    aria-label="${escape(context.t("shortFor", { name }))}">${inner}
   </a>`;
 }
 
@@ -141,7 +150,7 @@ export function installMedia(root) {
 function reelMarkup(context) {
   const { t, feed, url } = context;
   return `<dialog class="reel-dialog" aria-label="${t("reel")}">
-    <div class="reel-track">${feed.shorts.map((clip) => { const m = context.members?.find(({ id }) => id === clip.cast); return `<section class="reel-slide">
+    <div class="reel-track">${feed.shorts.filter(hasVideo).map((clip) => { const m = context.members?.find(({ id }) => id === clip.cast); return `<section class="reel-slide">
       ${clipVisual(clip, m)}
       <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a>${m ? shopBracket(m, context) : ""}</span>
     </section>`; }).join("")}</div>
@@ -185,7 +194,7 @@ function moveReel(offset) {
 }
 
 function openReel(control, context) {
-  const index = context.feed.shorts.findIndex(({ id }) => id === control.dataset.clip);
+  const index = context.feed.shorts.filter(hasVideo).findIndex(({ id }) => id === control.dataset.clip);
   if (index < 0 || activeReel) return;
   control.closest("#app").insertAdjacentHTML("beforeend", reelMarkup(context));
   const dialog = document.querySelector(".reel-dialog");
@@ -200,6 +209,11 @@ function openReel(control, context) {
   track.addEventListener("scroll", () => {
     if (activeReel && Math.round(track.scrollTop / track.clientHeight) !== activeReel.index) syncReel();
   }, { passive: true });
+  track.addEventListener("click", (event) => {
+    if (!activeReel || event.target.closest("a, button")) return;
+    activeReel.paused = !activeReel.paused;
+    syncReel();
+  });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();

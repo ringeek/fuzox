@@ -2,7 +2,7 @@ import { accountPage } from "./account.js";
 import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
-import { diaryPostPage } from "./diary.js";
+import { diaryAction, diaryPostPage } from "./diary.js";
 import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
@@ -387,6 +387,8 @@ root.addEventListener("click", (event) => {
     root.querySelector(".view-toggle")?.focus({ preventScroll: true });
   } else if (mediaAction(action, control, context())) {
     return;
+  } else if (diaryAction(action, control, context())) {
+    return;
   } else if (route.view === "messages") {
     chatAction(action, context());
   } else if (flowViews.includes(route.view)) {
@@ -481,7 +483,7 @@ window.addEventListener("storage", (event) => {
 
 function refreshHomeList(force = false) {
   const list = root.querySelector("#home-list");
-  if (!list || (!force && (list.contains(document.activeElement) || root.querySelector(".reel-dialog[open]")))) return;
+  if (!list || (!force && (list.contains(document.activeElement) || root.querySelector(".reel-dialog[open], .diary-viewer[open]")))) return;
   const current = context();
   const content = homeCards(current, homeDate(current).selectedDay);
   if (content === lastHomeList && !force) return;

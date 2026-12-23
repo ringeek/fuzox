@@ -1,4 +1,4 @@
-import { assetURL, buttonLink, dateLabel, escape, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, buttonLink, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 
 function diaryDate(date) {
@@ -22,8 +22,9 @@ function diaryPost(post, context, castIds, heading) {
   const author = escape(post.author);
   const member = context.members.find(({ id }) => id === post.castId);
   return `<li><article class="diary-card" data-diary-id="${escape(post.id)}">
-    ${source ? `<div class="diary-picture"><img class="photo-image" src="${escape(source)}"
-      alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async"></div>` : ""}
+    ${source ? `<button type="button" class="diary-picture" data-action="diaryViewerOpen" data-post="${escape(post.id)}"
+      aria-label="${escape(t("diaryViewer"))}"><img class="photo-image" src="${escape(source)}"
+      alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async"></button>` : ""}
     <div class="diary-copy">
       <header>
         <${heading}>${escape(post.title)}</${heading}>
@@ -49,6 +50,7 @@ export function diaryPage(context) {
   const { diary, t } = context;
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("diaryTitle"), `<strong class="directory-count">${t("diaryCount", { count: diary.length })}</strong>`)}
+    ${diary.some((post) => diaryPhoto(post)) ? `<p class="diary-viewer-bar"><button type="button" class="button button--dark" data-action="diaryViewerOpen">${t("diaryViewer")}</button></p>` : ""}
     ${diary.length ? diaryFeed(diary, context)
       : `<p class="empty-state">${t("diaryEmpty")}</p>`}
   </main>`;
@@ -122,4 +124,152 @@ export function diaryPostPage(context) {
     </article>
     ${related.length ? `<section class="region-list"><h2>${t("diaryRelated")}</h2>${diaryFeed(related, context, "h3")}</section>` : ""}
   </main>`;
+}
+
+/* ---------- Photo diary slideshow viewer (reel-style, one photo at a time) ---------- */
+
+let activeViewer;
+const viewerAutoMs = 3200;
+
+function viewerPosts(context) {
+  return context.diary.filter((post) => diaryPhoto(post));
+}
+
+function viewerMarkup(context) {
+  const { t, url } = context;
+  return `<dialog class="diary-viewer" aria-label="${t("diaryViewer")}">
+    <div class="diary-viewer-track">${viewerPosts(context).map((post) => {
+      const member = context.members.find(({ id }) => id === post.castId);
+      return `<section class="diary-viewer-slide">
+      <img class="diary-viewer-photo" src="${escape(diaryPhoto(post))}"
+        alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async">
+      <span class="diary-viewer-caption">
+        <span class="diary-viewer-post-title">${escape(post.title)}</span>
+        <span class="diary-viewer-author">${member
+          ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(post.author)}</a>${shopBracket(member, context)}`
+          : `<span>${escape(post.author)}</span>`}</span>
+        <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
+      </span>
+    </section>`;
+    }).join("")}</div>
+    <div class="diary-viewer-controls">
+      <button type="button" data-action="diaryViewerClose" class="diary-viewer-close" aria-label="${t("close")}">×</button>
+      <button type="button" data-action="diaryViewerAuto" aria-label="${t("pause")}">${icon("pause")}</button>
+    </div>
+    <div class="diary-viewer-steps">
+      <button type="button" data-action="diaryViewerPrevious" aria-label="${t("previous")}">↑</button>
+      <button type="button" data-action="diaryViewerNext" aria-label="${t("next")}">↓</button>
+    </div>
+  </dialog>`;
+}
+
+function syncViewer() {
+  if (!activeViewer) return;
+  const { dialog, track, t, auto } = activeViewer;
+  if (!dialog.open || !track.clientHeight) return;
+  const slides = track.children;
+  const index = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollTop / track.clientHeight)));
+  activeViewer.index = index;
+  dialog.querySelector('[data-action="diaryViewerPrevious"]').disabled = index === 0;
+  dialog.querySelector('[data-action="diaryViewerNext"]').disabled = index === slides.length - 1;
+  const toggle = dialog.querySelector('[data-action="diaryViewerAuto"]');
+  toggle.setAttribute("aria-label", t(auto ? "pause" : "play"));
+  toggle.innerHTML = icon(auto ? "pause" : "play");
+}
+
+function moveViewer(offset, wrap = false) {
+  if (!activeViewer) return;
+  const { track } = activeViewer;
+  const count = track.children.length;
+  let target = activeViewer.index + offset;
+  if (wrap) target = (target + count) % count;
+  target = Math.min(count - 1, Math.max(0, target));
+  activeViewer.expectIndex = target;
+  track.scrollTo({ top: target * track.clientHeight, behavior: "smooth" });
+}
+
+function stopViewerAuto() {
+  if (!activeViewer) return;
+  activeViewer.auto = false;
+  if (activeViewer.timer) clearInterval(activeViewer.timer);
+  activeViewer.timer = null;
+}
+
+function startViewerAuto() {
+  if (!activeViewer) return;
+  stopViewerAuto();
+  activeViewer.auto = true;
+  activeViewer.timer = setInterval(() => {
+    if (!activeViewer || !activeViewer.dialog.isConnected || document.hidden) return;
+    moveViewer(1, true);
+  }, viewerAutoMs);
+}
+
+function openViewer(control, context) {
+  const posts = viewerPosts(context);
+  if (!posts.length || activeViewer) return;
+  const index = Math.max(0, posts.findIndex(({ id }) => id === control.dataset.post));
+  control.closest("#app").insertAdjacentHTML("beforeend", viewerMarkup(context));
+  const dialog = document.querySelector(".diary-viewer");
+  const track = dialog.querySelector(".diary-viewer-track");
+  activeViewer = { dialog, track, index, auto: false, timer: null, t: context.t, expectIndex: index };
+  dialog.showModal();
+  document.body.classList.add("diary-viewer-open");
+  track.scrollTop = index * track.clientHeight;
+  startViewerAuto();
+  syncViewer();
+  dialog.querySelector(".diary-viewer-close").focus();
+  track.addEventListener("scroll", () => {
+    if (!activeViewer || !track.clientHeight) return;
+    const current = Math.min(track.children.length - 1,
+      Math.max(0, Math.round(track.scrollTop / track.clientHeight)));
+    if (activeViewer.expectIndex != null) {
+      /* Programmatic move in flight: only clear the marker once it lands. */
+      if (current === activeViewer.expectIndex) activeViewer.expectIndex = null;
+    } else if (activeViewer.auto) {
+      /* A scroll we did not start is the user swiping: pause auto-advance. */
+      stopViewerAuto();
+    }
+    syncViewer();
+  }, { passive: true });
+  track.addEventListener("click", (event) => {
+    if (!activeViewer || event.target.closest("a, button")) return;
+    moveViewer(1);
+    if (activeViewer.auto) startViewerAuto();
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    stopViewerAuto();
+    moveViewer(event.key === "ArrowDown" ? 1 : -1);
+    syncViewer();
+  });
+  dialog.addEventListener("close", () => {
+    if (activeViewer?.dialog !== dialog) return;
+    stopViewerAuto();
+    dialog.remove();
+    activeViewer = null;
+    document.body.classList.remove("diary-viewer-open");
+    control.focus({ preventScroll: true });
+  }, { once: true });
+}
+
+export function diaryAction(action, control, context) {
+  if (action === "diaryViewerOpen") {
+    openViewer(control, context);
+  } else if (activeViewer) {
+    if (action === "diaryViewerClose") {
+      activeViewer.dialog.close();
+      return true;
+    }
+    if (action === "diaryViewerPrevious" || action === "diaryViewerNext") {
+      stopViewerAuto();
+      moveViewer(action === "diaryViewerNext" ? 1 : -1);
+    } else if (action === "diaryViewerAuto") {
+      if (activeViewer.auto) stopViewerAuto();
+      else startViewerAuto();
+    } else return false;
+    syncViewer();
+  } else return false;
+  return true;
 }
