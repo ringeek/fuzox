@@ -1,4 +1,6 @@
 /* FUZOX運営コンソール（/owner/・フロントのみ・実バックエンドなし）
+   - v23: 通報・相談の受信箱を追加。店舗側 /admin/ と同じ localStorage キー
+     （fuzox.support.*）で同一ブラウザ内に限り共有される疑似連携。
    - v22: 管理画面を2系統に分離。本コンソールは「FUZOX運営側」で、全店舗を横断して管理する。
      各店舗の店舗側管理画面は別系統の /admin/（ログイン店舗に固定・他店切替なし）。
    - プラットフォーム運営側の管理画面。店舗側の /admin/ とは別系統。
@@ -11,6 +13,8 @@ const ASSETS = "../assets/";
 const LS_SHOP = "fuzox.owner.shopOverrides.v1";
 const LS_HIDDEN_REVIEWS = "fuzox.owner.hiddenReviews.v1";
 const LS_SHORTS = "fuzox.owner.shortsMemo.v1";
+const LS_REPORTS = "fuzox.support.reports.v1";
+const LS_THREADS = "fuzox.support.threads.v1";
 const SS_SESSION = "fuzox.owner.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED_DEFAULT = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
@@ -21,7 +25,7 @@ const root = document.getElementById("owner-root");
 const state = {
   shops: [], casts: [], diary: [], reviews: {}, feed: { shorts: [] }, columns: [],
   view: "dashboard", operator: "",
-  shopEditId: null,
+  shopEditId: null, inboxShop: "",
   castQuery: "", castShop: "",
   reviewShop: "", reviewScore: "",
   diaryShop: "",
@@ -127,6 +131,7 @@ const NAV = [
   ["diary", "日記管理"],
   ["bookings", "予約管理"],
   ["content", "コンテンツ管理"],
+  ["inbox", "通報・相談"],
 ];
 function renderApp() {
   root.innerHTML = `<div class="own-shell">
@@ -148,7 +153,7 @@ function renderApp() {
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.operator = ""; renderLogin(); });
   const content = document.getElementById("owner-content");
-  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent }[state.view] || viewDashboard)(content);
+  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent, inbox: viewInbox }[state.view] || viewDashboard)(content);
 }
 
 /* ---------- 運営ダッシュボード ---------- */
@@ -463,7 +468,110 @@ function viewContent(el) {
   }));
 }
 
+/* ---------- 通報・相談 受信箱（v23） ----------
+   店舗側 /admin/ と同じ localStorage キー（fuzox.support.*）を読むことで、
+   同一ブラウザ内では店舗の通報・相談がここに届く（実サーバー連携は未実装）。 */
+function loadReports() { const v = loadJSON(LS_REPORTS, []); return Array.isArray(v) ? v : []; }
+function saveReports(list) { saveJSON(LS_REPORTS, list); }
+function loadThreads() { const v = loadJSON(LS_THREADS, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+function saveThreads(t) { saveJSON(LS_THREADS, t); }
+function fmtDateTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+const REPORT_TYPE_LABELS = { review: "口コミ", cast: "キャスト情報", other: "その他" };
+const REPORT_STATUSES = ["受付済み", "確認中", "対応済み"];
+
+function viewInbox(el) {
+  const reports = loadReports();
+  const threads = loadThreads();
+  const threadShops = state.shops.filter((s) => threads[s.id] && Array.isArray(threads[s.id].messages) && threads[s.id].messages.length);
+  if (!state.inboxShop || !shopById(state.inboxShop)) {
+    state.inboxShop = (threadShops[0] || state.shops[0] || {}).id || "";
+  }
+  const curThread = threads[state.inboxShop] || { messages: [], autoDone: false };
+  const bubble = (m) => {
+    if (m.from === "auto") return `<div class="chat-row center"><div class="chat-sys"><strong>自動返信</strong><br>${esc(m.text)}<div class="chat-time">${esc(fmtDateTime(m.at))}</div></div></div>`;
+    const fromShop = m.from === "shop";
+    return `<div class="chat-row ${fromShop ? "theirs" : "mine"}">
+      ${fromShop ? `<div class="chat-who">${esc(shopName(state.inboxShop))}</div>` : ""}
+      <div class="chat-bubble ${fromShop ? "theirs" : "mine"}">${esc(m.text)}<div class="chat-time">${esc(fmtDateTime(m.at))}</div></div>
+    </div>`;
+  };
+  el.innerHTML = `<h2>通報・相談 受信箱</h2>
+  <p class="notice">店舗側管理画面（/admin/）から送信された違反通報と運営への相談が、<strong>このブラウザ内（localStorage）で共有</strong>されて表示されます。実サーバー連携は未実装のため、別端末・別ブラウザからの送信は届きません。</p>
+  <h3>違反通報（全 ${reports.length} 件）</h3>
+  <div class="panel">
+  ${reports.length ? reports.map((r) => `<div class="review-item">
+      <span class="badge ${r.status === "対応済み" ? "gray" : ""}">${esc(r.status || "受付済み")}</span>
+      <strong>${esc(REPORT_TYPE_LABELS[r.type] || r.type)}／${esc(r.reason || "")}</strong>
+      <div class="meta">${esc(shopName(r.shopId))} ・ ${esc(fmtDateTime(r.createdAt))}${r.targetLabel ? " ・ 対象：" + esc(r.targetLabel) : ""}</div>
+      <p>${esc(r.detail || "")}</p>
+      <form class="inbox-form" data-report-form="${esc(r.id)}">
+        <label>状態 <select name="status">${REPORT_STATUSES.map((s) => `<option value="${s}" ${r.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></label>
+        <label class="grow">運営メモ <input name="note" value="${esc(r.ownerNote || "")}" placeholder="対応内容のメモ（店舗側にも表示されます）"></label>
+        <button class="btn ghost small" type="submit">保存</button>
+        <span class="saved-flash" data-report-flash></span>
+      </form>
+    </div>`).join("") : `<p class="empty">まだ通報はありません。店舗側管理画面の「違反通報」から送信されると、ここに表示されます。</p>`}
+  </div>
+  <h3>運営への相談（店舗別スレッド）</h3>
+  <div class="panel">
+    <div class="toolbar">
+      <div class="field"><label>店舗</label><select id="inbox-shop">
+        ${state.shops.map((s) => {
+          const t = threads[s.id];
+          const n = t && Array.isArray(t.messages) ? t.messages.filter((m) => m.from === "shop").length : 0;
+          return `<option value="${esc(s.id)}" ${state.inboxShop === s.id ? "selected" : ""}>${esc(shopName(s.id))}${n ? "（相談 " + n + " 件）" : ""}</option>`;
+        }).join("")}
+      </select></div>
+    </div>
+    <div class="chat-log" id="inbox-log">
+      ${curThread.messages.length ? curThread.messages.map(bubble).join("") : `<p class="empty">この店舗からの相談はまだありません。下の入力欄から運営側の最初のメッセージを送ることもできます。</p>`}
+    </div>
+    <form class="chat-form" id="inbox-form">
+      <textarea id="inbox-input" rows="2" placeholder="店舗への返信を入力" required></textarea>
+      <button class="btn" type="submit">返信する</button>
+    </form>
+    <p class="hint">返信は共有キーに保存され、同じブラウザの店舗側管理画面「運営への相談」に表示されます。</p>
+  </div>`;
+  el.querySelectorAll("[data-report-form]").forEach((form) => form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadReports();
+    const item = all.find((r) => r.id === form.dataset.reportForm);
+    if (!item) return;
+    item.status = String(fd.get("status") || "受付済み");
+    item.ownerNote = String(fd.get("note") || "").trim();
+    saveReports(all);
+    const flash = form.querySelector("[data-report-flash]");
+    if (flash) flash.textContent = "保存しました";
+    setTimeout(() => renderApp(), 500);
+  }));
+  const shopSel = el.querySelector("#inbox-shop");
+  if (shopSel) shopSel.addEventListener("change", (e) => { state.inboxShop = e.target.value; renderApp(); });
+  const log = el.querySelector("#inbox-log");
+  if (log) log.scrollTop = log.scrollHeight;
+  const form = el.querySelector("#inbox-form");
+  if (form) form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = el.querySelector("#inbox-input");
+    const text = input.value.trim();
+    if (!text || !state.inboxShop) return;
+    const all = loadThreads();
+    if (!all[state.inboxShop]) all[state.inboxShop] = { messages: [], autoDone: false };
+    all[state.inboxShop].messages.push({ from: "owner", text, at: new Date().toISOString() });
+    saveThreads(all);
+    renderApp();
+  });
+}
+
 /* ---------- 起動 ---------- */
+/* 別タブの店舗側管理画面で通報・相談が送信された場合に、開いている受信箱へ反映する */
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => {
+  if ((e.key === LS_THREADS || e.key === LS_REPORTS) && state.operator) renderApp();
+});
 (async function init() {
   try {
     const [shops, casts, diary, reviews, feed, columns] = await Promise.all([
