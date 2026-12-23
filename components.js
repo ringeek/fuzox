@@ -42,6 +42,29 @@ export function personName(member, lang) {
   return member.name[lang] ?? member.name.en;
 }
 
+export function memberShop(member, shops) {
+  return shops?.find((shop) => Array.isArray(shop.cast) && shop.cast.includes(member.id)) ?? null;
+}
+
+export function shopDisplayName(shop, lang) {
+  if (!shop) return "";
+  return typeof shop.name === "string" ? shop.name : shop.name?.[lang] ?? shop.name?.en ?? "";
+}
+
+/* Name suffix: （Shop name） where the shop name jumps to the shop page.
+   Rendered as a span (not an <a>) so it can live inside card/tile anchors
+   without invalid nested links; app.js handles [data-shop-link] clicks. */
+export function shopBracket(member, context) {
+  const shop = memberShop(member, context.shops);
+  if (!shop) return "";
+  return `<span class="shop-bracket">（<span class="shop-link" data-shop-link="${escape(shop.id)}" role="link" tabindex="0">${escape(shopDisplayName(shop, context.lang))}</span>）</span>`;
+}
+
+export function shopBracketText(member, context) {
+  const shop = memberShop(member, context.shops);
+  return shop ? `（${shopDisplayName(shop, context.lang)}）` : "";
+}
+
 export function photoSource(src) {
   const folder = /^NOPHOTO-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"
     : /^FX-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"

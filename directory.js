@@ -1,4 +1,4 @@
-import { escape, fromPrice, personName, photo, photoSource, rating } from "./components.js";
+import { escape, fromPrice, personName, photo, photoSource, rating, shopBracket } from "./components.js";
 import { bookingTimes, shiftForDate, shiftStatus } from "./schedule.js";
 
 export const legalPages = ["company", "terms", "refunds", "disclosures"];
@@ -58,7 +58,7 @@ export function castCard(member, shift, context) {
       <div class="card-info">
         <div class="card-identity">
           <span class="area-pill area-pill--card">${escape(t(member.area))}</span>
-          <strong class="cast-name">${escape(name)}</strong>
+          <strong class="cast-name">${escape(name)}</strong>${shopBracket(member, context)}
         </div>
         <div class="card-rating-row">${rating(member, context)}</div>
         <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>

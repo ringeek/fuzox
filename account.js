@@ -1,11 +1,12 @@
-import { buttonLink, currency, dateLabel, escape, pageTitle, personName } from "./components.js";
+import { buttonLink, currency, dateLabel, escape, pageTitle, personName, shopBracket, shopBracketText } from "./components.js";
 import { conversations, messagesPage } from "./chat.js";
 import { castCard } from "./directory.js";
 import { paymentLabel } from "./payment.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { rewardRarity, stockFor } from "./wallet.js";
 
-function purchaseHistory({ wallet, members, t, lang }) {
+function purchaseHistory(context) {
+  const { wallet, members, t, lang } = context;
   const items = wallet.history.slice().reverse().sort((a, b) => b.timestamp - a.timestamp);
   if (!items.length) return `<p class="empty-state">${t("historyEmpty")}</p>`;
   return `<ol class="record-list history-list">${items.map((event) => {
@@ -15,7 +16,7 @@ function purchaseHistory({ wallet, members, t, lang }) {
     const title = event.type === "points" ? t("pointPack", { count: event.points })
       : event.type === "gacha" ? t("historyDraw") : t("goods");
     const description = event.type === "points" ? t("historyPoints", { count: event.points })
-      : event.type === "gacha" ? `${member ? personName(member, lang) : event.cast} · ${t(event.result)} · ${rewardRarity(event)}` : event.name ?? "";
+      : event.type === "gacha" ? `${member ? personName(member, lang) : event.cast}${member ? shopBracketText(member, context) : ""} · ${t(event.result)} · ${rewardRarity(event)}` : event.name ?? "";
     const amount = event.type === "gacha" ? t("pointsSpent", { count: event.cost })
       : Number.isFinite(event.price) ? currency(event.price, lang) : "";
     return `<li class="record" data-history-type="${escape(event.type)}">
@@ -42,7 +43,7 @@ function account(context) {
           const member = members.find(({ id }) => id === entry.cast);
           const name = member ? personName(member, lang) : entry.cast;
           return `<li class="record">
-            <div><strong>${escape(name)}</strong>
+            <div><strong>${escape(name)}</strong>${member ? shopBracket(member, context) : ""}
               <span>${dateLabel(entry.date, lang)} · ${entry.time} ${t("timezone")}</span>
               <span>${t(entry.place)} · ${t("bookingNumber", { id: entry.id })}</span>
               ${paymentLabel(entry.method, t) ? `<span class="record-payment">${paymentLabel(entry.method, t)}</span>` : ""}
@@ -61,7 +62,8 @@ function account(context) {
   </main>`;
 }
 
-function admin({ t, members, lang, wallet, day, url }) {
+function admin(context) {
+  const { t, members, lang, wallet, day, url } = context;
   return `<main id="main" class="container content-page">
     ${pageTitle(t("admin"))}
     <div class="table-scroll"><table class="admin-table">
@@ -71,7 +73,7 @@ function admin({ t, members, lang, wallet, day, url }) {
         const shift = shiftForDate(member, day);
         const status = shift ? shiftStatus(shift, day.time) : { key: "off" };
         return `<tr><td>${member.id}</td>
-          <th scope="row"><a data-route href="${escape(url("detail", { cast: member.id }))}">${escape(personName(member, lang))}</a></th>
+          <th scope="row"><a data-route href="${escape(url("detail", { cast: member.id }))}">${escape(personName(member, lang))}</a>${shopBracket(member, context)}</th>
           <td>${t(member.area)}</td><td>${shift ? `${shift.start}–${shift.end}` : "—"}</td>
           <td>${t(status.key, { time: status.time })}</td><td>${stockFor(member, wallet)}</td></tr>`;
       }).join("")}</tbody>

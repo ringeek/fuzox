@@ -1,4 +1,4 @@
-import { assetURL, buttonLink, dateLabel, escape, pageTitle, personName, photo } from "./components.js";
+import { assetURL, buttonLink, dateLabel, escape, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 
 function diaryDate(date) {
@@ -12,13 +12,15 @@ function diaryPhoto(post, t) {
   return /^D-\d+\.jpg$/.test(post.photo) ? assetURL(`assets/diary/${post.photo}`) : null;
 }
 
-function diaryPost(post, { t, url }, castIds, heading) {
+function diaryPost(post, context, castIds, heading) {
+  const { t, url } = context;
   const source = diaryPhoto(post, t);
   const characters = Array.from(post.body);
   const limit = 105;
   const summary = characters.length > limit
     ? `${characters.slice(0, limit).join("").trimEnd()}…` : post.body;
   const author = escape(post.author);
+  const member = context.members.find(({ id }) => id === post.castId);
   return `<li><article class="diary-card" data-diary-id="${escape(post.id)}">
     ${source ? `<div class="diary-picture"><img class="photo-image" src="${escape(source)}"
       alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="lazy" decoding="async"></div>` : ""}
@@ -27,7 +29,7 @@ function diaryPost(post, { t, url }, castIds, heading) {
         <${heading}>${escape(post.title)}</${heading}>
         <div class="diary-meta">
           ${castIds.has(post.castId)
-            ? `<a href="${escape(url("detail", { cast: post.castId }))}" data-route>${author}</a>`
+            ? `<a href="${escape(url("detail", { cast: post.castId }))}" data-route>${author}</a>${member ? shopBracket(member, context) : ""}`
             : `<span>${author}</span>`}
           <span class="diary-date">${diaryDate(post.date)}</span>
         </div>
@@ -97,21 +99,23 @@ export function diaryPostPage(context) {
       <h1 id="page-title" tabindex="-1">${escape(post.title)}</h1>
       <div class="diary-post-meta">
         ${member
-          ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(post.author)}</a>`
+          ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(post.author)}</a>${shopBracket(member, context)}`
           : `<span>${escape(post.author)}</span>`}
         <span>${t("diaryPostedLabel")}: ${diaryDate(post.date)}</span>
-        ${shop ? `<a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(shopName)}</a>` : ""}
+        ${shop && !member ? `<a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(shopName)}</a>` : ""}
       </div>
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
         alt="${escape(t("diaryPhotoAlt", { author: post.author }))}" loading="eager" decoding="async"></div>` : ""}
       <p class="diary-post-body">${escape(post.body)}</p>
       ${shift ? `<section class="panel diary-shift"><h2>${t(shift.nearest ? "diaryShiftNearest" : "diaryShiftDay")}</h2>
         <p><time datetime="${shift.iso}">${escape(dateLabel(shift.iso, lang, { weekday: "short", month: "short", day: "numeric" }))}</time>
-        <strong>${escape(shift.shift.start)}–${escape(shift.shift.end)}</strong></p></section>` : ""}
+        <strong>${escape(shift.shift.start)}–${escape(shift.shift.end)}</strong></p></section>`
+      : member ? `<section class="panel diary-shift diary-shift--none"><h2>${t("diaryShiftDay")}</h2>
+        <p class="muted">${t("diaryShiftNone")}</p></section>` : ""}
       ${member ? `<section class="panel diary-cast">
         <a class="diary-cast-link" href="${escape(url("detail", { cast: member.id }))}" data-route>
           ${photo({ src: member.media.photos[0], alt: t("photoAlt", { name: personName(member, lang) }), label: t("photo"), shape: "square" })}
-          <span class="diary-cast-name">${escape(personName(member, lang))}</span>
+          <span class="diary-cast-name">${escape(personName(member, lang))}${shopBracket(member, context)}</span>
         </a>
         ${buttonLink(url("detail", { cast: member.id }), t("diaryViewCast"), "dark")}
       </section>` : ""}

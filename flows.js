@@ -1,4 +1,4 @@
-import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
+import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating, shopBracket } from "./components.js";
 import { diaryFeed } from "./diary.js";
 import { tagLabel } from "./i18n.js";
 import { noPhoto } from "./directory.js";
@@ -85,7 +85,7 @@ function detail(context) {
       ${images}
       <div class="detail-info">
         ${pageTitle(name)}
-        <div class="detail-meta"><span>${t(member.area)}</span>${rating(member, context)}</div>
+        <div class="detail-meta"><span>${t(member.area)}</span>${rating(member, context)}${shopBracket(member, context)}</div>
         <div class="button-row">
           <button class="button button--light" type="button" data-action="favorite" aria-pressed="${saved}">${t(saved ? "saved" : "save")}</button>
           ${buttonLink(url("gacha", { cast: member.id }), t("gachaStock", { count: stockFor(member, wallet) }), "dark")}
@@ -159,9 +159,10 @@ function selection(booking, context) {
   </form>`;
 }
 
-function bookingDetails(booking, { t, lang, member }) {
+function bookingDetails(booking, context) {
+  const { t, lang, member } = context;
   return `<table class="price-table"><tbody>
-    <tr><th scope="row">${t("selectCast")}</th><td>${escape(personName(member, lang))}</td></tr>
+    <tr><th scope="row">${t("selectCast")}</th><td>${escape(personName(member, lang))}${shopBracket(member, context)}</td></tr>
     <tr><th scope="row">${t("date")}</th><td>${dateLabel(booking.date, lang)}</td></tr>
     <tr><th scope="row">${t("time")}</th><td>${booking.time} ${t("timezone")}</td></tr>
     <tr><th scope="row">${t("place")}</th><td>${t(booking.place)}</td></tr>

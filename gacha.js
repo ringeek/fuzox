@@ -1,10 +1,11 @@
-import { assetURL, buttonLink, escape, pageTitle, personName, photo } from "./components.js";
+import { assetURL, buttonLink, escape, pageTitle, personName, photo, shopBracket, shopBracketText } from "./components.js";
 import { noPhoto } from "./directory.js";
 import { drawSettings, syncDrawSetting, unlockAudio } from "./gacha-effects.js";
 import { makeDrawStage } from "./gacha-stage.js";
 import { drawCost, drawRarity, rarities, rarityOdds, rewardRarity, stockFor } from "./wallet.js";
 
-function rewardCard(reward, { t, members, lang }) {
+function rewardCard(reward, context) {
+  const { t, members, lang } = context;
   const member = members.find(({ id }) => id === reward.cast);
   const rarity = rewardRarity(reward);
   const src = reward.type === "video" ? (member?.media.photos[0] ?? noPhoto) : undefined;
@@ -13,7 +14,7 @@ function rewardCard(reward, { t, members, lang }) {
     <div class="reward-copy"><div class="reward-badges"><span class="rarity-badge">${rarity}</span>
       <span class="reward-type">${t(reward.type)}</span>${reward.isNew ? `<span class="collection-new">${t("drawNew")}</span>` : ""}</div>
       <strong>${t(reward.type === "video" ? "prizeVideo" : "prizeCoupon")}</strong>
-      ${member ? `<small>${escape(personName(member, lang))}</small>` : ""}
+      ${member ? `<small>${escape(personName(member, lang))}${shopBracket(member, context)}</small>` : ""}
     </div>
   </li>`;
 }
@@ -49,7 +50,7 @@ export function gachaPage(context) {
       <h2>${t("pickupCast")}</h2>
       <div class="pickup-card">
         ${photo({ src: pickupPhoto, alt: personName(chosen, lang), label: t("photo") })}
-        <div class="pickup-copy"><strong>${escape(personName(chosen, lang))}</strong>
+        <div class="pickup-copy"><strong>${escape(personName(chosen, lang))}</strong>${shopBracket(chosen, context)}
           <span>${t("gachaStock", { count: stock })}</span>
           <span>${t("gachaCost", { count: drawCost })}</span></div>
       </div>
@@ -60,7 +61,7 @@ export function gachaPage(context) {
       <label class="field">${t("selectCast")}
         <select data-field="gachaCast" ${ui.drawing ? "disabled" : ""}>
           ${members.map((candidate) => `<option value="${candidate.id}" ${candidate.id === chosen?.id ? "selected" : ""}>
-            ${escape(personName(candidate, lang))} · ${t("gachaStock", { count: stockFor(candidate, wallet) })}
+            ${escape(personName(candidate, lang))}${escape(shopBracketText(candidate, context))} · ${t("gachaStock", { count: stockFor(candidate, wallet) })}
           </option>`).join("")}
         </select>
       </label>

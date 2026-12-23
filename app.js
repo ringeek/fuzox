@@ -331,6 +331,12 @@ function markCurrentThread() {
 }
 
 root.addEventListener("click", (event) => {
+  const shopLink = event.target.closest("[data-shop-link]");
+  if (shopLink && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    go(url("shop", { shop: shopLink.dataset.shopLink }), "#page-title");
+    return;
+  }
   const link = event.target.closest("a[data-route]");
   if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
     event.preventDefault();
@@ -407,6 +413,14 @@ root.addEventListener("touchend", (event) => {
   render();
 }, { passive: true });
 root.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
+
+root.addEventListener("keydown", (event) => {
+  const shopLink = event.target.closest?.("[data-shop-link]");
+  if (shopLink && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    go(url("shop", { shop: shopLink.dataset.shopLink }), "#page-title");
+  }
+});
 
 root.addEventListener("change", (event) => {
   if (event.target.dataset.field === "castSort") {

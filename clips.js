@@ -1,4 +1,4 @@
-import { assetURL, escape, fromPrice, icon, personName, rating } from "./components.js";
+import { assetURL, escape, fromPrice, icon, personName, rating, shopBracket } from "./components.js";
 import { shiftForDate } from "./schedule.js";
 
 let viewport;
@@ -32,7 +32,7 @@ function clipTile(clip, context) {
     aria-label="${escape(context.t("shortFor", { name }))}">
     ${clipVisual(clip)}
     <span class="clip-caption">
-      <span class="clip-line clip-line--head">${member?.area ? `<span class="area-pill">${escape(context.t(member.area))}</span>` : ""}<span class="clip-name">${escape(name)}</span></span>
+      <span class="clip-line clip-line--head">${member?.area ? `<span class="area-pill">${escape(context.t(member.area))}</span>` : ""}<span class="clip-name">${escape(name)}</span>${member ? shopBracket(member, context) : ""}</span>
       ${member ? `<span class="clip-line clip-line--meta">${rating(member, context)}</span>
       <span class="clip-line clip-line--meta">${escape(range)}</span>
       <span class="clip-line clip-line--price">${escape(fromPrice(member.prices, context))}</span>` : ""}
@@ -139,7 +139,7 @@ function reelMarkup(context) {
   return `<dialog class="reel-dialog" aria-label="${t("reel")}">
     <div class="reel-track">${feed.shorts.map((clip) => `<section class="reel-slide">
       ${clipVisual(clip)}
-      <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a></span>
+      <span class="reel-caption"><a href="${escape(url("detail", { cast: clip.cast }))}" data-route>${escape(clipName(clip, context))}</a>${(() => { const m = context.members?.find(({ id }) => id === clip.cast); return m ? shopBracket(m, context) : ""; })()}</span>
     </section>`).join("")}</div>
     <div class="reel-controls">
       <button type="button" data-action="reelClose" class="reel-close" aria-label="${t("close")}">×</button>

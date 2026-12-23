@@ -1,4 +1,4 @@
-import { avatar, dateLabel, escape, icon, pageTitle, personName } from "./components.js";
+import { avatar, dateLabel, escape, icon, pageTitle, personName, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 
 function messageText(message, t) {
@@ -31,7 +31,7 @@ function threadRow(member, context, messages) {
     <a href="${escape(url("messages", { area, cast: member.id }))}" data-route>
       ${avatar(member, lang)}
       <span class="thread-copy">
-        <strong>${escape(personName(member, lang))}</strong>
+        <strong>${escape(personName(member, lang))}</strong>${shopBracket(member, context)}
         <span class="thread-preview">${latest ? messageText(latest, t) : escape(t(member.area))}</span>
       </span>
       <span class="thread-meta">${latest ? messageTime(latest, context) : onlineStatus(member, context)}
@@ -114,7 +114,7 @@ export function messagesPage(context) {
     <section class="chat-frame" aria-labelledby="page-title">
       <header class="chat-header">
         ${avatar(member, lang)}<div>
-          <h1 id="page-title" tabindex="-1">${escape(name)}</h1>
+          <h1 id="page-title" tabindex="-1">${escape(name)}${shopBracket(member, context)}</h1>
           <div class="chat-stats">${onlineStatus(member, context)}
             ${stats ? `<span>${t("replyRate", { rate: stats.replyRate })}</span><span>${t("replyTime", { minutes: stats.replyMinutes })}</span>` : ""}
           </div>

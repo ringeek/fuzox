@@ -21571,7 +21571,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "fri": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "sun": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "tue": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-25": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-27": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "2026-12-29": {
+     "start": "19:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -21672,7 +21723,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sun": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "tue": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-25": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-27": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "2026-12-29": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -21773,7 +21875,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "15:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sat": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sun": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "mon": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "15:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-26": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-27": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-28": {
+     "start": "15:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -21874,7 +22027,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "13:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sat": {
+     "start": "13:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "12:00",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "tue": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "13:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-26": {
+     "start": "13:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-27": {
+     "start": "12:00",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-29": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -21975,7 +22179,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "thu": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "sat": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    },
+    "mon": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "2026-12-24": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "2026-12-26": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    },
+    "2026-12-28": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22076,7 +22331,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "mon": {
+     "start": "13:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-25": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-27": {
+     "start": "14:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-28": {
+     "start": "13:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22177,7 +22483,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sun": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "tue": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-25": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-27": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "2026-12-29": {
+     "start": "15:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22278,7 +22635,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "fri": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "sun": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "tue": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "2026-12-25": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "2026-12-27": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "2026-12-29": {
+     "start": "13:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22379,7 +22787,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "17:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "sun": {
+     "start": "19:00",
+     "end": "02:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "tue": {
+     "start": "17:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "17:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "2026-12-27": {
+     "start": "19:00",
+     "end": "02:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-29": {
+     "start": "17:00",
+     "end": "23:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22480,7 +22927,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "sat": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "mon": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "tue": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-25": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-26": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-28": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-29": {
+     "start": "11:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22682,7 +23192,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    },
+    "fri": {
+     "start": "22:30",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "sat": {
+     "start": "22:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "sun": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "21:30",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:30"
+    },
+    "2026-12-25": {
+     "start": "22:30",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-26": {
+     "start": "22:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "22:00"
+    },
+    "2026-12-27": {
+     "start": "22:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "22:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22783,7 +23344,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "thu": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "fri": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "sun": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "mon": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-24": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-25": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-27": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-28": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22884,7 +23508,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "sat": {
+     "start": "14:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sun": {
+     "start": "13:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "tue": {
+     "start": "14:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:30"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "12:30",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    },
+    "2026-12-26": {
+     "start": "14:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-27": {
+     "start": "13:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "2026-12-29": {
+     "start": "14:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -22985,7 +23660,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "mon": {
+     "start": "12:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-25": {
+     "start": "14:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-26": {
+     "start": "12:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-27": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-28": {
+     "start": "12:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23086,7 +23824,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "thu": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "sat": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "sun": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "mon": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-24": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-26": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-27": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-28": {
+     "start": "22:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23187,7 +23988,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sat": {
+     "start": "11:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "sun": {
+     "start": "10:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   },
+   "dates": {
+    "2026-12-26": {
+     "start": "11:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "2026-12-27": {
+     "start": "10:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23288,7 +24116,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sat": {
+     "start": "21:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   },
+   "dates": {
+    "2026-12-26": {
+     "start": "21:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23348,7 +24191,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23550,7 +24408,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "18:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "mon": {
+     "start": "12:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "tue": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "18:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-28": {
+     "start": "12:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-29": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23752,7 +24649,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "sun": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-27": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -23954,7 +24878,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -24055,7 +24994,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "17:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "17:30"
+    },
+    "mon": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "tue": {
+     "start": "13:00",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "17:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "17:30"
+    },
+    "2026-12-28": {
+     "start": "12:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-29": {
+     "start": "13:00",
+     "end": "19:30",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -24257,7 +25235,82 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "thu": {
+     "start": "15:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "fri": {
+     "start": "14:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:30"
+    },
+    "sat": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "mon": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "tue": {
+     "start": "14:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "13:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:30"
+    },
+    "2026-12-24": {
+     "start": "15:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-25": {
+     "start": "14:30",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:30"
+    },
+    "2026-12-26": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-28": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-29": {
+     "start": "14:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -24560,7 +25613,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "fri": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "sat": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "sun": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-25": {
+     "start": "14:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-26": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-27": {
+     "start": "13:00",
+     "end": "19:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -24762,7 +25866,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "22:30",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "mon": {
+     "start": "22:30",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "22:30",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    },
+    "2026-12-28": {
+     "start": "22:30",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "22:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -24964,7 +26095,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "sat": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "2026-12-26": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25065,7 +26223,82 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "20:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "fri": {
+     "start": "18:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "sat": {
+     "start": "15:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sun": {
+     "start": "16:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "mon": {
+     "start": "18:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "tue": {
+     "start": "15:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "20:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "2026-12-25": {
+     "start": "18:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-26": {
+     "start": "15:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-27": {
+     "start": "16:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "2026-12-28": {
+     "start": "18:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-29": {
+     "start": "15:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25166,7 +26399,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "fri": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "sat": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "sun": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "2026-12-25": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "2026-12-26": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    },
+    "2026-12-27": {
+     "start": "00:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "00:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25469,7 +26753,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "19:30",
+     "end": "22:30",
+     "status": "available",
+     "availableFrom": "19:30"
+    }
+   },
+   "dates": {
+    "2026-12-28": {
+     "start": "19:30",
+     "end": "22:30",
+     "status": "available",
+     "availableFrom": "19:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25671,7 +26970,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "09:30",
+     "end": "13:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "thu": {
+     "start": "10:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "fri": {
+     "start": "10:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "09:30",
+     "end": "13:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "2026-12-24": {
+     "start": "10:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-25": {
+     "start": "10:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25772,7 +27110,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -25873,7 +27226,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "16:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "16:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "16:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "16:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26176,7 +27544,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "19:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "19:00",
+     "end": "01:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26479,7 +27862,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "10:00",
+     "end": "20:30",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "mon": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "12:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "12:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "10:00",
+     "end": "20:30",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-28": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-29": {
+     "start": "12:30",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "12:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26580,7 +28002,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "thu": {
+     "start": "21:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "sat": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "sun": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-24": {
+     "start": "21:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "2026-12-26": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "2026-12-27": {
+     "start": "16:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26681,7 +28154,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "fri": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-25": {
+     "start": "12:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26782,7 +28282,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sat": {
+     "start": "20:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "mon": {
+     "start": "09:30",
+     "end": "12:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   },
+   "dates": {
+    "2026-12-26": {
+     "start": "20:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "2026-12-28": {
+     "start": "09:30",
+     "end": "12:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -26883,7 +28410,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   },
+   "dates": {
+    "2026-12-28": {
+     "start": "10:30",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27085,7 +28627,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "23:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "23:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "23:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "23:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27186,7 +28743,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "18:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "fri": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "sat": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "mon": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "tue": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "18:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-25": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-26": {
+     "start": "18:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-28": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    },
+    "2026-12-29": {
+     "start": "18:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "18:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27287,7 +28907,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "11:30",
+     "end": "18:30",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "sat": {
+     "start": "11:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "mon": {
+     "start": "11:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "11:30",
+     "end": "18:30",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "2026-12-26": {
+     "start": "11:30",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "11:30"
+    },
+    "2026-12-28": {
+     "start": "11:00",
+     "end": "18:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27388,7 +29047,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-26": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-27": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27489,7 +29187,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sat": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "sun": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   },
+   "dates": {
+    "2026-12-26": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "2026-12-27": {
+     "start": "20:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27792,7 +29517,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "09:30",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "fri": {
+     "start": "09:30",
+     "end": "15:30",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "mon": {
+     "start": "09:30",
+     "end": "16:30",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "09:30",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "2026-12-25": {
+     "start": "09:30",
+     "end": "15:30",
+     "status": "available",
+     "availableFrom": "09:30"
+    },
+    "2026-12-28": {
+     "start": "09:30",
+     "end": "16:30",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -27994,7 +29758,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "sun": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-27": {
+     "start": "19:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28095,7 +29886,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "13:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "13:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28196,7 +30002,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "17:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "17:00",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28398,7 +30219,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "21:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "21:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28499,7 +30335,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "11:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "fri": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sat": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "sun": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "11:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-25": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-26": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    },
+    "2026-12-27": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28600,7 +30487,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "15:00",
+     "end": "17:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "sun": {
+     "start": "09:30",
+     "end": "14:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "15:00",
+     "end": "17:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    },
+    "2026-12-27": {
+     "start": "09:30",
+     "end": "14:00",
+     "status": "available",
+     "availableFrom": "09:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28761,7 +30675,58 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "17:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "fri": {
+     "start": "17:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "tue": {
+     "start": "17:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "17:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "2026-12-25": {
+     "start": "17:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    },
+    "2026-12-27": {
+     "start": "14:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-29": {
+     "start": "17:00",
+     "end": "04:30",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28862,7 +30827,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "10:30",
+     "end": "13:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    },
+    "thu": {
+     "start": "10:30",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "10:30"
+    },
+    "sat": {
+     "start": "10:30",
+     "end": "13:30",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "10:30",
+     "end": "13:00",
+     "status": "available",
+     "availableFrom": "10:30"
+    },
+    "2026-12-24": {
+     "start": "10:30",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "10:30"
+    },
+    "2026-12-26": {
+     "start": "10:30",
+     "end": "13:30",
+     "status": "available",
+     "availableFrom": "10:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -28963,7 +30967,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "12:30",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "12:30",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "12:30"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29064,7 +31083,46 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "sat": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "sun": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-26": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    },
+    "2026-12-27": {
+     "start": "19:00",
+     "end": "03:30",
+     "status": "available",
+     "availableFrom": "19:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29165,7 +31223,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "thu": {
+     "start": "20:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "fri": {
+     "start": "20:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   },
+   "dates": {
+    "2026-12-24": {
+     "start": "20:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    },
+    "2026-12-25": {
+     "start": "20:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29266,7 +31351,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "21:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "thu": {
+     "start": "21:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "21:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "2026-12-24": {
+     "start": "21:00",
+     "end": "03:00",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29367,7 +31479,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "10:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "10:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29468,7 +31595,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "thu": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "13:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "13:00"
+    },
+    "2026-12-24": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29670,7 +31824,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "15:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   },
+   "dates": {
+    "2026-12-28": {
+     "start": "15:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29771,7 +31940,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "11:00",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "sun": {
+     "start": "13:00",
+     "end": "16:30",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "11:00",
+     "end": "14:30",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-27": {
+     "start": "13:00",
+     "end": "16:30",
+     "status": "available",
+     "availableFrom": "13:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -29872,7 +32068,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "23:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "23:30"
+    },
+    "sat": {
+     "start": "14:30",
+     "end": "02:30",
+     "status": "available",
+     "availableFrom": "14:30"
+    },
+    "sun": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "mon": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "tue": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "23:30",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "23:30"
+    },
+    "2026-12-26": {
+     "start": "14:30",
+     "end": "02:30",
+     "status": "available",
+     "availableFrom": "14:30"
+    },
+    "2026-12-27": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-28": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    },
+    "2026-12-29": {
+     "start": "14:00",
+     "end": "02:00",
+     "status": "available",
+     "availableFrom": "14:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30074,7 +32333,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "fri": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-25": {
+     "start": "10:00",
+     "end": "16:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30276,7 +32550,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "12:00",
+     "end": "20:00",
+     "status": "available",
+     "availableFrom": "12:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30377,7 +32666,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "21:00",
+     "end": "01:30",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "tue": {
+     "start": "21:00",
+     "end": "01:30",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   },
+   "dates": {
+    "2026-12-28": {
+     "start": "21:00",
+     "end": "01:30",
+     "status": "available",
+     "availableFrom": "21:00"
+    },
+    "2026-12-29": {
+     "start": "21:00",
+     "end": "01:30",
+     "status": "available",
+     "availableFrom": "21:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30478,7 +32794,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "15:00",
+     "end": "20:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "15:00",
+     "end": "20:30",
+     "status": "available",
+     "availableFrom": "15:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30579,7 +32910,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sat": {
+     "start": "16:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "mon": {
+     "start": "16:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   },
+   "dates": {
+    "2026-12-26": {
+     "start": "16:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "2026-12-28": {
+     "start": "16:00",
+     "end": "00:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30680,7 +33038,70 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "wed": {
+     "start": "19:30",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "19:30"
+    },
+    "sat": {
+     "start": "16:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "sun": {
+     "start": "19:30",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "19:30"
+    },
+    "mon": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "tue": {
+     "start": "17:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   },
+   "dates": {
+    "2026-12-23": {
+     "start": "19:30",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "19:30"
+    },
+    "2026-12-26": {
+     "start": "16:00",
+     "end": "21:00",
+     "status": "available",
+     "availableFrom": "16:00"
+    },
+    "2026-12-27": {
+     "start": "19:30",
+     "end": "22:00",
+     "status": "available",
+     "availableFrom": "19:30"
+    },
+    "2026-12-28": {
+     "start": "11:00",
+     "end": "17:00",
+     "status": "available",
+     "availableFrom": "11:00"
+    },
+    "2026-12-29": {
+     "start": "17:00",
+     "end": "23:00",
+     "status": "available",
+     "availableFrom": "17:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30781,7 +33202,22 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "sun": {
+     "start": "20:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   },
+   "dates": {
+    "2026-12-27": {
+     "start": "20:00",
+     "end": "04:00",
+     "status": "available",
+     "availableFrom": "20:00"
+    }
+   }
   },
   "features": {
    "shooting": false,
@@ -30882,7 +33318,34 @@
    "travel": 0
   },
   "schedule": {
-   "weekly": {}
+   "weekly": {
+    "mon": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "tue": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   },
+   "dates": {
+    "2026-12-28": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    },
+    "2026-12-29": {
+     "start": "10:00",
+     "end": "15:00",
+     "status": "available",
+     "availableFrom": "10:00"
+    }
+   }
   },
   "features": {
    "shooting": false,

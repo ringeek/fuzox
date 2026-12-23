@@ -293,7 +293,9 @@ function shopDetail(context) {
     </section>
     ${shopNotices(entry, context)}
     ${managerPicks(cast, context)}
-    ${availableNow(cast, context)}`,
+    ${availableNow(cast, context)}
+    ${shopSchedule(onDuty, context)}
+    ${shopRates(entry, context)}`,
     cast: `${cast.length ? shopSchedule(onDuty, context) : ""}${castSection}`,
     prices: `${shopRates(entry, context)}${shopFees(entry, context)}${shopOptions(entry, context)}
     ${shopTravel(entry, context)}${shopTerms(entry, context)}${shopEvents(entry, context)}`,

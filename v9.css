@@ -1,0 +1,49 @@
+/* FUZOX v9: diary post photo sizing, shop-name brackets, shop top-tab sections */
+
+/* ---------- Diary post page: photo never overflows the column ---------- */
+.diary-post-photo {
+  max-width: 520px;
+  margin: 0 auto 14px;
+}
+.diary-post-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 620px;
+  object-fit: cover;
+}
+.diary-shift--none p { margin: 4px 0 0; }
+
+/* ---------- Shop name bracket next to cast names ---------- */
+.shop-bracket {
+  font-size: .76em;
+  font-weight: 600;
+  color: #8a4a63;
+  white-space: nowrap;
+}
+.shop-link {
+  color: #d61c5b;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.shop-link:hover, .shop-link:focus-visible { color: #a4133c; }
+
+.card-identity { flex-wrap: wrap; row-gap: 2px; }
+.card-identity .shop-bracket { flex-basis: 100%; }
+
+.clip-line--head .shop-bracket { color: rgba(255, 255, 255, .85); font-size: .92em; }
+.clip-line--head .shop-link { color: #ffd7e7; }
+.reel-caption .shop-bracket { color: rgba(255, 255, 255, .85); }
+.reel-caption .shop-link { color: #ffd7e7; }
+
+.thread-copy .shop-bracket { display: block; white-space: normal; }
+.chat-header .shop-bracket { font-size: .62em; vertical-align: middle; }
+
+.goods-copy .shop-bracket { display: block; white-space: normal; }
+
+.detail-meta .shop-bracket { font-size: .85rem; }
+.diary-cast-name .shop-bracket { display: block; font-size: .72em; margin-top: 2px; }
+.pickup-copy .shop-bracket { display: block; margin-top: 2px; }
+.reward-copy .shop-bracket { white-space: normal; }
+
+.shop-page .shop-schedule, .shop-page .shop-rates { margin-top: 14px; }

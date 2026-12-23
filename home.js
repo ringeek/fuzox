@@ -1,5 +1,5 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, dateLabel, escape, icon, pageTitle, personName, photo } from "./components.js";
+import { assetURL, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
@@ -56,7 +56,7 @@ function goodsTile(item, context) {
   const title = item.title[lang] ?? item.title.en;
   return `<a href="${escape(member ? url("detail", { cast: member.id }) : url("goods"))}" data-route class="goods-tile">
     ${photo({ src: item.image, label: t("photo"), alt: title })}
-    <span class="goods-copy"><strong>${escape(title)}</strong><span>${escape(name)}</span></span>
+    <span class="goods-copy"><strong>${escape(title)}</strong><span>${escape(name)}${member ? shopBracket(member, context) : ""}</span></span>
   </a>`;
 }
 
