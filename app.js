@@ -205,7 +205,7 @@ function languageLinks({ t, lang, view, ...params }) {
 }
 
 function header(context) {
-  const { t } = context;
+  const { t, lang } = context;
   const wordmark = 'FU<span>ZOX</span>';
   return `<header class="site-header"><div class="container header-inner">
     ${stage === "admitted"
@@ -213,7 +213,7 @@ function header(context) {
       : `<span class="wordmark">${wordmark}</span>`}
     <div class="header-actions">
       ${stage === "admitted" ? `
-        <a class="recruit-link" href="${escape(url("recruitment"))}" data-route>${t("recruit")}</a>
+        ${lang === "ja" ? `<a class="recruit-link" href="${escape(url("recruitment"))}" data-route>${t("recruit")}</a>` : ""}
         <a class="point-link" href="${escape(url("points"))}" data-route aria-label="${t("pointsLabel")}, ${t("points", { count: wallet.points })}">
           <span class="point-icon" aria-hidden="true">P</span><span>${wallet.points}</span><span class="point-add" aria-hidden="true">+</span>
         </a>
@@ -222,7 +222,7 @@ function header(context) {
           <div class="menu-panel">
             ${languageLinks(context)}
             ${[["regions", "browseRegions"], ["shops", "shops"], ["roster", "rosterTab"], ["gacha", "gacha"], ["columns", "columns"],
-              ["recruitment", "recruit"], ["partner", "partner"]].map(([target, label]) =>
+              ["recruitment", "recruit"], ["partner", "partner"]].filter(([target]) => lang === "ja" || target !== "recruitment").map(([target, label]) =>
                 `<a href="${escape(url(target))}" data-route>${t(label)}</a>`).join("")}
           </div>
         </details>
