@@ -178,6 +178,34 @@ table.shift-grid tbody th.cast-col { position: sticky; left: 0; background: #fff
   line-height: 1.5; max-height: 340px; overflow: auto; white-space: pre; margin: 0;
 }
 
+/* ---------- アナリティクス（v23） ---------- */
+.stat-card .num .unit { font-size: 13px; font-weight: 600; color: var(--adm-muted); margin-left: 2px; }
+.ana-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.ana-toggle .hint { color: var(--adm-muted); font-size: 12px; }
+.ana-chart { width: 100%; height: auto; display: block; }
+.ana-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--adm-muted); margin-top: 6px; }
+.ana-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+.hint-item { border-bottom: 1px solid var(--adm-line); padding: 10px 0; }
+.hint-item:last-child { border-bottom: 0; }
+.hint-item p { margin: 4px 0 0; color: var(--adm-ink); }
+
+/* ---------- 相談チャット（v23） ---------- */
+.chat-panel { padding: 0; overflow: hidden; }
+.chat-log { max-height: 480px; overflow-y: auto; padding: 16px; background: #f7f4fa; display: flex; flex-direction: column; gap: 10px; }
+.chat-row { display: flex; flex-direction: column; max-width: 78%; }
+.chat-row.mine { align-self: flex-end; align-items: flex-end; }
+.chat-row.theirs { align-self: flex-start; align-items: flex-start; }
+.chat-row.center { align-self: center; max-width: 92%; }
+.chat-who { font-size: 11px; color: var(--adm-muted); margin: 0 0 3px 4px; font-weight: 700; }
+.chat-bubble { padding: 9px 12px; border-radius: 14px; font-size: 13.5px; white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 2px rgba(23,18,33,.08); }
+.chat-bubble.mine { background: var(--adm-accent); color: #fff; border-bottom-right-radius: 4px; }
+.chat-bubble.theirs { background: #fff; border: 1px solid var(--adm-line); border-bottom-left-radius: 4px; }
+.chat-sys { background: #fff8e1; border: 1px solid #f0dfa0; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; }
+.chat-time { font-size: 10.5px; opacity: .65; margin-top: 4px; text-align: right; }
+.chat-sys .chat-time { text-align: left; }
+.chat-form { display: flex; gap: 10px; padding: 12px; align-items: flex-end; background: var(--adm-panel); }
+.chat-form textarea { flex: 1; padding: 9px 10px; border: 1px solid var(--adm-line); border-radius: 8px; resize: vertical; }
+
 @media (max-width: 760px) {
   .admin-shell { flex-direction: column; }
   .sidebar { width: 100%; flex: none; height: auto; position: static; }
