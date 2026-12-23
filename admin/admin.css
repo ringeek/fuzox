@@ -121,6 +121,63 @@ table.list th { font-size: 12px; color: var(--adm-muted); }
 .switch input:checked + .track::after { left: 23px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 .form-grid .wide { grid-column: 1 / -1; }
+/* ---------- 出勤管理（v21） ---------- */
+.content.wide { max-width: 1280px; }
+.shift-toolbar .st-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shift-toolbar .st-row + .st-row { margin-top: 10px; }
+.shift-toolbar .spacer { flex: 1; }
+.shift-toolbar .st-range { font-weight: 700; }
+.shift-toolbar .st-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.shift-toolbar input[type="search"], .shift-toolbar input:not([type]), .shift-toolbar select {
+  padding: 7px 8px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fff;
+}
+.shift-toolbar .st-sep { width: 1px; align-self: stretch; background: var(--adm-line); }
+.shift-panel { padding: 10px; }
+.shift-scroll { overflow-x: auto; }
+table.shift-grid { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 860px; }
+table.shift-grid th, table.shift-grid td { border-bottom: 1px solid var(--adm-line); border-right: 1px solid var(--adm-line); padding: 5px; vertical-align: top; }
+table.shift-grid thead th { font-size: 12px; text-align: center; background: #faf8fc; position: sticky; top: 0; z-index: 2; }
+table.shift-grid thead th.today { background: var(--adm-accent-soft); color: var(--adm-accent); }
+table.shift-grid .dcount { color: var(--adm-muted); font-weight: 400; font-size: 11px; }
+table.shift-grid th.cast-col, table.shift-grid td.cast-col { min-width: 168px; }
+table.shift-grid thead th.cast-col { text-align: left; }
+table.shift-grid tbody th.cast-col { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; }
+.cast-pick { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 400; }
+.cast-pick img { width: 38px; height: 48px; object-fit: cover; border-radius: 6px; background: #ddd; }
+.cast-pick .cid { color: var(--adm-muted); font-size: 11px; }
+.scell {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; min-height: 58px; padding: 7px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: #f4fbf7; cursor: pointer; text-align: left; font-size: 12px;
+}
+.scell:hover { border-color: var(--adm-ok); }
+.scell.off { background: #f5f3f7; color: var(--adm-muted); align-items: center; justify-content: center; font-weight: 700; }
+.scell.off:hover { border-color: var(--adm-line); }
+.scell .stime { font-weight: 800; font-size: 12.5px; color: var(--adm-ink); }
+.scell .sfrom { color: var(--adm-muted); font-size: 11px; }
+.scell .swarn { color: #b25f00; font-size: 11px; font-weight: 700; }
+.sbadge { display: inline-block; font-size: 10.5px; padding: 0 6px; border-radius: 999px; font-weight: 700; background: #e5f6ee; color: var(--adm-ok); }
+.sbadge.st-withGuest { background: var(--adm-accent-soft); color: var(--adm-accent); }
+.sbadge.st-booked { background: #efeaf4; color: var(--adm-muted); }
+.edot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--adm-gold); }
+.shift-modal {
+  position: fixed; inset: 0; background: rgba(23, 18, 33, .55); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.shift-dialog {
+  background: var(--adm-panel); border-radius: 14px; padding: 20px; width: min(520px, 100%);
+  max-height: 90vh; overflow-y: auto; box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+.shift-dialog h3 { margin: 0 0 6px; font-size: 16px; }
+.shift-toggle { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; margin: 10px 0 12px; cursor: pointer; }
+.shift-toggle input { width: 18px; height: 18px; accent-color: var(--adm-ok); }
+.shift-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.mask-code { font-family: ui-monospace, monospace; letter-spacing: .06em; }
+.codebox {
+  background: #171221; color: #e8e2f2; border-radius: 10px; padding: 14px; font-size: 11.5px;
+  line-height: 1.5; max-height: 340px; overflow: auto; white-space: pre; margin: 0;
+}
+
 @media (max-width: 760px) {
   .admin-shell { flex-direction: column; }
   .sidebar { width: 100%; flex: none; height: auto; position: static; }
