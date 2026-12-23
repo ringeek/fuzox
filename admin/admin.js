@@ -8,13 +8,17 @@ const ASSETS = "../assets/";
 const LS_SHOP = "fuzox.admin.shopOverrides.v1";
 const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
+const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
+const LS_API = "fuzox.admin.apiLink.v1";
 const SS_SESSION = "fuzox.admin.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const root = document.getElementById("admin-root");
-const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "dashboard" };
+const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "dashboard", shiftBase: null, shiftSelected: {}, shiftQuery: "" };
+const STATUS_LABELS = { available: "受付中", withGuest: "接客中", booked: "予約優先" };
+const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ja = (obj, fallback = "") => (obj && (obj.ja || obj.en)) || fallback;
@@ -41,14 +45,66 @@ function castPhoto(c) {
   const p = c && c.media && Array.isArray(c.media.photos) && c.media.photos[0];
   return p ? ASSETS + "cast/" + p : "";
 }
+/* ---------- 日付・シフトの共通処理（v21） ---------- */
+function dateKeyOf(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function normTime(t) {
+  const m = String(t || "").match(/^(\d{1,2}):(\d{2})$/);
+  return m ? String(Number(m[1])).padStart(2, "0") + ":" + m[2] : null;
+}
+function timeToMin(t) { const n = normTime(t); return n ? Number(n.slice(0, 2)) * 60 + Number(n.slice(3, 5)) : null; }
+function shiftOverride(castId, key) {
+  const all = loadJSON(LS_SHIFTS, {});
+  return (all[castId] || {})[key] || null;
+}
+/* 日付単位の実効シフト：日付別上書き → 曜日パターン（公開データ）の順で解決する */
+function effectiveShift(c, date) {
+  const ov = shiftOverride(c.id, dateKeyOf(date));
+  if (ov) {
+    if (ov.off) return null;
+    return { start: ov.start, end: ov.end, status: ov.status || "available", availableFrom: ov.availableFrom || null, edited: true };
+  }
+  const w = c && c.schedule && c.schedule.weekly && c.schedule.weekly[DAY_KEYS[date.getDay()]];
+  return w && w.start ? { start: w.start, end: w.end, status: w.status || "available", availableFrom: w.availableFrom || null, edited: false } : null;
+}
+function setShiftOverride(castId, key, value) {
+  const all = loadJSON(LS_SHIFTS, {});
+  if (!all[castId]) all[castId] = {};
+  if (value === null) delete all[castId][key]; else all[castId][key] = value;
+  if (!Object.keys(all[castId]).length) delete all[castId];
+  saveJSON(LS_SHIFTS, all);
+}
+/* 店舗の営業時間：管理画面の設定 → 店舗情報テキストから推定 → 既定値 */
+function shopHours(shop) {
+  const ov = (loadJSON(LS_SHOP, {}))[shop.id] || {};
+  if (normTime(ov.openTime) && normTime(ov.closeTime)) return { open: normTime(ov.openTime), close: normTime(ov.closeTime), source: "管理画面の設定" };
+  const txt = (shop.features && shop.features.ja) || "";
+  const m = txt.match(/(\d{1,2}:\d{2})[～〜~\-](翌)?(\d{1,2}:\d{2})/);
+  if (m) {
+    let close = normTime(m[3]);
+    if (m[2] && close) close = String(Number(close.slice(0, 2)) + 24).padStart(2, "0") + close.slice(2);
+    return { open: normTime(m[1]), close, source: "店舗情報から推定" };
+  }
+  return { open: "10:00", close: "26:00", source: "既定値" };
+}
+function shiftHoursWarning(shift, hours) {
+  if (!shift) return "";
+  const s = timeToMin(shift.start), e = timeToMin(shift.end), o = timeToMin(hours.open), c = timeToMin(hours.close);
+  if (s === null || e === null || o === null || c === null) return "";
+  if (s < o || e > c) return "営業時間（" + hours.open + "〜" + hours.close + "）の範囲外です";
+  return "";
+}
 function castShiftToday(c) {
-  const w = c && c.schedule && c.schedule.weekly && c.schedule.weekly[todayKey()];
-  return w && w.start ? w.start + "〜" + (w.end || "") : null;
+  const s = effectiveShift(c, new Date());
+  return s ? s.start + "〜" + (s.end || "") : null;
 }
 function isWorkingToday(c) {
+  if (shiftOverride(c.id, dateKeyOf(new Date()))) return Boolean(effectiveShift(c, new Date()));
   const ov = (loadJSON(LS_CAST, {}))[c.id] || {};
   if (typeof ov.today === "boolean") return ov.today;
-  return Boolean(castShiftToday(c));
+  return Boolean(effectiveShift(c, new Date()));
 }
 function shopReviews(shopId) {
   const r = state.reviews[shopId];
@@ -100,9 +156,11 @@ const NAV = [
   ["dashboard", "ダッシュボード"],
   ["shop", "店舗情報の編集"],
   ["casts", "キャスト管理"],
+  ["shifts", "出勤管理"],
   ["diary", "写メ日記"],
   ["reviews", "口コミ"],
   ["bookings", "予約一覧"],
+  ["api", "API連携設定"],
 ];
 function renderApp() {
   const cur = currentShop();
@@ -130,7 +188,8 @@ function renderApp() {
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.shopId = null; renderLogin(); });
   document.getElementById("shop-switch").addEventListener("change", (e) => { state.shopId = e.target.value; sessionStorage.setItem(SS_SESSION, state.shopId); renderApp(); });
   const content = document.getElementById("admin-content");
-  ({ dashboard: viewDashboard, shop: viewShop, casts: viewCasts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings }[state.view] || viewDashboard)(content, cur);
+  content.classList.toggle("wide", state.view === "shifts");
+  ({ dashboard: viewDashboard, shop: viewShop, casts: viewCasts, shifts: viewShifts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings, api: viewApi }[state.view] || viewDashboard)(content, cur);
 }
 
 /* ---------- ダッシュボード ---------- */
@@ -208,7 +267,7 @@ function viewCasts(el, cur) {
   const overrides = loadJSON(LS_CAST, {});
   el.innerHTML = `<h2>キャスト管理</h2>
   <p class="notice">「本日出勤」の切替とシフトメモは<strong>このブラウザ内（localStorage）にのみ</strong>保存され、ダッシュボードの本日出勤数に反映されます。公開サイトのデータは変更されません。</p>
-  <div class="panel"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト（公開データ）</th><th>本日出勤</th><th>シフトメモ</th></tr></thead>
+  <div class="panel"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>本日出勤</th><th>シフトメモ</th></tr></thead>
   <tbody>${casts.map((c) => { const ov = overrides[c.id] || {}; return `<tr>
     <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}</span></span></span></td>
     <td>${c.age ?? "—"}</td>
@@ -290,6 +349,267 @@ function viewBookings(el, cur) {
   <div class="panel">${bookings.length ? `<table class="list"><thead><tr><th>キャスト</th><th>日時</th><th>コース</th><th>金額</th><th>状態</th></tr></thead><tbody>
     ${bookings.map((r) => `<tr><td>${esc(castName(r.cast || r.castId || r.member))}</td><td>${esc(r.date || r.day || r.when || "—")} ${esc(r.time || r.start || "")}</td><td>${esc(r.course || r.plan || "—")}</td><td>${r.price || r.total ? yen(r.price || r.total) : "—"}</td><td>${esc(r.status || "予約済み")}</td></tr>`).join("")}
     </tbody></table>` : `<p class="empty">表示できる予約がありません。一般サイトで予約が入るとここに表示されます。</p>`}</div>`;
+}
+
+/* ---------- 出勤管理（v21） ---------- */
+function timePresetList() {
+  const out = [];
+  for (let m = 8 * 60; m <= 28 * 60; m += 30) out.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+  return out;
+}
+function viewShifts(el, cur) {
+  const shop = cur.base;
+  const castsAll = shopCasts(shop.id);
+  if (!state.shiftBase) state.shiftBase = new Date();
+  const hours = shopHours(shop);
+  el.innerHTML = `<h2>出勤管理</h2>
+  <p class="notice">週表示グリッドで出勤をまとめて確認・編集できます。セルを押すと、その日の出勤／休みと時間をその場で変更できます。基本パターンは公開データの曜日別シフトで、日付ごとに変更した内容は<strong>このブラウザ内（localStorage）にのみ</strong>上書き保存されます（公開サイトのデータは変更されません）。時間は深夜帯を 26:00 のような24時超表記で統一しています。</p>
+  <div class="panel shift-toolbar">
+    <div class="st-row">
+      <button class="btn sub" id="wk-prev">← 前の7日</button>
+      <button class="btn sub" id="wk-today">今日</button>
+      <button class="btn sub" id="wk-next">次の7日 →</button>
+      <span class="st-range" id="wk-range"></span>
+      <span class="spacer"></span>
+      <label class="st-inline">キャスト検索 <input id="shift-q" type="search" value="${esc(state.shiftQuery)}" placeholder="名前・ID"></label>
+    </div>
+    <div class="st-row">
+      <span class="st-inline">営業時間 <input id="hrs-open" value="${esc(hours.open)}" size="5"> 〜 <input id="hrs-close" value="${esc(hours.close)}" size="5"> <span class="hint">（${esc(hours.source)}）</span></span>
+      <button class="btn sub" id="hrs-save">営業時間を保存</button>
+      <span class="st-sep"></span>
+      <label class="st-inline"><input type="checkbox" id="sel-all"> 表示中を全選択</label>
+      <label class="st-inline">一括プリセット
+        <select id="bulk-preset">
+          <option value="full">営業時間フル（${esc(hours.open)}〜${esc(hours.close)}）</option>
+          <option value="early">早番（${esc(hours.open)}〜20:00）</option>
+          <option value="late">遅番（18:00〜${esc(hours.close)}）</option>
+        </select></label>
+      <button class="btn" id="bulk-apply">選択キャストの表示週に適用</button>
+      <button class="btn sub" id="bulk-clear">選択キャストの上書きを解除</button>
+      <span class="saved-flash" id="shift-flash"></span>
+    </div>
+  </div>
+  <div class="panel shift-panel"><div id="shift-grid-wrap"></div></div>
+  <datalist id="shift-time-list">${timePresetList().map((t) => `<option value="${t}">`).join("")}</datalist>`;
+
+  const flash = (msg) => { const f = document.getElementById("shift-flash"); if (f) { f.textContent = msg; setTimeout(() => { f.textContent = ""; }, 2600); } };
+  const dates = () => Array.from({ length: 7 }, (_, i) => addDays(state.shiftBase, i));
+  const filtered = () => {
+    const q = state.shiftQuery.trim().toLowerCase();
+    return q ? castsAll.filter((c) => ja(c.name, c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q)) : castsAll;
+  };
+
+  function renderGrid() {
+    const ds = dates();
+    const list = filtered();
+    const todayK = dateKeyOf(new Date());
+    document.getElementById("wk-range").textContent = ds[0].getFullYear() + "/" + (ds[0].getMonth() + 1) + "/" + ds[0].getDate() + " 〜 " + (ds[6].getMonth() + 1) + "/" + ds[6].getDate() + "（" + list.length + "名表示）";
+    const counts = ds.map((d) => list.filter((c) => effectiveShift(c, d)).length);
+    const head = ds.map((d, i) => `<th class="${dateKeyOf(d) === todayK ? "today" : ""}"><div>${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）${dateKeyOf(d) === todayK ? "・今日" : ""}</div><div class="dcount">出勤 ${counts[i]}名</div></th>`).join("");
+    const rows = list.map((c) => {
+      const cells = ds.map((d) => {
+        const s = effectiveShift(c, d);
+        const key = dateKeyOf(d);
+        if (!s) return `<td><button class="scell off" data-cast="${esc(c.id)}" data-date="${key}">休み${shiftOverride(c.id, key) ? `<span class="edot" title="基本パターンから変更済み"></span>` : ""}</button></td>`;
+        const warn = shiftHoursWarning(s, shopHours(shop));
+        return `<td><button class="scell work" data-cast="${esc(c.id)}" data-date="${key}">
+          <span class="stime">${esc(s.start)}〜${esc(s.end || "")}</span>
+          <span class="sbadge st-${esc(s.status)}">${esc(STATUS_LABELS[s.status] || s.status)}</span>
+          ${s.availableFrom ? `<span class="sfrom">${esc(s.availableFrom)}から案内可</span>` : ""}
+          ${warn ? `<span class="swarn" title="${esc(warn)}">⚠ 営業時間外</span>` : ""}
+          ${s.edited ? `<span class="edot" title="基本パターンから変更済み"></span>` : ""}
+        </button></td>`;
+      }).join("");
+      return `<tr><th class="cast-col"><label class="cast-pick"><input type="checkbox" data-sel="${esc(c.id)}" ${state.shiftSelected[c.id] ? "checked" : ""}>${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span class="cid">${esc(c.id)}</span></span></label></th>${cells}</tr>`;
+    }).join("");
+    document.getElementById("shift-grid-wrap").innerHTML = list.length
+      ? `<div class="shift-scroll"><table class="shift-grid"><thead><tr><th class="cast-col">キャスト</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><p class="hint" style="margin:10px 0 0">● = 基本パターン（曜日別シフト）から変更済み。ステータスは 受付中／接客中／予約優先 の3種です。</p>`
+      : `<p class="empty">条件に合うキャストがいません。</p>`;
+    document.querySelectorAll("[data-sel]").forEach((cb) => cb.addEventListener("change", () => { state.shiftSelected[cb.dataset.sel] = cb.checked; }));
+    document.querySelectorAll(".scell").forEach((b) => b.addEventListener("click", () => {
+      const cast = castsAll.find((c) => c.id === b.dataset.cast);
+      const date = ds.find((d) => dateKeyOf(d) === b.dataset.date);
+      if (cast && date) openShiftEditor(cast, date, shop, renderGrid);
+    }));
+  }
+
+  document.getElementById("wk-prev").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, -7); renderGrid(); });
+  document.getElementById("wk-next").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, 7); renderGrid(); });
+  document.getElementById("wk-today").addEventListener("click", () => { state.shiftBase = new Date(); renderGrid(); });
+  document.getElementById("shift-q").addEventListener("change", (e) => { state.shiftQuery = e.target.value; renderGrid(); });
+  document.getElementById("hrs-save").addEventListener("click", () => {
+    const open = normTime(document.getElementById("hrs-open").value), close = normTime(document.getElementById("hrs-close").value);
+    if (!open || !close) { flash("時刻は HH:MM 形式で入力してください"); return; }
+    const all = loadJSON(LS_SHOP, {});
+    all[shop.id] = { ...(all[shop.id] || {}), openTime: open, closeTime: close };
+    saveJSON(LS_SHOP, all);
+    flash("営業時間を保存しました");
+    renderApp();
+  });
+  document.getElementById("sel-all").addEventListener("change", (e) => {
+    filtered().forEach((c) => { state.shiftSelected[c.id] = e.target.checked; });
+    renderGrid();
+  });
+  const presetRange = (kind) => kind === "early" ? { start: hours.open, end: "20:00" } : kind === "late" ? { start: "18:00", end: hours.close } : { start: hours.open, end: hours.close };
+  document.getElementById("bulk-apply").addEventListener("click", () => {
+    const ids = Object.keys(state.shiftSelected).filter((id) => state.shiftSelected[id]);
+    if (!ids.length) { flash("先にキャストを選択してください"); return; }
+    const r = presetRange(document.getElementById("bulk-preset").value);
+    dates().forEach((d) => ids.forEach((id) => setShiftOverride(id, dateKeyOf(d), { start: r.start, end: r.end, status: "available" })));
+    flash(ids.length + "名 × 7日に一括適用しました");
+    renderGrid();
+  });
+  document.getElementById("bulk-clear").addEventListener("click", () => {
+    const ids = Object.keys(state.shiftSelected).filter((id) => state.shiftSelected[id]);
+    if (!ids.length) { flash("先にキャストを選択してください"); return; }
+    dates().forEach((d) => ids.forEach((id) => setShiftOverride(id, dateKeyOf(d), null)));
+    flash(ids.length + "名の表示週の上書きを解除しました");
+    renderGrid();
+  });
+  renderGrid();
+}
+
+function openShiftEditor(cast, date, shop, onDone) {
+  document.querySelectorAll(".shift-modal").forEach((m) => m.remove());
+  const key = dateKeyOf(date);
+  const cur = effectiveShift(cast, date);
+  const hours = shopHours(shop);
+  const base = (cast.schedule && cast.schedule.weekly && cast.schedule.weekly[DAY_KEYS[date.getDay()]]) || null;
+  const modal = document.createElement("div");
+  modal.className = "shift-modal";
+  modal.innerHTML = `<div class="shift-dialog" role="dialog" aria-modal="true">
+    <h3>${esc(ja(cast.name, cast.id))} ／ ${date.getMonth() + 1}/${date.getDate()}（${WEEKDAY_JA[date.getDay()]}）の出勤</h3>
+    <p class="hint">基本パターン（曜日別）：${base && base.start ? esc(base.start) + "〜" + esc(base.end || "") + "／" + esc(STATUS_LABELS[base.status] || base.status || "受付中") : "休み"}　営業時間：${esc(hours.open)}〜${esc(hours.close)}</p>
+    <label class="shift-toggle"><input type="checkbox" id="se-work" ${cur ? "checked" : ""}> 出勤する</label>
+    <div class="form-grid" id="se-fields">
+      <div class="field"><label>開始時刻</label><input id="se-start" list="shift-time-list" value="${esc(cur ? cur.start : hours.open)}" placeholder="10:00"></div>
+      <div class="field"><label>終了時刻</label><input id="se-end" list="shift-time-list" value="${esc(cur ? cur.end : hours.close)}" placeholder="26:00"></div>
+      <div class="field"><label>ステータス</label><select id="se-status">
+        ${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${cur && cur.status === v ? "selected" : ""}>${l}</option>`).join("")}
+      </select></div>
+      <div class="field"><label>案内可能時刻（任意）</label><input id="se-from" list="shift-time-list" value="${esc(cur && cur.availableFrom ? cur.availableFrom : "")}" placeholder="例：15:00"></div>
+    </div>
+    <p class="notice" id="se-warn" style="display:none"></p>
+    <div class="shift-actions">
+      <button class="btn" id="se-save">保存する</button>
+      <button class="btn sub" id="se-reset">基本パターンに戻す</button>
+      <button class="btn sub" id="se-cancel">キャンセル</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+  const close = () => modal.remove();
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  document.getElementById("se-cancel").addEventListener("click", close);
+  const workBox = document.getElementById("se-work");
+  const syncDisabled = () => { document.getElementById("se-fields").style.opacity = workBox.checked ? "1" : ".45"; };
+  workBox.addEventListener("change", syncDisabled); syncDisabled();
+  document.getElementById("se-reset").addEventListener("click", () => { setShiftOverride(cast.id, key, null); close(); onDone(); });
+  let warned = false;
+  document.getElementById("se-save").addEventListener("click", () => {
+    if (!workBox.checked) { setShiftOverride(cast.id, key, { off: true }); close(); onDone(); return; }
+    const start = normTime(document.getElementById("se-start").value), end = normTime(document.getElementById("se-end").value);
+    const fromRaw = document.getElementById("se-from").value.trim();
+    const warnEl = document.getElementById("se-warn");
+    if (!start || !end) { warnEl.style.display = "block"; warnEl.textContent = "開始・終了時刻は HH:MM 形式（26:00 など24時超表記可）で入力してください。"; return; }
+    const value = { start, end, status: document.getElementById("se-status").value };
+    if (fromRaw && normTime(fromRaw)) value.availableFrom = normTime(fromRaw);
+    const warn = shiftHoursWarning(value, hours);
+    if (warn && !warned) { warned = true; warnEl.style.display = "block"; warnEl.textContent = "⚠ " + warn + "。このまま保存する場合は、もう一度「保存する」を押してください。"; return; }
+    setShiftOverride(cast.id, key, value);
+    close(); onDone();
+  });
+}
+
+/* ---------- API連携設定（v21） ---------- */
+function buildShiftExport(shop) {
+  const casts = shopCasts(shop.id);
+  const days = Array.from({ length: 14 }, (_, i) => addDays(new Date(), i));
+  let total = 0;
+  const castRows = casts.map((c) => {
+    const shifts = [];
+    days.forEach((d) => {
+      const s = effectiveShift(c, d);
+      if (!s) return;
+      total++;
+      shifts.push({ date: dateKeyOf(d), weekday: WEEKDAY_JA[d.getDay()], start: s.start, end: s.end, status: s.status, available_from: s.availableFrom || null });
+    });
+    return { cast_id: c.id, name: ja(c.name, c.id), shifts };
+  }).filter((r) => r.shifts.length);
+  return { data: { shop: { id: shop.id, name: ja(shop.name, shop.id) }, generated_at: new Date().toISOString(), casts: castRows }, total, castCount: castRows.length };
+}
+function viewApi(el, cur) {
+  const shop = cur.base;
+  const all = loadJSON(LS_API, {});
+  const saved = all[shop.id] || null;
+  const exp = buildShiftExport(shop);
+  const masked = saved ? "••••••••（末尾4桁：" + esc(String(saved.code).slice(-4)) + "）" : "";
+  el.innerHTML = `<h2>API連携設定</h2>
+  <div class="panel">
+    <h3 style="margin-top:0">外部サービス連携（Mr.便利 提携用APIコード）</h3>
+    ${saved ? `<p><span class="badge ok">連携設定済み</span> コード：<span class="mask-code">${masked}</span><br><span class="hint">登録日時：${esc(saved.savedAt || "")} ／ 対象店舗：${esc(ja(shop.name, shop.id))}</span></p>`
+      : `<p><span class="badge gray">未設定</span> 提携用APIコードを登録すると、この店舗の連携設定が有効になります。</p>`}
+    <form id="api-form">
+      <div class="field"><label for="api-code">Mr.便利 提携用APIコード</label>
+      <input id="api-code" type="password" autocomplete="off" placeholder="${saved ? "変更する場合のみ入力" : "コードを入力"}">
+      <p class="hint">コードはこのブラウザ内（localStorage）にのみ保存され、画面に再表示されることはありません（末尾4桁のみマスク表示）。</p></div>
+      <button class="btn" type="submit">${saved ? "コードを更新する" : "コードを保存する"}</button>
+      ${saved ? `<button class="btn sub" type="button" id="api-del">連携設定を削除</button>` : ""}
+      <span class="saved-flash" id="api-flash"></span>
+    </form>
+    <p class="notice" style="margin-top:14px">現時点では、コードの登録と下記の送信形式の整備までが有効で、<strong>外部への自動送信は行っていません</strong>。提携先APIの送信仕様（送信先・認証方式）が正式に確認でき次第、送信連携を有効化します。</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">出勤データの送信形式プレビュー（今後14日分）</h3>
+    <p style="margin-top:0">対象キャスト ${exp.castCount} 名 ／ 出勤データ ${exp.total} 件。曜日別の基本パターンを日付単位に展開し、日付別の変更（出勤管理の上書き）を反映した形式です。</p>
+    <div class="st-row" style="margin-bottom:10px">
+      <button class="btn sub" id="exp-copy">JSONをコピー</button>
+      <button class="btn sub" id="exp-json">JSONをダウンロード</button>
+      <button class="btn sub" id="exp-csv">CSVをダウンロード</button>
+      <span class="saved-flash" id="exp-flash"></span>
+    </div>
+    <pre class="codebox" id="exp-pre">${esc(JSON.stringify(exp.data, null, 2).slice(0, 6000))}${JSON.stringify(exp.data).length > 6000 ? "\n…（以下省略。全量はダウンロードで取得できます）" : ""}</pre>
+    <h3>項目の対応</h3>
+    <table class="list"><thead><tr><th>送信形式</th><th>内容</th><th>FUZOX側の元データ</th></tr></thead><tbody>
+      <tr><td>date / weekday</td><td>出勤日（YYYY-MM-DD）と曜日</td><td>曜日別シフトを日付に展開</td></tr>
+      <tr><td>start / end</td><td>出勤・退勤時刻（HH:MM、深夜は26:00等の24時超表記）</td><td>schedule.weekly の start / end＋日付別上書き</td></tr>
+      <tr><td>status</td><td>available=受付中／withGuest=接客中／booked=予約優先</td><td>schedule.weekly の status＋日付別上書き</td></tr>
+      <tr><td>available_from</td><td>案内可能時刻（接客中などの場合）</td><td>availableFrom</td></tr>
+    </tbody></table>
+  </div>`;
+  const flash = (id, msg) => { const f = document.getElementById(id); if (f) { f.textContent = msg; setTimeout(() => { f.textContent = ""; }, 2600); } };
+  document.getElementById("api-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = document.getElementById("api-code").value.trim();
+    if (!code) { flash("api-flash", "コードを入力してください"); return; }
+    const allNow = loadJSON(LS_API, {});
+    allNow[shop.id] = { code, savedAt: new Date().toLocaleString("ja-JP") };
+    saveJSON(LS_API, allNow);
+    renderApp();
+  });
+  const del = document.getElementById("api-del");
+  if (del) del.addEventListener("click", () => {
+    const allNow = loadJSON(LS_API, {});
+    delete allNow[shop.id];
+    saveJSON(LS_API, allNow);
+    renderApp();
+  });
+  const download = (name, text, type) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  document.getElementById("exp-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(JSON.stringify(exp.data, null, 2)); flash("exp-flash", "コピーしました"); }
+    catch { flash("exp-flash", "コピーできませんでした（ダウンロードをご利用ください）"); }
+  });
+  document.getElementById("exp-json").addEventListener("click", () => download("fuzox-shifts-" + shop.id + ".json", JSON.stringify(exp.data, null, 2), "application/json"));
+  document.getElementById("exp-csv").addEventListener("click", () => {
+    const lines = [["date", "weekday", "cast_id", "cast_name", "start", "end", "status", "available_from"].join(",")];
+    exp.data.casts.forEach((r) => r.shifts.forEach((s) => lines.push([s.date, s.weekday, r.cast_id, '"' + String(r.name).replace(/"/g, '""') + '"', s.start, s.end, s.status, s.available_from || ""].join(","))));
+    download("fuzox-shifts-" + shop.id + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv");
+  });
 }
 
 /* ---------- 起動 ---------- */
