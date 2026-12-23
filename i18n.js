@@ -1809,3 +1809,13 @@ export function tagLabel(tag, lang) {
   if (lang === "ja") return tag;
   return tagLabels[tag]?.[lang] ?? tag;
 }
+
+/* v15: per-language text stored on data items as `<field>Tr` objects
+   (e.g. titleTr: { en, zh, th, ko }). Falls back to the original
+   Japanese field when the locale is Japanese or no translation exists. */
+export function trField(item, field, lang) {
+  const original = item?.[field] ?? "";
+  if (!item || !lang || lang === "ja") return original;
+  const translated = item[`${field}Tr`]?.[lang];
+  return typeof translated === "string" && translated !== "" ? translated : original;
+}
