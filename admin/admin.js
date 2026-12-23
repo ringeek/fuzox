@@ -1,4 +1,7 @@
-/* FUZOX 店舗管理画面（フロントのみ・実バックエンドなし）
+/* FUZOX 店舗管理画面（店舗側・フロントのみ・実バックエンドなし）
+   - v22: 管理画面を2系統に分離。本画面は「店舗側」で、ログインで選んだ1店舗に固定され、
+     他店への切替はできない（店舗を変える場合はログアウト→再ログイン）。
+     FUZOX運営側の全体管理は別系統の /owner/（運営コンソール）で行う。
    - データは公開サイトの data/*.json を読み込んで表示する（読み取り専用）。
    - 編集内容は localStorage にのみ保存し、実データファイルは書き換えない。
    - 予約は一般サイトと同じ localStorage キー fuzox.wallet.v1 の reservations を読む。 */
@@ -129,15 +132,15 @@ function renderLogin(error = "") {
     .sort((a, b) => (FEATURED.indexOf(a.id) === -1 ? 99 : FEATURED.indexOf(a.id)) - (FEATURED.indexOf(b.id) === -1 ? 99 : FEATURED.indexOf(b.id)))
     .map((s) => `<option value="${esc(s.id)}">${esc(ja(s.name, s.id))}</option>`).join("");
   root.innerHTML = `<div class="login-wrap"><form class="login-card" id="login-form">
-    <span class="login-badge">店舗管理画面</span>
+    <span class="login-badge">店舗管理画面（店舗側）</span>
     <h1>FUZOX 店舗ログイン</h1>
-    <p class="login-sub">店舗スタッフ専用の管理画面です。一般のお客様はご利用いただけません。</p>
+    <p class="login-sub">各店舗の運営者向けの管理画面（店舗側）です。ここでログインした店舗のデータだけが表示・編集でき、他の店舗のデータは見られません。一般のお客様はご利用いただけません。</p>
     <div class="field"><label for="login-shop">店舗</label><select id="login-shop">${options}</select></div>
     <div class="field"><label for="login-pass">パスワード</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="パスワードを入力">
     <p class="hint">※ デモ用ログインのため、任意のパスワードでログインできます。</p></div>
     ${error ? `<p class="notice">${esc(error)}</p>` : ""}
     <button class="btn" type="submit" style="width:100%">ログイン</button>
-    <p class="login-note">この管理画面は公開サイトとは別に用意された店舗向けツールです。編集内容はこのブラウザ内にのみ保存され、公開サイトのデータは変更されません。</p>
+    <p class="login-note">この管理画面は公開サイトとは別に用意された店舗向けツールです。編集内容はこのブラウザ内にのみ保存され、公開サイトのデータは変更されません。別の店舗を管理する場合は、ログアウトしてからその店舗でログインし直してください。FUZOX運営側の担当者は、運営側専用の管理画面（運営コンソール）を別途ご利用ください。</p>
   </form></div>`;
   document.getElementById("login-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -165,10 +168,9 @@ const NAV = [
 function renderApp() {
   const cur = currentShop();
   if (!cur) { root.innerHTML = `<p class="admin-boot">店舗データが読み込めませんでした。</p>`; return; }
-  const switcher = state.shops.map((s) => `<option value="${esc(s.id)}" ${s.id === cur.base.id ? "selected" : ""}>${esc(ja(s.name, s.id))}</option>`).join("");
   root.innerHTML = `<div class="admin-shell">
     <aside class="sidebar">
-      <div class="brand"><strong>FUZOX</strong><span>店舗管理画面 / Shop Admin</span></div>
+      <div class="brand"><strong>FUZOX</strong><span>店舗管理画面（店舗側） / Shop Admin</span></div>
       <nav>${NAV.map(([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`).join("")}</nav>
       <div class="side-foot"><a href="../" style="color:inherit">← 一般サイトを見る</a><br><br>
       <button class="btn ghost" id="logout-btn">ログアウト</button></div>
@@ -178,15 +180,13 @@ function renderApp() {
         <span class="shop-name">${esc(cur.name)}</span>
         <span class="badge gray">${esc(cur.base.id)}</span>
         <span class="spacer"></span>
-        <label style="font-size:12px;color:var(--adm-muted)">店舗切替</label>
-        <select id="shop-switch">${switcher}</select>
+        <span style="font-size:12px;color:var(--adm-muted)">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）</span>
       </header>
       <main class="content" id="admin-content"></main>
     </div>
   </div>`;
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.shopId = null; renderLogin(); });
-  document.getElementById("shop-switch").addEventListener("change", (e) => { state.shopId = e.target.value; sessionStorage.setItem(SS_SESSION, state.shopId); renderApp(); });
   const content = document.getElementById("admin-content");
   content.classList.toggle("wide", state.view === "shifts");
   ({ dashboard: viewDashboard, shop: viewShop, casts: viewCasts, shifts: viewShifts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings, api: viewApi }[state.view] || viewDashboard)(content, cur);
