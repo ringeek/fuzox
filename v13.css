@@ -1,0 +1,127 @@
+/* FUZOX v13: shorts reel action rail (like / save / share), progress bar,
+   toast, reel caption avatar. No comment UI (by request). */
+
+/* ---------- Reel caption: avatar + name ---------- */
+.reel-caption .reel-cast {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: white;
+  text-decoration: none;
+  min-width: 0;
+}
+.reel-caption .chat-avatar {
+  width: 38px;
+  height: 38px;
+  border: 2px solid #ffffffcc;
+}
+.reel-caption .reel-cast-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Action rail (right side, TikTok-style) ---------- */
+.reel-actions {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  bottom: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.reel-dialog .reel-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 52px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: white;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, .55));
+}
+.reel-action svg {
+  width: 33px;
+  height: 33px;
+  fill: currentColor;
+  display: block;
+}
+.reel-action-label {
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: .02em;
+}
+.reel-action:active { transform: scale(.92); }
+
+/* Like: on = pink-red heart + pop */
+.reel-action--like.is-on { color: #ff4d6f; }
+.reel-action--like.is-pop svg { animation: reel-like-pop .38s ease; }
+@keyframes reel-like-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.32); }
+  70% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+
+/* Save: on = gold bookmark (mirrors the favorites state) */
+.reel-action--save.is-on { color: #f7b500; }
+.reel-action--save.is-pop svg { animation: reel-like-pop .38s ease; }
+
+/* ---------- Progress bar (bottom edge of each slide) ---------- */
+.reel-progress {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .28);
+  pointer-events: none;
+}
+.reel-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #ff75ae;
+}
+
+/* ---------- Share toast ---------- */
+.reel-toast {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%) translateY(8px);
+  max-width: min(82%, 420px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(20, 19, 25, .92);
+  border: 1px solid #ffffff3d;
+  color: white;
+  font-size: .85rem;
+  font-weight: 650;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.reel-toast.is-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-action--like.is-pop svg,
+  .reel-action--save.is-pop svg { animation: none; }
+  .reel-toast { transition: none; }
+}
