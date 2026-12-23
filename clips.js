@@ -41,7 +41,7 @@ function clipTile(clip, context) {
 }
 
 export function clipWall(context) {
-  const clips = (context.feed?.shorts ?? []).filter(hasVideo);
+  const clips = context.feed?.shorts ?? [];
   if (!clips.length) return "";
   return `<section class="short-wall" aria-label="${context.t("shorts")}">
     ${clips.map((clip) => clipTile(clip, context)).join("")}
@@ -49,7 +49,7 @@ export function clipWall(context) {
 }
 
 export function clipStrip(context) {
-  const clips = context.feed.shorts.filter(hasVideo);
+  const clips = context.feed.shorts;
   if (!clips.length) return "";
   return `<section class="feed-strip"><h2>${context.t("shorts")}</h2>
     <div class="short-strip">${clips.map((clip) => clipTile(clip, context)).join("")}</div>
