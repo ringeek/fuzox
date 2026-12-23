@@ -76,13 +76,15 @@ function shopList(context) {
 function shopRates(shop, context) {
   const { lang, t } = context;
   const note = localLabel(shop.priceNote, lang);
+  const basicPlay = shop.basicPlay ? `<div class="shop-basic-play"><h3>${escape(localLabel(shop.basicPlay.label, lang))}</h3>
+    <p class="shop-prose">${escape(localLabel(shop.basicPlay.text, lang))}</p></div>` : "";
   const rows = shop.priceTable?.length ? `<table class="price-table"><tbody>
     ${shop.priceTable.map(({ label, price }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
       <td>${currency(price, lang)}</td></tr>`).join("")}</tbody></table>`
     : shop.prices ? priceTable(shop.prices, context) : "";
   const summary = shop.prices ? priceTable(shop.prices, context) : "";
-  return rows || note ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
-    ${rows}${summary && !shop.priceTable?.length ? summary : ""}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>` : "";
+  return rows || note || basicPlay ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
+    ${rows}${summary && !shop.priceTable?.length ? summary : ""}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}${basicPlay}</section>` : "";
 }
 
 function shopBasics(shop, { lang, t }) {
@@ -93,17 +95,19 @@ function shopBasics(shop, { lang, t }) {
     ["shopAddress", address && escape(address)],
     ["area", escape(localLabel(shop.area, lang))],
   ];
+  const rows = [
+    ...fields.filter(([, value]) => value).map(([key, value]) => [t(key), value]),
+    ...(shop.extraFacts ?? []).map((fact) => [escape(localLabel(fact.label, lang)), escape(localLabel(fact.value, lang))]),
+  ];
   return `<section class="panel"><h2>${t("shopBasics")}</h2><dl class="shop-facts">
-    ${fields.filter(([, value]) => value).map(([key, value]) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`).join("")}
+    ${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}
   </dl></section>`;
 }
 
-function shopSchedule(cast, { url, t, lang }) {
+function shopSchedule(onDuty, context) {
+  const { t } = context;
   return `<section class="panel shop-schedule"><h2>${t("shopSchedule")}</h2>
-    ${cast.length ? `<ul class="shop-shift-list">${cast.map(({ member, shift }) =>
-      `<li><a data-route href="${escape(url("detail", { cast: member.id }))}">${escape(personName(member, lang))}</a>
-        <span>${escape(shift.start)}–${escape(shift.end)}</span></li>`).join("")}</ul>`
-      : `<p class="muted">${t("emptyToday")}</p>`}</section>`;
+    ${onDuty.length ? pickCards(onDuty, context) : `<p class="muted">${t("emptyToday")}</p>`}</section>`;
 }
 
 function shopReviews(reviews, context) {
@@ -141,8 +145,8 @@ function shopHero(entry, photos, context) {
     </div>
   </section>
   ${photos.length > 1 ? `<section class="shop-photos" aria-label="${t("photos")}">${photos.slice(1).map((src, index) =>
-    `<a href="${escape(photoSource(src))}">${photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 2 }),
-      shape: "wide", loading: "lazy" })}</a>`).join("")}</section>` : ""}`;
+    photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 2 }),
+      shape: "wide", loading: "lazy" })).join("")}</section>` : ""}`;
 }
 
 function pickCards(entries, context) {
@@ -208,10 +212,12 @@ function shopOptions(shop, context) {
 
 function shopTravel(shop, context) {
   const { lang, t } = context;
-  if (!shop.travel?.length) return "";
-  return `<section class="panel shop-travel"><h2>${t("shopTravel")}</h2><table class="price-table"><tbody>
+  const note = localLabel(shop.travelNote, lang);
+  if (!shop.travel?.length && !note) return "";
+  return `<section class="panel shop-travel"><h2>${t("shopTravel")}</h2>${shop.travel?.length ? `<table class="price-table"><tbody>
     ${shop.travel.map(({ price, areas }) => `<tr><th scope="row">${currency(price, lang)}</th>
-      <td>${areas.map(escape).join("、")}</td></tr>`).join("")}</tbody></table></section>`;
+      <td>${areas.map(escape).join("、")}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>`;
 }
 
 function shopEvents(shop, context) {
@@ -237,11 +243,51 @@ function shopTerms(shop, context) {
   const { lang, t } = context;
   const payment = localLabel(shop.paymentNote, lang);
   const cancel = localLabel(shop.cancelPolicy, lang);
-  if (!payment && !cancel) return "";
+  const terms = shop.termsNote ? `<h2>${escape(localLabel(shop.termsNote.label, lang))}</h2>
+    <p class="shop-prose">${escape(localLabel(shop.termsNote.text, lang))}</p>` : "";
+  if (!payment && !cancel && !terms) return "";
   return `<section class="panel shop-terms">
     ${payment ? `<h2>${t("paymentMethod")}</h2><p class="shop-prose">${escape(payment)}</p>` : ""}
     ${cancel ? `<h2>${t("shopCancelPolicy")}</h2><p class="shop-prose">${escape(cancel)}</p>` : ""}
+    ${terms}
   </section>`;
+}
+
+function shopHeaderBar(entry, context) {
+  const { t, lang, url } = context;
+  const fact = (ja) => entry.extraFacts?.find((item) => item.label?.ja === ja);
+  const station = fact("最寄駅");
+  const tier = fact("料金体系");
+  const cells = [
+    [t("area"), escape(localLabel(entry.area, lang))],
+    [localLabel({ ja: "ジャンル", en: "Genre" }, lang), escape(localLabel(entry.genre, lang))],
+    [t("shopHours"), entry.hours && escape(entry.hours)],
+    station ? [escape(localLabel(station.label, lang)), escape(localLabel(station.value, lang))] : null,
+    tier ? [escape(localLabel(tier.label, lang)), escape(localLabel(tier.value, lang))] : null,
+    entry.reviewCount > 0 ? [t("shopReviews"), rating(entry, context)] : null,
+  ].filter((cell) => cell && cell[1]);
+  const range = shopPriceRange(entry, lang);
+  const links = [
+    range ? `<a class="shop-headerbar-cell shop-headerbar-link" href="${escape(url("shop", { shop: entry.id, tab: "prices" }))}" data-route>
+      <span class="shop-headerbar-label">${t("priceSystem")}</span>
+      <span class="shop-headerbar-value">${escape(range)}<span class="shop-headerbar-arrow" aria-hidden="true">›</span></span></a>` : "",
+    entry.tel ? `<a class="shop-headerbar-cell shop-headerbar-link" href="tel:${escape(entry.tel.replace(/[^+\d]/g, ""))}">
+      <span class="shop-headerbar-label">${t("shopPhone")}</span>
+      <span class="shop-headerbar-value">${escape(entry.tel)}</span></a>` : "",
+  ].join("");
+  if (!cells.length && !links) return "";
+  return `<div class="shop-headerbar">
+    ${cells.map(([label, value]) => `<div class="shop-headerbar-cell">
+      <span class="shop-headerbar-label">${label}</span>
+      <span class="shop-headerbar-value">${value}</span></div>`).join("")}
+    ${links}</div>`;
+}
+
+function shopCategories(entry, { lang }) {
+  const list = lang === "ja" ? entry.categories?.ja : entry.categories?.en ?? entry.categories?.ja;
+  if (!list?.length) return "";
+  return `<div class="shop-categories"><h3>${escape(localLabel({ ja: "ジャンル・カテゴリー", en: "Genres & categories" }, lang))}</h3>
+    <ul class="cast-tags">${list.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></div>`;
 }
 
 function shopDetail(context) {
@@ -291,6 +337,7 @@ function shopDetail(context) {
       <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
         <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
       ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
+      ${shopCategories(entry, context)}
     </section>
     ${shopNotices(entry, context)}
     ${managerPicks(cast, context)}
@@ -309,6 +356,7 @@ function shopDetail(context) {
       `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
     ${pageTitle(title)}
     ${tabBar}
+    ${shopHeaderBar(entry, context)}
     ${sections[active]}
   </main>`;
 }
