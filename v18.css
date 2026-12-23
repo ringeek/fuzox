@@ -1,0 +1,97 @@
+/* FUZOX v18 — Ranking: name-clipping fix + podium size tiers.
+   All rules are scoped to .rank-list so other screens are untouched.
+   Load order: last stylesheet (after v17.css), so equal-specificity
+   overrides of v4/v6 ranking rules win. */
+
+/* ---------- Size tiers (CSS vars live on the entry <li>) ---------- */
+.rank-entry {
+  --rank-photo: 104px;   /* cast photo column width, ranks 4+ */
+  --rank-h: 104px;       /* card min-height, ranks 4+ */
+  --rank-name: 0.98rem;  /* name font-size, ranks 4+ */
+  --shop-photo: 104px;   /* shop photo column width, ranks 4+ */
+}
+.rank-medal-3 {
+  --rank-photo: 124px; --rank-h: 124px; --rank-name: 1.12rem; --shop-photo: 126px;
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+.rank-medal-2 {
+  --rank-photo: 148px; --rank-h: 148px; --rank-name: 1.28rem; --shop-photo: 150px;
+  grid-template-columns: 50px minmax(0, 1fr);
+}
+.rank-medal-1 {
+  --rank-photo: 172px; --rank-h: 172px; --rank-name: 1.5rem; --shop-photo: 184px;
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+.rank-medal-3 .rank-number { height: 42px; font-size: 1rem; }
+.rank-medal-2 .rank-number { height: 50px; font-size: 1.18rem; }
+.rank-medal-1 .rank-number { height: 58px; font-size: 1.35rem; font-weight: 900; }
+.rank-medal-2 .feed-card .card-price { font-size: 1.08rem; }
+.rank-medal-1 .feed-card .card-price { font-size: 1.18rem; }
+
+/* ---------- Cast cards: in-flow layout (root-cause fix) ----------
+   Before v18 the info block was position:absolute;bottom:0 inside a
+   fixed 105px-high, overflow:hidden card, so a taller info block
+   (name + shop bracket + rating + shift + price) overflowed the top
+   and the name row was clipped away. Now the card is a grid whose
+   height is driven by its content, so the name can never be cut. */
+.rank-list .feed-card .cast-link:has(> .photo) {
+  display: grid;
+  grid-template-columns: var(--rank-photo) minmax(0, 1fr);
+  align-items: stretch;
+  height: auto;
+  min-height: var(--rank-h);
+}
+.rank-list .feed-card .photo {
+  width: auto;
+  height: auto;
+  min-height: var(--rank-h);
+}
+.rank-list .feed-card .card-info {
+  position: static;
+  inset: auto;
+  background: none;
+  align-content: center;
+  /* right padding reserves the favourite button's corner */
+  padding: 8px 46px 8px 10px;
+}
+.rank-list .feed-card .cast-name { font-size: var(--rank-name); }
+/* badges stay over the photo strip, never over the name */
+.rank-list .feed-card .card-badges { max-width: calc(var(--rank-photo) - 12px); }
+/* "available from" chip moves to the photo's bottom-left corner */
+.rank-list .feed-card .card-earliest { top: auto; bottom: 7px; left: 7px; right: auto; }
+/* keep the price row clear of the absolute Book button */
+.rank-list .rank-entry:has(.card-book) .card-info { padding-bottom: 36px; }
+/* text-only cast cards (no photo) also grow with the tier height */
+.rank-list .feed-card--text .cast-link { min-height: var(--rank-h); }
+
+/* ---------- Shop cards: same tiers, names always wrap fully ---------- */
+.rank-list .shop-card-link {
+  grid-template-columns: var(--shop-photo) minmax(0, 1fr);
+  min-height: var(--rank-h);
+}
+.rank-list .shop-card-copy > strong {
+  font-size: var(--rank-name);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Rank 1 on phones: stacked hero (photo on top) ---------- */
+@media (max-width: 659px) {
+  .rank-list .rank-medal-1 .feed-card .cast-link:has(> .photo) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rank-list .rank-medal-1 .feed-card .photo { height: 208px; min-height: 208px; }
+  .rank-list .rank-medal-1 .feed-card .card-badges { max-width: 62%; }
+  .rank-list .rank-medal-1 .feed-card .card-earliest {
+    top: 7px; right: 50px; bottom: auto; left: auto;
+  }
+  .rank-list .rank-medal-1 .shop-card-link { grid-template-columns: minmax(0, 1fr); }
+  .rank-list .rank-medal-1 .shop-card-link .photo { height: 170px; }
+}
+
+/* ---------- Rank 1 on PC: full-width row ---------- */
+@media (min-width: 660px) {
+  .rank-list .rank-medal-1 {
+    grid-column: 1 / -1;
+    --rank-photo: 232px; --rank-h: 208px; --rank-name: 1.62rem; --shop-photo: 232px;
+  }
+}
