@@ -14,9 +14,16 @@ function clipName(clip, { members, lang }) {
 
 const hasVideo = (clip) => /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "");
 
+/* Web delivery uses the optimized encodes in feed.json (clip.web: silent,
+   faststart, roughly a third of the original size) with a poster still
+   (clip.poster) shown until the first frame renders. The original files stay
+   on disk untouched and are only a fallback when no web encode is listed. */
+const videoFile = (clip) => clip.web ?? clip.video;
+const posterAttr = (clip) => clip.poster ? ` poster="${assetURL(`assets/shorts/${clip.poster}`)}"` : "";
+
 function clipVisual(clip, member) {
   const video = hasVideo(clip)
-    ? `<video data-src="${assetURL(`assets/shorts/${clip.video}`)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
+    ? `<video data-src="${assetURL(`assets/shorts/${videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
   const photoPath = !video && member ? photoSource(member.media?.photos?.[0]) : null;
   const photoImg = photoPath
@@ -166,6 +173,17 @@ function reelMarkup(context) {
   </dialog>`;
 }
 
+/* Start downloading a reel slide's video without playing it, so swiping to
+   an adjacent slide begins playback immediately instead of waiting on the
+   network. The browser cache keeps re-visits cheap. */
+function preloadSlide(slide) {
+  const video = slide?.querySelector("video");
+  if (video && !video.hasAttribute("src") && video.dataset.src) {
+    video.preload = "auto";
+    video.src = video.dataset.src;
+  }
+}
+
 function syncReel() {
   if (!activeReel) return;
   const { dialog, track, t, paused, muted } = activeReel;
@@ -177,6 +195,8 @@ function syncReel() {
     activeReel.playingIndex = index;
   }
   updatePlayback(slides[index], !paused && !document.hidden, muted);
+  preloadSlide(slides[index - 1]);
+  preloadSlide(slides[index + 1]);
   const button = dialog.querySelector('[data-action="reelPause"]');
   button.setAttribute("aria-label", t(paused ? "play" : "pause"));
   button.innerHTML = icon(paused ? "play" : "pause");
