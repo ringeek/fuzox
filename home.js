@@ -1,5 +1,5 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { dateLabel, escape, icon, pageTitle, personName, photo } from "./components.js";
+import { assetURL, dateLabel, escape, icon, pageTitle, personName, photo } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
@@ -17,11 +17,18 @@ const bannerTypes = {
   partner: ["partner", "partnerCopy", "partner"],
 };
 
+const bannerArt = {
+  gacha: "assets/site/banner-gacha.webp",
+  regions: "assets/site/banner-regions.webp",
+  recruitment: "assets/site/banner-recruit.webp",
+  partner: "assets/site/banner-partner.webp",
+};
+
 function promo(type, { t, url }, style = "") {
   const [title, body, destination] = bannerTypes[type];
   return `<a class="promo promo--${type} ${style}" href="${escape(url(destination))}" data-route>
     <span class="promo-copy"><strong>${t(title)}</strong><span>${t(body)}</span></span>
-    <span class="promo-picture">${icon("photo")}</span>
+    <span class="promo-picture"><img src="${assetURL(bannerArt[type])}" alt="" loading="lazy"></span>
     <span class="promo-arrow" aria-hidden="true">↗</span>
   </a>`;
 }

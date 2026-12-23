@@ -2,6 +2,33 @@ import { escape, fromPrice, personName, photo, photoSource, rating } from "./com
 import { bookingTimes, shiftForDate, shiftStatus } from "./schedule.js";
 
 export const legalPages = ["company", "terms", "refunds", "disclosures"];
+export const noPhoto = "NOPHOTO-01.jpg";
+export const sortKeys = ["default", "ageAsc", "bustDesc", "heightDesc", "ratingDesc", "startAsc"];
+const sortLabels = { default: "sortDefault", ageAsc: "sortAge", bustDesc: "sortBust",
+  heightDesc: "sortHeight", ratingDesc: "sortRating", startAsc: "sortStart" };
+
+export function sortCastEntries(entries, sortKey) {
+  if (!sortKeys.includes(sortKey) || sortKey === "default") return entries;
+  const value = {
+    ageAsc: ({ member }) => member.age ?? Number.POSITIVE_INFINITY,
+    bustDesc: ({ member }) => -(member.size?.bust ?? Number.NEGATIVE_INFINITY),
+    heightDesc: ({ member }) => -(member.size?.height ?? Number.NEGATIVE_INFINITY),
+    ratingDesc: ({ member }) => -(member.rating ?? 0) * 10000 - (member.reviewCount ?? 0),
+    startAsc: ({ shift }) => shift?.start ?? "99:99",
+  }[sortKey];
+  return [...entries].sort((a, b) => {
+    const x = value(a); const y = value(b);
+    return x < y ? -1 : x > y ? 1 : 0;
+  });
+}
+
+export function sortControl(context) {
+  const { t, ui } = context;
+  return `<label class="sort-control"><span>${t("sortLabel")}</span>
+    <select data-field="castSort">${sortKeys.map((key) => `<option value="${key}"
+      ${ui.castSort === key ? "selected" : ""}>${t(sortLabels[key])}</option>`).join("")}</select>
+  </label>`;
+}
 export const areas = ["tokyo", "osaka", "kyoto", "akita"];
 
 export function areaFilters({ t, area, url }) {
@@ -20,7 +47,7 @@ export function castCard(member, shift, context) {
     : "";
   const earliest = shift && bookingTimes(member, selectedDay.date, day, wallet.reservations)[0];
   const canBook = context.bookingAlways || (member.features?.featuredBooking && earliest);
-  const source = member.media.photos.find(photoSource);
+  const source = member.media.photos.find(photoSource) ?? noPhoto;
   const range = shift ? `${shift.start}–${shift.end}` : t("off");
   return `<li class="cast-card feed-card${source ? "" : " feed-card--text"}" data-cast-id="${escape(member.id)}"><article aria-label="${escape(name)}">
     <a href="${escape(url("detail", { cast: member.id }))}" data-route class="cast-link">
@@ -47,12 +74,14 @@ export function castCard(member, shift, context) {
 export function rosterPage(context) {
   const { t, members, day, area } = context;
   const visible = members.filter((member) => area === "all" || member.area === area);
+  const entries = sortCastEntries(visible.map((member) => ({ member, shift: shiftForDate(member, day) })), context.ui.castSort);
   return `<main id="main" class="container content-page feed-container">
     <div class="directory-heading"><h1 id="page-title" tabindex="-1">${t("rosterTitle")}
-      <strong class="directory-count">${t("count", { count: members.length })}</strong></h1></div>
+      <strong class="directory-count">${t("count", { count: members.length })}</strong></h1>
+      ${visible.length ? sortControl(context) : ""}</div>
     ${areaFilters(context)}
-    ${visible.length ? `<ul class="cast-grid">${visible.map((member) =>
-      castCard(member, shiftForDate(member, day), context)).join("")}</ul>` : `<p class="empty-state">${t("emptyRoster")}</p>`}
+    ${visible.length ? `<ul class="cast-grid">${entries.map(({ member, shift }) =>
+      castCard(member, shift, context)).join("")}</ul>` : `<p class="empty-state">${t("emptyRoster")}</p>`}
   </main>`;
 }
 

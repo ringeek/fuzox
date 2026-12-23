@@ -1,4 +1,5 @@
-import { buttonLink, escape, pageTitle, personName, photo } from "./components.js";
+import { assetURL, buttonLink, escape, pageTitle, personName, photo } from "./components.js";
+import { noPhoto } from "./directory.js";
 import { drawSettings, syncDrawSetting, unlockAudio } from "./gacha-effects.js";
 import { makeDrawStage } from "./gacha-stage.js";
 import { drawCost, drawRarity, rarities, rarityOdds, rewardRarity, stockFor } from "./wallet.js";
@@ -6,7 +7,7 @@ import { drawCost, drawRarity, rarities, rarityOdds, rewardRarity, stockFor } fr
 function rewardCard(reward, { t, members, lang }) {
   const member = members.find(({ id }) => id === reward.cast);
   const rarity = rewardRarity(reward);
-  const src = reward.type === "video" ? member?.media.photos[0] : undefined;
+  const src = reward.type === "video" ? (member?.media.photos[0] ?? noPhoto) : undefined;
   return `<li class="reward-card reward--${rarity.toLowerCase()}" data-rarity="${rarity}">
     ${photo({ src, alt: member ? personName(member, lang) : "", label: t(reward.type), shape: "wide" })}
     <div class="reward-copy"><div class="reward-badges"><span class="rarity-badge">${rarity}</span>
@@ -26,8 +27,33 @@ export function gachaPage(context) {
   const effects = drawSettings();
   if (ui.collectionOrder === "rarity") collection.sort((a, b) =>
     rarities.indexOf(rewardRarity(b)) - rarities.indexOf(rewardRarity(a)));
-  return `<main id="main" class="container content-page narrow-page">
+  const pickupPhoto = chosen?.media.photos[0] ?? noPhoto;
+  return `<main id="main" class="container content-page narrow-page gacha-page">
     ${pageTitle(t("gachaTitle"))}
+    <section class="gacha-hero">
+      <img class="gacha-hero-art" src="${assetURL("assets/site/banner-gacha.webp")}" alt="" loading="eager">
+      <div class="gacha-hero-copy">
+        <p class="gacha-tagline">${t("gachaTagline")}</p>
+        <div class="gacha-hero-stats">
+          <span>${t("pointsLabel")} <strong>${t("points", { count: wallet.points })}</strong></span>
+          <span>${t("gachaStock", { count: stock })}</span>
+        </div>
+      </div>
+    </section>
+    <section class="panel rarity-guide" aria-labelledby="rarity-guide-title">
+      <h2 id="rarity-guide-title">${t("rarityGuide")}</h2>
+      <ul class="rarity-list">${rarities.map((rarity) => `<li class="rarity-chip rarity--${rarity.toLowerCase()}">
+        <span class="rarity-badge">${rarity}</span><span>${rarityOdds[rarity]}%</span></li>`).join("")}</ul>
+    </section>
+    ${chosen ? `<section class="panel pickup-panel">
+      <h2>${t("pickupCast")}</h2>
+      <div class="pickup-card">
+        ${photo({ src: pickupPhoto, alt: personName(chosen, lang), label: t("photo") })}
+        <div class="pickup-copy"><strong>${escape(personName(chosen, lang))}</strong>
+          <span>${t("gachaStock", { count: stock })}</span>
+          <span>${t("gachaCost", { count: drawCost })}</span></div>
+      </div>
+    </section>` : ""}
     <section class="panel draw-panel">
       <div class="balance"><span>${t("pointsLabel")}</span><strong>${t("points", { count: wallet.points })}</strong></div>
       ${buttonLink(url("points"), t("buyPoints"), "dark")}
@@ -44,6 +70,7 @@ export function gachaPage(context) {
           <strong>${t(count === 1 ? "gachaSingle" : "gachaTen")}</strong>
           <span>${t("points", { count: count * drawCost })}</span>
       </button>`).join("")}</div>
+      <div class="draw-links">${buttonLink(url("account"), t("history"), "light")}</div>
       ${blocked || ui.drawError ? `<p class="error-notice" role="status">${t(ui.drawError || blocked)}</p>` : ""}
       ${stock < 10 ? `<p class="muted">${t("tenUnavailable")}</p>` : ""}
       <p class="draw-odds">${t("drawOdds")} <span>${rarities.map((rarity) => `${rarity} ${rarityOdds[rarity]}%`).join(" · ")}</span></p>

@@ -1,5 +1,5 @@
 import { buttonLink, escape, pageTitle } from "./components.js";
-import { castCard } from "./directory.js";
+import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
 import { prioritizeShops, shopCard } from "./shops.js";
 
@@ -12,10 +12,46 @@ function regionLink(prefecture, context) {
     ${escape(label(prefecture.name, context.lang))}</a>`;
 }
 
+const tilePositions = {
+  hokkaido: [12, 1], aomori: [12, 2], iwate: [12, 3], akita: [11, 3], miyagi: [12, 4],
+  yamagata: [11, 4], fukushima: [11, 5], ibaraki: [12, 5], tochigi: [11, 6], gunma: [10, 6],
+  saitama: [11, 7], chiba: [12, 7], tokyo: [11, 8], kanagawa: [10, 8], niigata: [10, 4],
+  toyama: [9, 5], ishikawa: [8, 5], fukui: [7, 5], yamanashi: [10, 7], nagano: [9, 6],
+  gifu: [8, 6], shizuoka: [9, 7], aichi: [8, 7], mie: [8, 8], shiga: [7, 6],
+  kyoto: [6, 6], osaka: [6, 7], hyogo: [5, 7], nara: [7, 7], wakayama: [6, 8],
+  tottori: [4, 7], shimane: [3, 7], okayama: [4, 8], hiroshima: [3, 8], yamaguchi: [2, 8],
+  tokushima: [5, 9], kagawa: [4, 9], ehime: [3, 9], kochi: [4, 10], fukuoka: [2, 10],
+  saga: [1, 10], nagasaki: [1, 11], kumamoto: [2, 11], oita: [3, 10], miyazaki: [3, 11],
+  kagoshima: [2, 12], okinawa: [1, 13],
+};
+
+function shortName(prefecture, lang) {
+  const name = label(prefecture.name, lang);
+  return lang === "ja" ? name.replace(/(県|府|都)$/, "") : name;
+}
+
+function prefectureMap(context) {
+  const { t, regionGroups, lang, shops, curations } = context;
+  const live = new Set([...shops.map((shop) => shop.prefecture), ...Object.keys(curations ?? {})]);
+  const tiles = regionGroups.flatMap((group) => group.prefectures).map((prefecture) => {
+    const [col, row] = tilePositions[prefecture.id] ?? [1, 1];
+    return `<a class="map-tile${live.has(prefecture.id) ? " map-tile--live" : ""}"
+      style="grid-column:${col};grid-row:${row}"
+      href="${escape(context.url("region", { region: prefecture.id }))}" data-route>
+      ${escape(shortName(prefecture, lang))}</a>`;
+  }).join("");
+  return `<section class="prefecture-map-section" aria-labelledby="prefecture-map-title">
+    <h2 id="prefecture-map-title">${t("prefectureMap")}</h2>
+    <p class="map-hint">${t("mapHint")}</p>
+    <div class="prefecture-map" role="list">${tiles}</div>
+  </section>`;
+}
+
 function index(context) {
   const { t, regionGroups, lang } = context;
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("browseRegions"))}
+    ${prefectureMap(context)}
     <div class="region-groups">${regionGroups.map((group) => `<section class="region-group">
       <h2>${escape(label(group.name, lang))}</h2>
       <div class="region-links">${group.prefectures.map((item) => regionLink(item, context)).join("")}</div>
@@ -33,7 +69,9 @@ function regional(context) {
   const current = districts.find(({ id }) => id === district);
   const visible = current ? [current] : districts;
   const castIds = new Set(visible.flatMap((entry) => entry.cast));
-  const cast = members.filter(({ id }) => castIds.has(id));
+  const cast = sortCastEntries(
+    members.filter(({ id }) => castIds.has(id)).map((member) => ({ member, shift: shiftForDate(member, day) })),
+    context.ui.castSort).map(({ member }) => member);
   const shopIds = new Set(visible.flatMap((entry) => entry.shops));
   const regionalShops = prioritizeShops(shops.filter((shop) => shopIds.has(shop.id)
     || (!current && shop.featured && shop.prefecture === region)));
@@ -51,7 +89,8 @@ function regional(context) {
         <a class="chip" href="${escape(url("region", { region, district: entry.id }))}" data-route data-stay="district"
           ${(current?.id ?? "") === entry.id ? 'aria-current="page"' : ""}>${escape(label(entry.name, lang))}</a>`).join("")}
     </nav>` : ""}
-    <section class="region-list"><h2>${t("regionalCast")} <span class="directory-count">${cast.length}</span></h2>
+    <section class="region-list"><div class="section-heading-row"><h2>${t("regionalCast")} <span class="directory-count">${cast.length}</span></h2>
+      ${cast.length ? sortControl(context) : ""}</div>
       ${cast.length ? `<ul class="cast-grid">${cast.map((member) => castCard(member, shiftForDate(member, day), context)).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalCast")}</p>`}
     </section>

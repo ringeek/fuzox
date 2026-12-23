@@ -75,7 +75,7 @@ function readRoute() {
     target: params.get("target") === "shops" ? "shops" : "cast",
     query: (params.get("q") ?? "").slice(0, 60),
     filter: filterKeys.includes(filter) ? filter : "",
-    lang: preferred === "ja" ? "ja" : "en",
+    lang: ["en", "ja", "zh", "th", "ko"].includes(preferred) ? preferred : "en",
   };
 }
 
@@ -91,7 +91,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "" };
+  singleColumn: false, locating: false, geoStatus: "", castSort: "default" };
 
 function url(view, { area, cast, date, region, shop, column, district, query, filter, period, target, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
@@ -137,7 +137,8 @@ function locate() {
 
 function context() {
   const copy = messages[route.lang];
-  const t = (key, values = {}) => (copy[key] ?? key).replace(/\{(\w+)\}/g, (part, name) => values[name] ?? part);
+  const t = (key, values = {}) => (copy[key] ?? messages.en[key] ?? key)
+    .replace(/\{(\w+)\}/g, (part, name) => values[name] ?? part);
   return {
     ...route, ...data, copy, t, url, loadError, wallet, ui,
     member: data?.members.find(({ id }) => id === route.cast),
@@ -186,9 +187,9 @@ async function transact(update) {
 
 function languageLinks({ t, lang, view, ...params }) {
   return `<nav class="language" aria-label="${t("language")}">
-    ${[["en", "EN", "English"], ["ja", "JP", "日本語"]].map(([code, label, description]) => `<a
+    ${[["en", "EN", "english"], ["ja", "JP", "japanese"], ["zh", "中文", "chinese"], ["th", "ไทย", "thai"], ["ko", "한국어", "korean"]].map(([code, label, descriptionKey]) => `<a
       href="${escape(url(view, { ...params, lang: code }))}" data-route data-lang="${code}" lang="${code}"
-      aria-label="${description}" ${lang === code ? 'aria-current="true"' : ""}>${label}</a>`).join("")}
+      aria-label="${t(descriptionKey)}" ${lang === code ? 'aria-current="true"' : ""}>${label}</a>`).join("")}
   </nav>`;
 }
 
@@ -391,6 +392,10 @@ root.addEventListener("touchend", (event) => {
 root.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
 
 root.addEventListener("change", (event) => {
+  if (event.target.dataset.field === "castSort") {
+    ui.castSort = event.target.value;
+    render('[data-field="castSort"]');
+  }
   if (event.target.dataset.field === "homeDate") {
     go(url("today", { ...route, date: event.target.value }), '[data-field="homeDate"]');
   }

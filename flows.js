@@ -1,4 +1,6 @@
 import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
+import { diaryFeed } from "./diary.js";
+import { noPhoto } from "./directory.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
 import { drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
 import { paymentLabel, paymentOptions } from "./payment.js";
@@ -16,8 +18,8 @@ function missingCast(context) {
 
 function gallery(context, name) {
   const { member, t, ui } = context;
-  const photos = member.media.photos.filter(photoSource);
-  if (!photos.length) return "";
+  const found = member.media.photos.filter(photoSource);
+  const photos = found.length ? found : [noPhoto];
   const active = (ui.slide + photos.length) % photos.length;
   return `<div class="gallery" data-gallery data-slide="${active}" data-length="${photos.length}">
     <div class="gallery-photo">${photo({ src: photos[active], alt: t("photoAlt", { name }),
@@ -49,6 +51,24 @@ function profile(member, { t, lang }) {
   </section>`;
 }
 
+function castReviews(context) {
+  const { member, shops, reviews, t } = context;
+  if (!reviews) return "";
+  const names = new Set([member.name.ja, member.name.en].filter(Boolean));
+  const items = shops.filter((shop) => shop.cast.includes(member.id))
+    .flatMap((shop) => (reviews[shop.id]?.items ?? []).filter((item) => names.has(item.castName)));
+  if (!items.length) return "";
+  const shown = [...items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  return `<section class="panel cast-reviews"><h2>${t("castReviews")}</h2>
+    <ol class="shop-reviews-list">${shown.map((entry) => `<li><article>
+      <div class="shop-review-meta"><strong>${escape(entry.reviewer)}</strong>
+        <time datetime="${escape(entry.date.replaceAll("/", "-"))}">${escape(entry.date)}</time>
+        <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
+      ${entry.title ? `<h3>${escape(entry.title)}</h3>` : ""}
+      <p class="shop-prose">${escape(entry.body)}</p>
+    </article></li>`).join("")}</ol></section>`;
+}
+
 function detail(context) {
   const { t, day, member, lang, wallet, url } = context;
   if (!member) return missingCast(context);
@@ -56,6 +76,8 @@ function detail(context) {
   const saved = wallet.favorites.includes(member.id);
   const images = gallery(context, name);
   const posts = member.media.posts.filter((post) => photoSource(post.thumbnail));
+  const diaryPosts = (context.diary ?? []).filter((post) => post.castId === member.id)
+    .sort((a, b) => b.date.localeCompare(a.date));
   return `<main id="main" class="container content-page detail-page">
     ${backLink(context)}
     <div class="detail-grid${images ? "" : " detail-grid--text"}">
@@ -82,6 +104,8 @@ function detail(context) {
         ${posts.length ? `<section class="panel"><h2>${t("posts")}</h2><ul class="thumbnail-grid">
           ${posts.map((post) => `<li>${photo({ src: post.thumbnail, label: t(post.type), shape: "square" })}</li>`).join("")}
         </ul></section>` : ""}
+        ${diaryPosts.length ? `<section class="panel cast-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(diaryPosts, context, "h3")}</section>` : ""}
+        ${castReviews(context)}
       </div>
     </div>
     <aside class="fixed-cta" aria-label="${t("booking")}">

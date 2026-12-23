@@ -1,7 +1,7 @@
 import { buttonLink, currency, escape, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
 import { diaryFeed } from "./diary.js";
-import { castCard } from "./directory.js";
-import { shiftForDate } from "./schedule.js";
+import { castCard, sortCastEntries, sortControl } from "./directory.js";
+import { shiftForDate, shiftStatus } from "./schedule.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -79,8 +79,9 @@ function shopRates(shop, context) {
     ${shop.priceTable.map(({ label, price }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
       <td>${currency(price, lang)}</td></tr>`).join("")}</tbody></table>`
     : shop.prices ? priceTable(shop.prices, context) : "";
-  return rows || note ? `<section class="panel shop-rates"><h2>${t("pricing")}</h2>
-    ${rows}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>` : "";
+  const summary = shop.prices ? priceTable(shop.prices, context) : "";
+  return rows || note ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
+    ${rows}${summary && !shop.priceTable?.length ? summary : ""}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>` : "";
 }
 
 function shopBasics(shop, { lang, t }) {
@@ -125,6 +126,65 @@ function shopReviews(reviews, context) {
   </section>`;
 }
 
+function shopHero(entry, photos, context) {
+  const { t, lang } = context;
+  const title = localLabel(entry.name, lang);
+  if (!photos.length) return "";
+  return `<section class="shop-hero">
+    ${photo({ src: photos[0], alt: t("shopPhotoAlt", { name: title, index: 1 }), label: t("photo"), shape: "wide", loading: "eager" })}
+    <div class="shop-hero-overlay">
+      <span class="shop-hero-genre">${escape(localLabel(entry.genre, lang))}</span>
+      <span class="shop-hero-area">${escape(localLabel(entry.area, lang))}</span>
+      ${entry.hours ? `<span class="shop-hero-hours">${escape(entry.hours)}</span>` : ""}
+      ${entry.reviewCount > 0 ? rating(entry, context) : ""}
+    </div>
+  </section>
+  ${photos.length > 1 ? `<section class="shop-photos" aria-label="${t("photos")}">${photos.slice(1).map((src, index) =>
+    `<a href="${escape(photoSource(src))}">${photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 2 }),
+      shape: "wide", loading: "lazy" })}</a>`).join("")}</section>` : ""}`;
+}
+
+function pickCards(entries, context) {
+  return `<ul class="cast-grid pick-strip">${entries.map(({ member, shift }) => castCard(member, shift, context)).join("")}</ul>`;
+}
+
+function managerPicks(cast, context) {
+  const { t } = context;
+  const picks = [...cast]
+    .sort((a, b) => Number(Boolean(b.shift)) - Number(Boolean(a.shift))
+      || (b.member.rating ?? 0) - (a.member.rating ?? 0)
+      || (b.member.reviewCount ?? 0) - (a.member.reviewCount ?? 0))
+    .slice(0, 3);
+  if (!picks.length) return "";
+  return `<section class="region-list shop-picks"><h2>${t("managerPicks")}</h2>
+    <p class="muted picks-note">${t("picksNote")}</p>${pickCards(picks, context)}</section>`;
+}
+
+function availableNow(cast, context) {
+  const { t, day } = context;
+  const ready = cast.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available");
+  if (!ready.length) return "";
+  return `<section class="region-list shop-sokuhime"><h2>${t("availableNow")} <span class="directory-count">${ready.length}</span></h2>
+    ${pickCards(ready, context)}</section>`;
+}
+
+function shopAccess(entry, context) {
+  const { t, lang } = context;
+  const address = localLabel(entry.address, lang);
+  const facts = [
+    ["shopAddress", address && escape(address)],
+    ["area", escape(localLabel(entry.area, lang))],
+    ["shopHours", entry.hours && escape(entry.hours)],
+    ["shopPhone", entry.tel && `<a href="tel:${escape(entry.tel.replace(/[^+\d]/g, ""))}">${escape(entry.tel)}</a>`],
+  ].filter(([, value]) => value);
+  if (!facts.length) return "";
+  const mappable = address && !/非公開|delivery only/i.test(address);
+  return `<section class="panel shop-access"><h2>${t("access")}</h2><dl class="shop-facts">
+    ${facts.map(([key, value]) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`).join("")}
+    </dl>${mappable ? `<p><a class="back-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}"
+      target="_blank" rel="noopener">Google Maps ›</a></p>` : ""}</section>`;
+}
+
 function shopDetail(context) {
   const { shop, shops, members, day, t, lang, url, regionGroups, diary, reviews } = context;
   const entry = shops.find(({ id }) => id === shop);
@@ -148,30 +208,28 @@ function shopDetail(context) {
     <nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}">${breadcrumb.map(([href, value]) =>
       `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
     ${pageTitle(title)}
-    <div class="shop-overview${photos.length ? "" : " shop-overview--text"}">
-      ${photos.length ? `<section class="shop-photos" aria-label="${t("photos")}">${photos.map((src, index) =>
-        `<a href="${escape(photoSource(src))}">${photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 1 }),
-          shape: "wide", loading: index === 0 ? "eager" : "lazy" })}</a>`).join("")}</section>` : ""}
-      <div class="shop-overview-copy">
-        <section class="panel shop-profile">
-          <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
-            <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
-          ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
-        </section>
-        ${shopRates(entry, context)}
-        ${shopBasics(entry, context)}
-      </div>
-    </div>
+    ${shopHero(entry, photos, context)}
+    <section class="panel shop-profile">
+      <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
+        <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
+      ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
+    </section>
+    ${managerPicks(cast, context)}
+    ${availableNow(cast, context)}
+    ${shopRates(entry, context)}
+    ${shopBasics(entry, context)}
     ${cast.length ? shopSchedule(onDuty, context) : ""}
     <section class="region-list shop-cast">
-      <h2>${t("shopCast")} <span class="directory-count shop-cast-count">${t("countCast", { count: cast.length })}</span>
+      <div class="section-heading-row"><h2>${t("shopCast")} <span class="directory-count shop-cast-count">${t("countCast", { count: cast.length })}</span>
         <span class="directory-count">${t("onDutyCount", { count: onDuty.length })}</span></h2>
-      ${cast.length ? `<ul class="cast-grid">${cast.map(({ member, shift }) =>
+        ${cast.length ? sortControl(context) : ""}</div>
+      ${cast.length ? `<ul class="cast-grid">${sortCastEntries(cast, context.ui.castSort).map(({ member, shift }) =>
         castCard(member, shift, { ...context, bookingAlways: true, showDuty: true })).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalCast")}</p>`}
     </section>
     ${posts.length ? `<section class="region-list shop-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(posts, context, "h3")}</section>` : ""}
     ${shopReviews(reviews?.[entry.id], context)}
+    ${shopAccess(entry, context)}
   </main>`;
 }
 

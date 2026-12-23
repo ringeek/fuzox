@@ -1,186 +1,186 @@
 {
-  "shorts": [
-    {
-      "id": "SC-001",
-      "cast": "FX-079",
-      "tone": 0,
-      "video": "SC-001.mp4"
-    },
-    {
-      "id": "SC-002",
-      "cast": "FX-279",
-      "tone": 1,
-      "video": "SC-002.mp4"
-    },
-    {
-      "id": "SC-003",
-      "cast": "FX-143",
-      "tone": 2,
-      "video": "SC-003.mp4"
-    },
-    {
-      "id": "SC-004",
-      "cast": "FX-010",
-      "tone": 3,
-      "video": null
-    },
-    {
-      "id": "SC-005",
-      "cast": "FX-013",
-      "tone": 4,
-      "video": null
-    },
-    {
-      "id": "SC-006",
-      "cast": "FX-008",
-      "tone": 5,
-      "video": null
-    },
-    {
-      "id": "SC-007",
-      "cast": "FX-022",
-      "tone": 0,
-      "video": null
-    },
-    {
-      "id": "SC-008",
-      "cast": "FX-015",
-      "tone": 1,
-      "video": null
-    },
-    {
-      "id": "SC-009",
-      "cast": "FX-037",
-      "tone": 2,
-      "video": null
-    },
-    {
-      "id": "SC-010",
-      "cast": "FX-018",
-      "tone": 3,
-      "video": null
-    },
-    {
-      "id": "SC-011",
-      "cast": "FX-025",
-      "tone": 4,
-      "video": null
-    },
-    {
-      "id": "SC-012",
-      "cast": "FX-032",
-      "tone": 5,
-      "video": null
-    }
-  ],
-  "banners": [
-    {
-      "type": "regions"
-    },
-    {
-      "type": "gacha"
-    },
-    {
-      "type": "recruitment"
-    },
-    {
-      "type": "partner"
-    }
-  ],
-  "slots": {
-    "every": 6,
-    "order": [
-      "shops",
-      "shorts",
-      "goods",
-      "recruitment",
-      "partner"
-    ]
+ "shorts": [
+  {
+   "id": "SC-001",
+   "cast": "FX-079",
+   "tone": 0,
+   "video": "SC-001.mp4"
   },
-  "goods": [
-    {
-      "type": "item",
-      "id": "GD-001",
-      "cast": "FX-002",
-      "title": {
-        "en": "Sample item 01",
-        "ja": "グッズ 01"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-002",
-      "cast": "FX-007",
-      "title": {
-        "en": "Sample item 02",
-        "ja": "グッズ 02"
-      },
-      "image": null
-    },
-    {
-      "type": "gacha",
-      "id": "gacha"
-    },
-    {
-      "type": "item",
-      "id": "GD-003",
-      "cast": "FX-003",
-      "title": {
-        "en": "Sample item 03",
-        "ja": "グッズ 03"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-004",
-      "cast": "FX-010",
-      "title": {
-        "en": "Sample item 04",
-        "ja": "グッズ 04"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-005",
-      "cast": "FX-013",
-      "title": {
-        "en": "Sample item 05",
-        "ja": "グッズ 05"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-006",
-      "cast": "FX-008",
-      "title": {
-        "en": "Sample item 06",
-        "ja": "グッズ 06"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-007",
-      "cast": "FX-022",
-      "title": {
-        "en": "Sample item 07",
-        "ja": "グッズ 07"
-      },
-      "image": null
-    },
-    {
-      "type": "item",
-      "id": "GD-008",
-      "cast": "FX-015",
-      "title": {
-        "en": "Sample item 08",
-        "ja": "グッズ 08"
-      },
-      "image": null
-    }
+  {
+   "id": "SC-002",
+   "cast": "FX-279",
+   "tone": 1,
+   "video": "SC-002.mp4"
+  },
+  {
+   "id": "SC-003",
+   "cast": "FX-143",
+   "tone": 2,
+   "video": "SC-003.mp4"
+  },
+  {
+   "id": "SC-004",
+   "cast": "FX-010",
+   "tone": 3,
+   "video": null
+  },
+  {
+   "id": "SC-005",
+   "cast": "FX-013",
+   "tone": 4,
+   "video": null
+  },
+  {
+   "id": "SC-006",
+   "cast": "FX-008",
+   "tone": 5,
+   "video": null
+  },
+  {
+   "id": "SC-007",
+   "cast": "FX-022",
+   "tone": 0,
+   "video": null
+  },
+  {
+   "id": "SC-008",
+   "cast": "FX-015",
+   "tone": 1,
+   "video": null
+  },
+  {
+   "id": "SC-009",
+   "cast": "FX-037",
+   "tone": 2,
+   "video": null
+  },
+  {
+   "id": "SC-010",
+   "cast": "FX-018",
+   "tone": 3,
+   "video": null
+  },
+  {
+   "id": "SC-011",
+   "cast": "FX-025",
+   "tone": 4,
+   "video": null
+  },
+  {
+   "id": "SC-012",
+   "cast": "FX-032",
+   "tone": 5,
+   "video": null
+  }
+ ],
+ "banners": [
+  {
+   "type": "regions"
+  },
+  {
+   "type": "gacha"
+  },
+  {
+   "type": "recruitment"
+  },
+  {
+   "type": "partner"
+  }
+ ],
+ "slots": {
+  "every": 6,
+  "order": [
+   "shops",
+   "shorts",
+   "goods",
+   "recruitment",
+   "partner"
   ]
+ },
+ "goods": [
+  {
+   "type": "item",
+   "id": "GD-001",
+   "cast": "FX-002",
+   "title": {
+    "en": "Sample item 01",
+    "ja": "グッズ 01"
+   },
+   "image": "GD-001.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-002",
+   "cast": "FX-007",
+   "title": {
+    "en": "Sample item 02",
+    "ja": "グッズ 02"
+   },
+   "image": "GD-002.webp"
+  },
+  {
+   "type": "gacha",
+   "id": "gacha"
+  },
+  {
+   "type": "item",
+   "id": "GD-003",
+   "cast": "FX-003",
+   "title": {
+    "en": "Sample item 03",
+    "ja": "グッズ 03"
+   },
+   "image": "GD-003.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-004",
+   "cast": "FX-010",
+   "title": {
+    "en": "Sample item 04",
+    "ja": "グッズ 04"
+   },
+   "image": "GD-004.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-005",
+   "cast": "FX-013",
+   "title": {
+    "en": "Sample item 05",
+    "ja": "グッズ 05"
+   },
+   "image": "GD-005.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-006",
+   "cast": "FX-008",
+   "title": {
+    "en": "Sample item 06",
+    "ja": "グッズ 06"
+   },
+   "image": "GD-006.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-007",
+   "cast": "FX-022",
+   "title": {
+    "en": "Sample item 07",
+    "ja": "グッズ 07"
+   },
+   "image": "GD-007.webp"
+  },
+  {
+   "type": "item",
+   "id": "GD-008",
+   "cast": "FX-015",
+   "title": {
+    "en": "Sample item 08",
+    "ja": "グッズ 08"
+   },
+   "image": "GD-008.webp"
+  }
+ ]
 }

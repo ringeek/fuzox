@@ -1,0 +1,143 @@
+/* FUZOX v7: prefecture map, shop/cast page rebuild, gacha page, sort controls */
+
+/* ---------- Prefecture tile map ---------- */
+.prefecture-map-section { margin: 18px 0 26px; }
+.prefecture-map-section h2 { margin: 0 0 4px; }
+.map-hint { margin: 0 0 12px; color: var(--pink-ink, #a4133c); font-size: .82rem; }
+.prefecture-map {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  max-width: 560px;
+}
+.map-tile {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  padding: 2px 1px;
+  border: 1px solid #f3b8d0;
+  border-radius: 6px;
+  background: #fff5f9;
+  color: #7a1030;
+  font-size: clamp(.52rem, 2.4vw, .72rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+.map-tile--live { background: #ff5c93; border-color: #e83e77; color: #fff; }
+.map-tile:active { transform: scale(.94); }
+@media (hover: hover) {
+  .map-tile:hover { background: #ffd7e7; color: #7a1030; }
+  .map-tile--live:hover { background: #e83e77; color: #fff; }
+}
+
+/* ---------- Sort control ---------- */
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--pink-ink, #a4133c);
+  white-space: nowrap;
+}
+.sort-control select {
+  max-width: 44vw;
+  padding: 5px 8px;
+  border: 1px solid #f0a8c4;
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: #25202b;
+}
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.section-heading-row h2 { margin: 0; }
+.directory-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Shop hero / picks / sokuhime ---------- */
+.shop-hero { position: relative; border-radius: 14px; overflow: hidden; margin: 10px 0 14px; }
+.shop-hero .photo { border-radius: 0; }
+.shop-hero-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 26px 12px 10px;
+  background: linear-gradient(transparent, rgba(20, 8, 16, .78));
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.shop-hero-genre {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ff5c93;
+  color: #fff;
+}
+.shop-hero .rating { color: #fff; }
+.picks-note { margin: 2px 0 10px; font-size: .8rem; }
+.pick-strip { margin: 0; }
+.shop-sokuhime h2 { color: #d61c5b; }
+.shop-access .shop-facts { margin-bottom: 6px; }
+
+/* ---------- Gacha page ---------- */
+.gacha-hero {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3a1730, #670d35);
+  color: #fff;
+}
+.gacha-hero-art { width: 112px; height: 112px; object-fit: cover; border-radius: 12px; }
+.gacha-tagline { margin: 0 0 10px; font-weight: 800; line-height: 1.45; }
+.gacha-hero-stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: .82rem; opacity: .95; }
+.rarity-guide { margin-bottom: 14px; }
+.rarity-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.rarity-chip {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 10px;
+  background: #faf3f7;
+  font-weight: 800;
+  font-size: .82rem;
+}
+.rarity--ssr { background: linear-gradient(135deg, #fff3c4, #ffd76e); }
+.rarity--sr { background: #f0e2ff; }
+.rarity--r { background: #e2ecff; }
+.pickup-panel { margin-bottom: 14px; }
+.pickup-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; }
+.pickup-card .photo { border-radius: 10px; }
+.pickup-copy { display: grid; gap: 4px; font-size: .85rem; }
+.pickup-copy strong { font-size: 1.05rem; }
+.draw-links { margin: 10px 0 0; }
+
+/* ---------- Promo banner art ---------- */
+.promo-picture { overflow: hidden; }
+.promo-picture img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Cast diary / reviews on detail ---------- */
+.cast-diary .diary-feed { margin: 0; }
+.cast-reviews .shop-reviews-list { margin: 0; }

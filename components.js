@@ -43,7 +43,8 @@ export function personName(member, lang) {
 }
 
 export function photoSource(src) {
-  const folder = /^FX-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"
+  const folder = /^NOPHOTO-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"
+    : /^FX-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "cast"
     : /^GD-\d{3}\.(webp|jpg|png)$/.test(src ?? "") ? "goods"
     : /^SH-\d{3}-\d{2}\.(webp|jpg|png)$/.test(src ?? "") ? "shops" : null;
   return folder ? assetURL(`assets/${folder}/${src}`) : null;
