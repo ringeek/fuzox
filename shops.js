@@ -2,6 +2,7 @@ import { buttonLink, currency, escape, pageTitle, personName, photo, photoSource
 import { diaryFeed } from "./diary.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
+import { trField } from "./i18n.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -107,7 +108,7 @@ function shopSchedule(cast, { url, t, lang }) {
 
 function shopReviews(reviews, context) {
   if (!reviews?.items?.length) return "";
-  const { t } = context;
+  const { t, lang } = context;
   const items = [...reviews.items].sort((a, b) => b.date.localeCompare(a.date));
   const list = (entries) => `<ol class="shop-reviews-list">${entries.map((entry) =>
     `<li><article>
@@ -115,9 +116,9 @@ function shopReviews(reviews, context) {
         ${entry.reviewerAge ? `<span>${escape(entry.reviewerAge)}</span>` : ""}
         <time datetime="${escape(entry.date.replaceAll("/", "-"))}">${escape(entry.date)}</time>
         <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
-      ${entry.title ? `<h3>${escape(entry.title)}</h3>` : ""}
+      ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
       ${entry.castName || entry.usage ? `<p class="muted">${[entry.castName, entry.usage].filter(Boolean).map(escape).join(" · ")}</p>` : ""}
-      <p class="shop-prose">${escape(entry.body)}</p>
+      <p class="shop-prose">${escape(trField(entry, "body", lang))}</p>
     </article></li>`).join("")}</ol>`;
   return `<section class="panel shop-reviews"><h2>${t("shopReviews")}</h2>
     <div class="shop-review-summary">${rating({ rating: reviews.rating, reviewCount: reviews.count }, context)}</div>
