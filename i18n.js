@@ -96,12 +96,12 @@ export const messages = {
     "banner": "Banner {number}",
     "recruit": "Cast jobs",
     "recruitment": "Now recruiting cast",
-    "recruitmentCopy": "[Recruitment banner copy]",
+    "recruitmentCopy": "We are hiring casts and staff. Great pay, flexible shifts — apply today.",
     "partner": "Partner with us",
-    "partnerCopy": "[Partnership banner copy]",
-    "gachaCopy": "[Gacha banner copy]",
+    "partnerCopy": "List your shop on FUZOX and reach guests from all over the world.",
+    "gachaCopy": "Win exclusive videos and discount coupons from your favorite casts.",
     "browseRegions": "Browse by prefecture",
-    "regionsCopy": "[Prefecture directory banner copy]",
+    "regionsCopy": "Browse casts and shops across all 47 prefectures of Japan.",
     "todayDate": "Today {date}",
     "filter": "Filter",
     "searchCast": "Search cast names",
@@ -129,10 +129,10 @@ export const messages = {
     "meet": "Meet",
     "menu": "Menu",
     "unread": "{count} unread messages",
-    "demoWelcome": "[Sample welcome message]",
+    "demoWelcome": "This is a demo conversation. Messages and replies are simulated.",
     "noMatches": "No cast members match these filters.",
     "prefectureTitle": "Adult services in {name}",
-    "prefectureIntro": "[Prefecture introduction placeholder]",
+    "prefectureIntro": "Discover casts on duty today, shops and fan diaries in this prefecture.",
     "allDistricts": "All areas",
     "district": "City or station",
     "regionalCast": "Cast in this area",
@@ -187,15 +187,15 @@ export const messages = {
     "faq": [
       [
         "How do I use FUZOX?",
-        "[Service overview placeholder]"
+        "FUZOX helps international guests discover adult entertainment shops and casts across Japan. Browse by prefecture, check who is on duty today, read fan diaries, and send a booking request to the shop."
       ],
       [
         "How are prices shown?",
-        "[Pricing information placeholder]"
+        "Prices shown are the shop's standard course fees in Japanese yen, before options, nomination fees and travel fees. The final total is confirmed by the shop when your booking is accepted."
       ],
       [
         "What areas are covered?",
-        "[Service area information placeholder]"
+        "Shops and casts are listed across Japan, with detailed coverage in major areas such as Osaka and Tokyo. Listings are added and updated regularly."
       ]
     ],
     "company": "Company",
@@ -203,10 +203,10 @@ export const messages = {
     "refunds": "Refund policy",
     "disclosures": "Legal disclosures",
     "legalPages": {
-      "company": "[Company text placeholder]",
-      "terms": "[Terms of use text placeholder]",
-      "refunds": "[Refund policy text placeholder]",
-      "disclosures": "[Legal disclosures text placeholder]"
+      "company": "FUZOX is a platform that introduces adult entertainment shops and casts across Japan to guests from around the world. For listing or partnership inquiries, please contact us through the partner page.",
+      "terms": "By using FUZOX you agree to use the service lawfully and only if you are of legal age in your country of residence. Listing information is provided by shops and may change without notice; please confirm details with the shop when booking. FUZOX is not a party to contracts between guests and shops.",
+      "refunds": "In this version, point purchases and other payments are demonstrations and no actual charge is made. For real transactions, refunds follow the conditions shown at the time of purchase and applicable consumer law.",
+      "disclosures": "FUZOX introduces services provided by independent shops. Prices, availability and service details are set by each shop and may differ from the information shown. Please confirm the final details with the shop before visiting."
     },
     "backToToday": "Back to on duty today",
     "home": "Home",
@@ -219,7 +219,7 @@ export const messages = {
     "gachaStock": "Gacha {count}",
     "profile": "Profile",
     "unavailableCast": "This cast member is unavailable.",
-    "profileText": "[Profile description placeholder]",
+    "profileText": "Check this cast's profile, shift schedule, photos and fan diary.",
     "languages": "Languages",
     "english": "English",
     "japanese": "Japanese",
@@ -258,12 +258,12 @@ export const messages = {
     "outOfStock": "This gacha is sold out.",
     "lowBalance": "You need more points for this draw.",
     "selectCast": "Cast member",
-    "prizeVideo": "[Video reward placeholder]",
-    "prizeCoupon": "[Coupon reward placeholder]",
+    "prizeVideo": "Exclusive video",
+    "prizeCoupon": "Discount coupon",
     "buyPoints": "Buy points",
     "pointPack": "{count} points",
     "purchase": "Purchase",
-    "mockPurchase": "[Demo payment]",
+    "mockPurchase": "Demo payment — no actual charge is made.",
     "pointsAdded": "{count} points added.",
     "booking": "Booking",
     "stepSelect": "Select",
@@ -287,7 +287,7 @@ export const messages = {
     "emptyMessages": "You have no conversations.",
     "messageInput": "Message",
     "send": "Send",
-    "demoReply": "[Demo reply] Your message was received.",
+    "demoReply": "Thank you for your message! I will reply shortly.",
     "conversation": "Conversation with {name}",
     "online": "Online",
     "offline": "Offline",
@@ -445,12 +445,12 @@ export const messages = {
     "banner": "バナー {number}",
     "recruit": "キャスト求人",
     "recruitment": "キャスト募集中",
-    "recruitmentCopy": "［求人バナーの仮文言］",
+    "recruitmentCopy": "キャスト・スタッフを募集中。高収入・シフト自由、まずはお気軽にご応募ください。",
     "partner": "広告・加盟のご案内",
-    "partnerCopy": "［広告・加盟バナーの仮文言］",
-    "gachaCopy": "［ガチャバナーの仮文言］",
+    "partnerCopy": "FUZOXに店舗を掲載して、世界中のお客様へアピールしませんか。",
+    "gachaCopy": "お気に入りキャストの限定動画や割引クーポンが当たります。",
     "browseRegions": "都道府県から探す",
-    "regionsCopy": "［都道府県バナーの仮文言］",
+    "regionsCopy": "全国47都道府県のキャストと店舗をエリアから探せます。",
     "todayDate": "本日 {date}",
     "filter": "絞り込む",
     "searchCast": "キャスト名で検索",
@@ -478,10 +478,10 @@ export const messages = {
     "meet": "会う",
     "menu": "メニュー",
     "unread": "未読メッセージ {count}件",
-    "demoWelcome": "［サンプルの案内メッセージ］",
+    "demoWelcome": "これはデモ会話です。メッセージと返信はサンプル表示です。",
     "noMatches": "条件に一致するキャストはいません。",
     "prefectureTitle": "{name}の風俗",
-    "prefectureIntro": "［都道府県の紹介・キュレーション仮文言］",
+    "prefectureIntro": "この都道府県の本日出勤キャスト・店舗・ファン日記をチェックできます。",
     "allDistricts": "すべて",
     "district": "市区町村・駅",
     "regionalCast": "このエリアのキャスト",
@@ -536,15 +536,15 @@ export const messages = {
     "faq": [
       [
         "FUZOXの使い方は？",
-        "［サービス説明の仮文言］"
+        "FUZOXは、日本全国の店舗とキャストを探せるインバウンド向けプラットフォームです。都道府県から探す、本日の出勤をチェックする、ファン日記を見る、店舗へ予約リクエストを送る、といった使い方ができます。"
       ],
       [
         "料金表示の見方は？",
-        "［料金案内の仮文言］"
+        "表示価格は店舗の基本コース料金（日本円）です。オプション・指名料・交通費は含まれません。最終金額は予約確定時に店舗から案内されます。"
       ],
       [
         "対応エリアは？",
-        "［対応エリア案内の仮文言］"
+        "日本全国の店舗・キャストを掲載しています。大阪・東京などの主要エリアを中心に、掲載情報は随時追加・更新しています。"
       ]
     ],
     "company": "会社概要",
@@ -552,10 +552,10 @@ export const messages = {
     "refunds": "返金ポリシー",
     "disclosures": "特商法表記",
     "legalPages": {
-      "company": "［会社概要の仮本文］",
-      "terms": "［利用規約の仮本文］",
-      "refunds": "［返金ポリシーの仮本文］",
-      "disclosures": "［特商法表記の仮本文］"
+      "company": "FUZOXは、日本全国の店舗とキャストを世界中のお客様に紹介するプラットフォームです。掲載や提携に関するお問い合わせは、パートナーページからご連絡ください。",
+      "terms": "FUZOXのご利用にあたっては、お住まいの国・地域の法令を遵守し、法定年齢に達していることが条件です。掲載情報は各店舗から提供されたもので、予告なく変更される場合があります。ご予約の際は店舗へ直接ご確認ください。FUZOXはお客様と店舗との契約の当事者にはなりません。",
+      "refunds": "本バージョンではポイント購入などの決済はデモ表示であり、実際の請求は発生しません。実取引においては、購入時に表示される条件と関係法令に従って返金対応を行います。",
+      "disclosures": "FUZOXは各店舗が提供するサービスの紹介を行うプラットフォームです。料金・空き状況・サービス内容は各店舗が定めるもので、掲載情報と異なる場合があります。ご来店前に店舗へ最終確認をお願いします。"
     },
     "backToToday": "本日出勤に戻る",
     "home": "ホーム",
@@ -568,7 +568,7 @@ export const messages = {
     "gachaStock": "Gacha {count}",
     "profile": "プロフィール",
     "unavailableCast": "このキャストの情報は表示できません。",
-    "profileText": "［プロフィールの仮文言］",
+    "profileText": "プロフィール・出勤スケジュール・写真・ファン日記をチェックできます。",
     "languages": "対応言語",
     "english": "英語",
     "japanese": "日本語",
@@ -607,12 +607,12 @@ export const messages = {
     "outOfStock": "このガチャは在庫切れです。",
     "lowBalance": "ガチャを回すためのポイントが不足しています。",
     "selectCast": "キャスト",
-    "prizeVideo": "［動画賞品の仮文言］",
-    "prizeCoupon": "［クーポン賞品の仮文言］",
+    "prizeVideo": "限定動画",
+    "prizeCoupon": "割引クーポン",
     "buyPoints": "ポイント購入",
     "pointPack": "{count} ポイント",
     "purchase": "購入する",
-    "mockPurchase": "［デモ決済］",
+    "mockPurchase": "デモ決済のため、実際の請求は発生しません。",
     "pointsAdded": "{count} ポイントを追加しました。",
     "booking": "予約",
     "stepSelect": "選択",
@@ -636,7 +636,7 @@ export const messages = {
     "emptyMessages": "メッセージはありません。",
     "messageInput": "メッセージ",
     "send": "送信",
-    "demoReply": "［デモ返信］メッセージを受け取りました。",
+    "demoReply": "メッセージありがとうございます！のちほど返信しますね。",
     "conversation": "{name}とのメッセージ",
     "online": "オンライン",
     "offline": "オフライン",
@@ -794,12 +794,12 @@ export const messages = {
     "banner": "横幅 {number}",
     "recruit": "招募成员",
     "recruitment": "正在招募成员",
-    "recruitmentCopy": "[招募横幅文案]",
+    "recruitmentCopy": "正在招募演员与工作人员。高薪、排班自由，欢迎申请。",
     "partner": "合作加盟",
-    "partnerCopy": "[合作横幅文案]",
-    "gachaCopy": "[扭蛋横幅文案]",
+    "partnerCopy": "在 FUZOX 刊登您的店铺，向来自世界各地的客人推广。",
+    "gachaCopy": "有机会赢取心仪演员的独家视频和折扣优惠券。",
     "browseRegions": "按都道府县浏览",
-    "regionsCopy": "[地区目录横幅文案]",
+    "regionsCopy": "按地区浏览日本全部47个都道府县的演员与店铺。",
     "todayDate": "今天 {date}",
     "filter": "筛选",
     "searchCast": "搜索成员名字",
@@ -827,10 +827,10 @@ export const messages = {
     "meet": "见面",
     "menu": "菜单",
     "unread": "{count}条未读消息",
-    "demoWelcome": "[示例欢迎消息]",
+    "demoWelcome": "这是演示对话。消息与回复均为模拟内容。",
     "noMatches": "没有符合条件的成员。",
     "prefectureTitle": "{name}的成人服务",
-    "prefectureIntro": "[地区介绍占位文案]",
+    "prefectureIntro": "查看该都道府县今日出勤的演员、店铺与粉丝日记。",
     "allDistricts": "全部地区",
     "district": "城市或车站",
     "regionalCast": "本地区成员",
@@ -885,15 +885,15 @@ export const messages = {
     "faq": [
       [
         "如何使用 FUZOX？",
-        "[服务介绍占位文案]"
+        "FUZOX 帮助海外客人发现日本各地的娱乐店铺与演员。您可以按都道府县浏览、查看今日出勤、阅读粉丝日记，并向店铺发送预约请求。"
       ],
       [
         "价格如何显示？",
-        "[价格信息占位文案]"
+        "所示价格为店铺的标准课程费用（日元），不含选项、指名费和交通费。最终金额将在预约确认时由店铺告知。"
       ],
       [
         "服务覆盖哪些地区？",
-        "[服务地区占位文案]"
+        "我们刊登日本各地的店铺与演员信息，以大阪、东京等主要地区为中心，并定期新增和更新。"
       ]
     ],
     "company": "公司信息",
@@ -901,10 +901,10 @@ export const messages = {
     "refunds": "退款政策",
     "disclosures": "法律声明",
     "legalPages": {
-      "company": "[公司信息占位文案]",
-      "terms": "[使用条款占位文案]",
-      "refunds": "[退款政策占位文案]",
-      "disclosures": "[法律声明占位文案]"
+      "company": "FUZOX 是一个向全球客人介绍日本各地店铺与演员的平台。有关刊登与合作事宜，请通过合作伙伴页面与我们联系。",
+      "terms": "使用 FUZOX 即表示您同意遵守居住国法律法规，且已达到法定年龄。刊登信息由各店铺提供，可能随时变更，预约时请直接向店铺确认。FUZOX 不是客人与店铺之间合同的当事方。",
+      "refunds": "在本版本中，积分购买等支付功能为演示用途，不会产生实际扣款。真实交易时，退款将按照购买时显示的条件及相关法律办理。",
+      "disclosures": "FUZOX 介绍的是各独立店铺提供的服务。价格、空位情况与服务内容由各店铺决定，可能与刊登信息不同。前往之前请向店铺确认最终详情。"
     },
     "backToToday": "返回今日出勤",
     "home": "首页",
@@ -917,7 +917,7 @@ export const messages = {
     "gachaStock": "扭蛋库存 {count}",
     "profile": "个人资料",
     "unavailableCast": "该成员不可用。",
-    "profileText": "[个人资料占位文案]",
+    "profileText": "查看这位演员的个人资料、出勤日程、照片与粉丝日记。",
     "languages": "语言",
     "english": "英语",
     "japanese": "日语",
@@ -956,12 +956,12 @@ export const messages = {
     "outOfStock": "该扭蛋已售罄。",
     "lowBalance": "积分不足，无法抽选。",
     "selectCast": "选择成员",
-    "prizeVideo": "[视频奖励占位]",
-    "prizeCoupon": "[优惠券奖励占位]",
+    "prizeVideo": "独家视频",
+    "prizeCoupon": "折扣优惠券",
     "buyPoints": "购买积分",
     "pointPack": "{count}积分",
     "purchase": "购买",
-    "mockPurchase": "[演示支付]",
+    "mockPurchase": "演示支付，不会产生实际扣款。",
     "pointsAdded": "已增加{count}积分。",
     "booking": "预约",
     "stepSelect": "选择",
@@ -985,7 +985,7 @@ export const messages = {
     "emptyMessages": "暂无对话。",
     "messageInput": "消息",
     "send": "发送",
-    "demoReply": "[演示回复] 已收到您的消息。",
+    "demoReply": "感谢您的留言！我会尽快回复。",
     "conversation": "与{name}的对话",
     "online": "在线",
     "offline": "离线",
@@ -1143,12 +1143,12 @@ export const messages = {
     "banner": "แบนเนอร์ {number}",
     "recruit": "รับสมัครสมาชิก",
     "recruitment": "เปิดรับสมัครสมาชิก",
-    "recruitmentCopy": "[ข้อความแบนเนอร์รับสมัคร]",
+    "recruitmentCopy": "เปิดรับสมัครแคสต์และพนักงาน รายได้ดี เวลางานยืดหยุ่น สมัครได้เลยวันนี้",
     "partner": "ร่วมเป็นพันธมิตร",
-    "partnerCopy": "[ข้อความแบนเนอร์พันธมิตร]",
-    "gachaCopy": "[ข้อความแบนเนอร์กาชา]",
+    "partnerCopy": "ลงข้อมูลร้านของคุณบน FUZOX และเข้าถึงลูกค้าจากทั่วโลก",
+    "gachaCopy": "ลุ้นรับวิดีโอสุดพิเศษและคูปองส่วนลดจากแคสต์คนโปรดของคุณ",
     "browseRegions": "ค้นหาตามจังหวัด",
-    "regionsCopy": "[ข้อความแบนเนอร์จังหวัด]",
+    "regionsCopy": "ค้นหาแคสต์และร้านค้าจากทั้ง 47 จังหวัดทั่วญี่ปุ่น",
     "todayDate": "วันนี้ {date}",
     "filter": "ตัวกรอง",
     "searchCast": "ค้นหาชื่อสมาชิก",
@@ -1176,10 +1176,10 @@ export const messages = {
     "meet": "พบกัน",
     "menu": "เมนู",
     "unread": "ข้อความยังไม่อ่าน {count} ข้อความ",
-    "demoWelcome": "[ข้อความต้อนรับตัวอย่าง]",
+    "demoWelcome": "นี่คือการสนทนาเพื่อสาธิต ข้อความและการตอบกลับเป็นเพียงตัวอย่าง",
     "noMatches": "ไม่มีสมาชิกที่ตรงกับเงื่อนไข",
     "prefectureTitle": "บริการสำหรับผู้ใหญ่ใน {name}",
-    "prefectureIntro": "[ข้อความแนะนำจังหวัด]",
+    "prefectureIntro": "ดูแคสต์ที่เข้าทำงานวันนี้ ร้านค้า และแฟนไดอารี่ในจังหวัดนี้",
     "allDistricts": "ทุกพื้นที่",
     "district": "เมืองหรือสถานี",
     "regionalCast": "สมาชิกในพื้นที่นี้",
@@ -1234,15 +1234,15 @@ export const messages = {
     "faq": [
       [
         "ใช้ FUZOX อย่างไร?",
-        "[ข้อความภาพรวมบริการ]"
+        "FUZOX ช่วยให้แขกจากต่างประเทศค้นหาร้านและแคสต์ทั่วญี่ปุ่น คุณสามารถค้นหาตามจังหวัด ดูผู้ที่เข้าทำงานวันนี้ อ่านแฟนไดอารี่ และส่งคำขอจองไปยังร้านได้"
       ],
       [
         "ราคาจะแสดงอย่างไร?",
-        "[ข้อความข้อมูลราคา]"
+        "ราคาที่แสดงคือค่าคอร์สมาตรฐานของร้าน (เยนญี่ปุ่น) ยังไม่รวมตัวเลือกเสริม ค่าชี้ตัว และค่าเดินทาง ยอดรวมสุดท้ายจะได้รับการยืนยันจากร้านเมื่อการจองสำเร็จ"
       ],
       [
         "ครอบคลุมพื้นที่ใดบ้าง?",
-        "[ข้อความพื้นที่ให้บริการ]"
+        "เราลงข้อมูลร้านและแคสต์ทั่วญี่ปุ่น โดยเน้นพื้นที่หลักอย่างโอซาก้าและโตเกียว และอัปเดตข้อมูลอย่างสม่ำเสมอ"
       ]
     ],
     "company": "บริษัท",
@@ -1250,10 +1250,10 @@ export const messages = {
     "refunds": "นโยบายการคืนเงิน",
     "disclosures": "ข้อเปิดเผยทางกฎหมาย",
     "legalPages": {
-      "company": "[ข้อความบริษัท]",
-      "terms": "[ข้อความข้อกำหนดการใช้งาน]",
-      "refunds": "[ข้อความนโยบายการคืนเงิน]",
-      "disclosures": "[ข้อความข้อเปิดเผยทางกฎหมาย]"
+      "company": "FUZOX คือแพลตฟอร์มที่แนะนำร้านและแคสต์ทั่วญี่ปุ่นให้แก่ลูกค้าจากทั่วโลก หากต้องการสอบถามเรื่องการลงข้อมูลหรือความร่วมมือ โปรดติดต่อผ่านหน้า Partner",
+      "terms": "การใช้ FUZOX หมายความว่าคุณตกลงที่จะใช้บริการอย่างถูกกฎหมายและมีอายุถึงเกณฑ์ตามกฎหมายของประเทศที่คุณอาศัยอยู่ ข้อมูลที่ลงไว้มาจากร้านค้าและอาจเปลี่ยนแปลงได้โดยไม่แจ้งล่วงหน้า โปรดยืนยันรายละเอียดกับร้านเมื่อทำการจอง FUZOX ไม่ใช่คู่สัญญาระหว่างลูกค้าและร้านค้า",
+      "refunds": "ในเวอร์ชันนี้ การซื้อพอยต์และการชำระเงินเป็นเพียงการสาธิต ไม่มีการเรียกเก็บเงินจริง สำหรับธุรกรรมจริง การคืนเงินจะเป็นไปตามเงื่อนไขที่แสดง ณ เวลาซื้อและกฎหมายคุ้มครองผู้บริโภคที่เกี่ยวข้อง",
+      "disclosures": "FUZOX แนะนำบริการที่จัดให้โดยร้านค้าแต่ละแห่ง ราคา สถานะว่าง และรายละเอียดบริการกำหนดโดยแต่ละร้านและอาจแตกต่างจากข้อมูลที่แสดง โปรดยืนยันรายละเอียดสุดท้ายกับร้านก่อนเข้าใช้บริการ"
     },
     "backToToday": "กลับไปเข้ากะวันนี้",
     "home": "หน้าแรก",
@@ -1266,7 +1266,7 @@ export const messages = {
     "gachaStock": "กาชา {count}",
     "profile": "โปรไฟล์",
     "unavailableCast": "สมาชิกนี้ไม่พร้อมให้บริการ",
-    "profileText": "[ข้อความโปรไฟล์]",
+    "profileText": "ดูโปรไฟล์ ตารางงาน รูปภาพ และแฟนไดอารี่ของแคสต์คนนี้",
     "languages": "ภาษา",
     "english": "อังกฤษ",
     "japanese": "ญี่ปุ่น",
@@ -1305,12 +1305,12 @@ export const messages = {
     "outOfStock": "กาชานี้หมดแล้ว",
     "lowBalance": "แต้มไม่เพียงพอสำหรับการสุ่มนี้",
     "selectCast": "เลือกสมาชิก",
-    "prizeVideo": "[รางวัลวิดีโอ]",
-    "prizeCoupon": "[รางวัลคูปอง]",
+    "prizeVideo": "วิดีโอสุดพิเศษ",
+    "prizeCoupon": "คูปองส่วนลด",
     "buyPoints": "ซื้อแต้ม",
     "pointPack": "{count} แต้ม",
     "purchase": "ซื้อ",
-    "mockPurchase": "[การชำระเงินตัวอย่าง]",
+    "mockPurchase": "การชำระเงินเพื่อสาธิต ไม่มีการเรียกเก็บเงินจริง",
     "pointsAdded": "เพิ่ม {count} แต้มแล้ว",
     "booking": "การจอง",
     "stepSelect": "เลือก",
@@ -1334,7 +1334,7 @@ export const messages = {
     "emptyMessages": "ยังไม่มีการสนทนา",
     "messageInput": "ข้อความ",
     "send": "ส่ง",
-    "demoReply": "[ตอบกลับตัวอย่าง] ได้รับข้อความของคุณแล้ว",
+    "demoReply": "ขอบคุณสำหรับข้อความค่ะ! จะตอบกลับโดยเร็วที่สุด",
     "conversation": "การสนทนากับ {name}",
     "online": "ออนไลน์",
     "offline": "ออฟไลน์",
@@ -1492,12 +1492,12 @@ export const messages = {
     "banner": "배너 {number}",
     "recruit": "캐스트 구인",
     "recruitment": "캐스트 모집 중",
-    "recruitmentCopy": "[구인 배너 문구]",
+    "recruitmentCopy": "캐스트와 스태프를 모집합니다. 고수입·자유로운 근무 시간, 지금 지원하세요.",
     "partner": "제휴 안내",
-    "partnerCopy": "[제휴 배너 문구]",
-    "gachaCopy": "[가챠 배너 문구]",
+    "partnerCopy": "FUZOX에 매장을 등록하고 전 세계 고객에게 홍보하세요.",
+    "gachaCopy": "좋아하는 캐스트의 한정 영상과 할인 쿠폰에 도전하세요.",
     "browseRegions": "도도부현으로 찾기",
-    "regionsCopy": "[도도부현 배너 문구]",
+    "regionsCopy": "일본 전국 47개 도도부현의 캐스트와 매장을 지역별로 찾아보세요.",
     "todayDate": "오늘 {date}",
     "filter": "필터",
     "searchCast": "캐스트 이름 검색",
@@ -1525,10 +1525,10 @@ export const messages = {
     "meet": "만나기",
     "menu": "메뉴",
     "unread": "읽지 않은 메시지 {count}건",
-    "demoWelcome": "[샘플 환영 메시지]",
+    "demoWelcome": "이것은 데모 대화입니다. 메시지와 답장은 예시로 표시됩니다.",
     "noMatches": "조건에 맞는 캐스트가 없습니다.",
     "prefectureTitle": "{name}의 성인 서비스",
-    "prefectureIntro": "[도도부현 소개 문구]",
+    "prefectureIntro": "이 도도부현의 오늘 출근 캐스트, 매장, 팬 다이어리를 확인하세요.",
     "allDistricts": "전체 지역",
     "district": "시·역",
     "regionalCast": "이 지역의 캐스트",
@@ -1583,15 +1583,15 @@ export const messages = {
     "faq": [
       [
         "FUZOX는 어떻게 이용하나요?",
-        "[서비스 개요 문구]"
+        "FUZOX는 해외 고객이 일본 전국의 매장과 캐스트를 찾을 수 있도록 돕는 플랫폼입니다. 도도부현별로 둘러보고, 오늘의 출근 정보를 확인하고, 팬 다이어리를 읽고, 매장에 예약 요청을 보낼 수 있습니다."
       ],
       [
         "가격은 어떻게 표시되나요?",
-        "[가격 정보 문구]"
+        "표시 가격은 매장의 기본 코스 요금(일본 엔)이며 옵션, 지명료, 교통비는 포함되지 않습니다. 최종 금액은 예약 확정 시 매장에서 안내합니다."
       ],
       [
         "어느 지역을 지원하나요?",
-        "[서비스 지역 문구]"
+        "일본 전국의 매장과 캐스트 정보를 게재하고 있으며, 오사카와 도쿄 등 주요 지역을 중심으로 정보를 수시로 추가·갱신합니다."
       ]
     ],
     "company": "회사 정보",
@@ -1599,10 +1599,10 @@ export const messages = {
     "refunds": "환불 정책",
     "disclosures": "법적 고지",
     "legalPages": {
-      "company": "[회사 정보 문구]",
-      "terms": "[이용약관 문구]",
-      "refunds": "[환불 정책 문구]",
-      "disclosures": "[법적 고지 문구]"
+      "company": "FUZOX는 일본 전국의 매장과 캐스트를 전 세계 고객에게 소개하는 플랫폼입니다. 게재 및 제휴 문의는 파트너 페이지를 통해 연락해 주세요.",
+      "terms": "FUZOX를 이용하면 거주 국가의 법령을 준수하고 법적 연령에 도달했음에 동의하는 것으로 간주합니다. 게재 정보는 각 매장에서 제공한 것으로 예고 없이 변경될 수 있으니 예약 시 매장에 직접 확인해 주세요. FUZOX는 고객과 매장 간 계약의 당사자가 아닙니다.",
+      "refunds": "이 버전에서는 포인트 구매 등 결제가 데모로 표시되며 실제 청구는 발생하지 않습니다. 실제 거래 시 환불은 구매 시 표시된 조건과 관련 법령에 따라 처리됩니다.",
+      "disclosures": "FUZOX는 각 매장이 제공하는 서비스를 소개하는 플랫폼입니다. 요금, 예약 가능 여부, 서비스 내용은 각 매장이 정하며 게재 정보와 다를 수 있습니다. 방문 전에 매장에 최종 확인을 부탁드립니다."
     },
     "backToToday": "오늘 출근으로 돌아가기",
     "home": "홈",
@@ -1615,7 +1615,7 @@ export const messages = {
     "gachaStock": "가챠 {count}",
     "profile": "프로필",
     "unavailableCast": "이 캐스트는 이용할 수 없습니다.",
-    "profileText": "[프로필 설명 문구]",
+    "profileText": "이 캐스트의 프로필, 출근 일정, 사진, 팬 다이어리를 확인하세요.",
     "languages": "언어",
     "english": "영어",
     "japanese": "일본어",
@@ -1654,12 +1654,12 @@ export const messages = {
     "outOfStock": "이 가챠는 매진되었습니다.",
     "lowBalance": "포인트가 부족합니다.",
     "selectCast": "캐스트 선택",
-    "prizeVideo": "[비디오 보상]",
-    "prizeCoupon": "[쿠폰 보상]",
+    "prizeVideo": "한정 영상",
+    "prizeCoupon": "할인 쿠폰",
     "buyPoints": "포인트 구매",
     "pointPack": "{count}포인트",
     "purchase": "구매",
-    "mockPurchase": "[데모 결제]",
+    "mockPurchase": "데모 결제이므로 실제 청구는 발생하지 않습니다.",
     "pointsAdded": "{count}포인트가 추가되었습니다.",
     "booking": "예약",
     "stepSelect": "선택",
@@ -1683,7 +1683,7 @@ export const messages = {
     "emptyMessages": "대화가 없습니다.",
     "messageInput": "메시지",
     "send": "보내기",
-    "demoReply": "[데모 답장] 메시지를 받았습니다.",
+    "demoReply": "메시지 감사합니다! 곧 답장 드릴게요.",
     "conversation": "{name}님과의 대화",
     "online": "온라인",
     "offline": "오프라인",
