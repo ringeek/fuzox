@@ -70,7 +70,8 @@ const bannerArt = {
   partner: "assets/site/banner-partner.webp",
 };
 
-function promo(type, { t, url }, style = "") {
+function promo(type, { t, url, lang }, style = "") {
+  if (type === "recruitment" && lang !== "ja") return "";
   const [title, body, destination] = bannerTypes[type];
   return `<a class="promo promo--${type} ${style}" href="${escape(url(destination))}" data-route>
     <span class="promo-copy"><strong>${t(title)}</strong><span>${t(body)}</span></span>
@@ -80,8 +81,9 @@ function promo(type, { t, url }, style = "") {
 }
 
 function carousel(context) {
-  const { feed, t } = context;
-  const banners = feed.banners.filter(({ type }) => Object.hasOwn(bannerTypes, type));
+  const { feed, t, lang } = context;
+  const banners = feed.banners.filter(({ type }) => Object.hasOwn(bannerTypes, type)
+    && (type !== "recruitment" || lang === "ja"));
   if (!banners.length) return "";
   return `<section class="banner-carousel" aria-label="${t("carousel")}">
     <div class="banner-track">${banners.map(({ type }) => promo(type, context)).join("")}</div>
