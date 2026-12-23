@@ -1,0 +1,47 @@
+/* FUZOX v14 — full-bleed generated banner artwork.
+   The promo picture becomes a full-banner background image; the real
+   (localized) copy stays on top over a legibility gradient. */
+.promo-picture {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: none;
+  opacity: 1;
+  z-index: 0;
+}
+.promo-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.promo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .82) 0%, rgba(255, 255, 255, .5) 44%, rgba(255, 255, 255, 0) 70%);
+}
+.promo--gacha::before,
+.promo--partner::before {
+  background: linear-gradient(90deg, rgba(14, 3, 10, .78) 0%, rgba(14, 3, 10, .45) 44%, rgba(14, 3, 10, 0) 70%);
+}
+.promo-copy,
+.promo-arrow {
+  z-index: 2;
+}
+.promo--gacha .promo-copy,
+.promo--partner .promo-copy {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .5);
+}
+.promo--regions .promo-copy,
+.promo--recruitment .promo-copy {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, .7);
+}
+/* The wide gacha artwork is also the gacha-page hero thumbnail:
+   frame it on the machine (right of center). */
+.gacha-hero-art {
+  object-position: 76% 50%;
+}
