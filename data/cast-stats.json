@@ -1,197 +1,882 @@
 {
-  "FX-001": {
-    "replyRate": 85,
-    "replyMinutes": 4,
-    "online": true
-  },
-  "FX-002": {
-    "replyRate": 92,
-    "replyMinutes": 9,
-    "online": true
-  },
-  "FX-003": {
-    "replyRate": 99,
-    "replyMinutes": 14,
-    "online": false
-  },
-  "FX-004": {
-    "replyRate": 90,
-    "replyMinutes": 19,
-    "online": false
-  },
-  "FX-005": {
-    "replyRate": 97,
-    "replyMinutes": 24,
-    "online": true
-  },
-  "FX-006": {
-    "replyRate": 88,
-    "replyMinutes": 29,
-    "online": true
-  },
-  "FX-007": {
-    "replyRate": 95,
-    "replyMinutes": 6,
-    "online": false
-  },
-  "FX-008": {
-    "replyRate": 86,
-    "replyMinutes": 11,
-    "online": false
-  },
-  "FX-009": {
-    "replyRate": 93,
-    "replyMinutes": 16,
-    "online": true
-  },
-  "FX-010": {
-    "replyRate": 100,
-    "replyMinutes": 21,
-    "online": true
-  },
-  "FX-011": {
-    "replyRate": 91,
-    "replyMinutes": 26,
-    "online": false
-  },
-  "FX-012": {
-    "replyRate": 98,
-    "replyMinutes": 31,
-    "online": false
-  },
-  "FX-013": {
-    "replyRate": 89,
-    "replyMinutes": 8,
-    "online": true
-  },
-  "FX-014": {
-    "replyRate": 96,
-    "replyMinutes": 13,
-    "online": true
-  },
-  "FX-015": {
-    "replyRate": 87,
-    "replyMinutes": 18,
-    "online": false
-  },
-  "FX-016": {
-    "replyRate": 94,
-    "replyMinutes": 23,
-    "online": false
-  },
-  "FX-017": {
-    "replyRate": 85,
-    "replyMinutes": 28,
-    "online": true
-  },
-  "FX-018": {
-    "replyRate": 92,
-    "replyMinutes": 5,
-    "online": true
-  },
-  "FX-019": {
-    "replyRate": 99,
-    "replyMinutes": 10,
-    "online": false
-  },
-  "FX-020": {
-    "replyRate": 90,
-    "replyMinutes": 15,
-    "online": false
-  },
-  "FX-021": {
-    "replyRate": 97,
-    "replyMinutes": 20,
-    "online": true
-  },
-  "FX-022": {
-    "replyRate": 88,
-    "replyMinutes": 25,
-    "online": true
-  },
-  "FX-023": {
-    "replyRate": 95,
-    "replyMinutes": 30,
-    "online": false
-  },
-  "FX-024": {
-    "replyRate": 86,
-    "replyMinutes": 7,
-    "online": false
-  },
-  "FX-025": {
-    "replyRate": 93,
-    "replyMinutes": 12,
-    "online": true
-  },
-  "FX-026": {
-    "replyRate": 100,
-    "replyMinutes": 17,
-    "online": true
-  },
-  "FX-027": {
-    "replyRate": 91,
-    "replyMinutes": 22,
-    "online": false
-  },
-  "FX-028": {
-    "replyRate": 98,
-    "replyMinutes": 27,
-    "online": false
-  },
-  "FX-029": {
-    "replyRate": 89,
-    "replyMinutes": 4,
-    "online": true
-  },
-  "FX-030": {
-    "replyRate": 96,
-    "replyMinutes": 9,
-    "online": true
-  },
-  "FX-031": {
-    "replyRate": 87,
-    "replyMinutes": 14,
-    "online": false
-  },
-  "FX-032": {
-    "replyRate": 94,
-    "replyMinutes": 19,
-    "online": false
-  },
-  "FX-033": {
-    "replyRate": 85,
-    "replyMinutes": 24,
-    "online": true
-  },
-  "FX-034": {
-    "replyRate": 92,
-    "replyMinutes": 29,
-    "online": true
-  },
-  "FX-035": {
-    "replyRate": 99,
-    "replyMinutes": 6,
-    "online": false
-  },
-  "FX-036": {
-    "replyRate": 90,
-    "replyMinutes": 11,
-    "online": false
-  },
-  "FX-037": {
-    "replyRate": 97,
-    "replyMinutes": 16,
-    "online": true
-  },
-  "FX-038": {
-    "replyRate": 88,
-    "replyMinutes": 21,
-    "online": true
-  },
-  "FX-039": {
-    "replyRate": 95,
-    "replyMinutes": 26,
-    "online": false
-  }
+ "FX-001": {
+  "replyRate": 85,
+  "replyMinutes": 4,
+  "online": true
+ },
+ "FX-002": {
+  "replyRate": 92,
+  "replyMinutes": 9,
+  "online": true
+ },
+ "FX-003": {
+  "replyRate": 99,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-004": {
+  "replyRate": 90,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-005": {
+  "replyRate": 97,
+  "replyMinutes": 24,
+  "online": true
+ },
+ "FX-006": {
+  "replyRate": 88,
+  "replyMinutes": 29,
+  "online": true
+ },
+ "FX-007": {
+  "replyRate": 95,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-008": {
+  "replyRate": 86,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-009": {
+  "replyRate": 93,
+  "replyMinutes": 16,
+  "online": true
+ },
+ "FX-010": {
+  "replyRate": 100,
+  "replyMinutes": 21,
+  "online": true
+ },
+ "FX-011": {
+  "replyRate": 91,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-012": {
+  "replyRate": 98,
+  "replyMinutes": 31,
+  "online": false
+ },
+ "FX-013": {
+  "replyRate": 89,
+  "replyMinutes": 8,
+  "online": true
+ },
+ "FX-014": {
+  "replyRate": 96,
+  "replyMinutes": 13,
+  "online": true
+ },
+ "FX-015": {
+  "replyRate": 87,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-016": {
+  "replyRate": 94,
+  "replyMinutes": 23,
+  "online": false
+ },
+ "FX-017": {
+  "replyRate": 85,
+  "replyMinutes": 28,
+  "online": true
+ },
+ "FX-018": {
+  "replyRate": 92,
+  "replyMinutes": 5,
+  "online": true
+ },
+ "FX-019": {
+  "replyRate": 99,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-020": {
+  "replyRate": 90,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-021": {
+  "replyRate": 97,
+  "replyMinutes": 20,
+  "online": true
+ },
+ "FX-022": {
+  "replyRate": 88,
+  "replyMinutes": 25,
+  "online": true
+ },
+ "FX-023": {
+  "replyRate": 95,
+  "replyMinutes": 30,
+  "online": false
+ },
+ "FX-024": {
+  "replyRate": 86,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-025": {
+  "replyRate": 93,
+  "replyMinutes": 12,
+  "online": true
+ },
+ "FX-026": {
+  "replyRate": 100,
+  "replyMinutes": 17,
+  "online": true
+ },
+ "FX-027": {
+  "replyRate": 91,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-028": {
+  "replyRate": 98,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-029": {
+  "replyRate": 89,
+  "replyMinutes": 4,
+  "online": true
+ },
+ "FX-030": {
+  "replyRate": 96,
+  "replyMinutes": 9,
+  "online": true
+ },
+ "FX-031": {
+  "replyRate": 87,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-032": {
+  "replyRate": 94,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-033": {
+  "replyRate": 85,
+  "replyMinutes": 24,
+  "online": true
+ },
+ "FX-034": {
+  "replyRate": 92,
+  "replyMinutes": 29,
+  "online": true
+ },
+ "FX-035": {
+  "replyRate": 99,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-036": {
+  "replyRate": 90,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-037": {
+  "replyRate": 97,
+  "replyMinutes": 16,
+  "online": true
+ },
+ "FX-038": {
+  "replyRate": 88,
+  "replyMinutes": 21,
+  "online": true
+ },
+ "FX-039": {
+  "replyRate": 95,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-040": {
+  "replyRate": 88,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-041": {
+  "replyRate": 91,
+  "replyMinutes": 12,
+  "online": true
+ },
+ "FX-042": {
+  "replyRate": 94,
+  "replyMinutes": 19,
+  "online": true
+ },
+ "FX-043": {
+  "replyRate": 97,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-044": {
+  "replyRate": 88,
+  "replyMinutes": 8,
+  "online": false
+ },
+ "FX-045": {
+  "replyRate": 91,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-046": {
+  "replyRate": 94,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-047": {
+  "replyRate": 97,
+  "replyMinutes": 29,
+  "online": false
+ },
+ "FX-048": {
+  "replyRate": 88,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-049": {
+  "replyRate": 91,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-050": {
+  "replyRate": 94,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-051": {
+  "replyRate": 97,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-052": {
+  "replyRate": 88,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-053": {
+  "replyRate": 91,
+  "replyMinutes": 21,
+  "online": false
+ },
+ "FX-054": {
+  "replyRate": 94,
+  "replyMinutes": 28,
+  "online": false
+ },
+ "FX-055": {
+  "replyRate": 97,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-056": {
+  "replyRate": 88,
+  "replyMinutes": 17,
+  "online": false
+ },
+ "FX-057": {
+  "replyRate": 91,
+  "replyMinutes": 24,
+  "online": false
+ },
+ "FX-058": {
+  "replyRate": 94,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-059": {
+  "replyRate": 97,
+  "replyMinutes": 13,
+  "online": false
+ },
+ "FX-060": {
+  "replyRate": 88,
+  "replyMinutes": 20,
+  "online": false
+ },
+ "FX-061": {
+  "replyRate": 91,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-062": {
+  "replyRate": 94,
+  "replyMinutes": 9,
+  "online": false
+ },
+ "FX-063": {
+  "replyRate": 97,
+  "replyMinutes": 16,
+  "online": false
+ },
+ "FX-064": {
+  "replyRate": 88,
+  "replyMinutes": 23,
+  "online": false
+ },
+ "FX-065": {
+  "replyRate": 91,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-066": {
+  "replyRate": 94,
+  "replyMinutes": 12,
+  "online": false
+ },
+ "FX-067": {
+  "replyRate": 97,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-068": {
+  "replyRate": 88,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-069": {
+  "replyRate": 91,
+  "replyMinutes": 8,
+  "online": false
+ },
+ "FX-070": {
+  "replyRate": 94,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-071": {
+  "replyRate": 97,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-072": {
+  "replyRate": 88,
+  "replyMinutes": 29,
+  "online": false
+ },
+ "FX-073": {
+  "replyRate": 91,
+  "replyMinutes": 11,
+  "online": true
+ },
+ "FX-074": {
+  "replyRate": 94,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-075": {
+  "replyRate": 97,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-076": {
+  "replyRate": 88,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-077": {
+  "replyRate": 91,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-078": {
+  "replyRate": 94,
+  "replyMinutes": 21,
+  "online": false
+ },
+ "FX-079": {
+  "replyRate": 97,
+  "replyMinutes": 28,
+  "online": true
+ },
+ "FX-080": {
+  "replyRate": 88,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-081": {
+  "replyRate": 91,
+  "replyMinutes": 17,
+  "online": false
+ },
+ "FX-082": {
+  "replyRate": 94,
+  "replyMinutes": 24,
+  "online": false
+ },
+ "FX-083": {
+  "replyRate": 97,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-084": {
+  "replyRate": 88,
+  "replyMinutes": 13,
+  "online": false
+ },
+ "FX-085": {
+  "replyRate": 91,
+  "replyMinutes": 20,
+  "online": false
+ },
+ "FX-086": {
+  "replyRate": 94,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-087": {
+  "replyRate": 97,
+  "replyMinutes": 9,
+  "online": false
+ },
+ "FX-088": {
+  "replyRate": 88,
+  "replyMinutes": 16,
+  "online": false
+ },
+ "FX-089": {
+  "replyRate": 91,
+  "replyMinutes": 23,
+  "online": true
+ },
+ "FX-090": {
+  "replyRate": 94,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-091": {
+  "replyRate": 97,
+  "replyMinutes": 12,
+  "online": false
+ },
+ "FX-092": {
+  "replyRate": 88,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-093": {
+  "replyRate": 91,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-094": {
+  "replyRate": 94,
+  "replyMinutes": 8,
+  "online": false
+ },
+ "FX-095": {
+  "replyRate": 97,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-096": {
+  "replyRate": 88,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-097": {
+  "replyRate": 91,
+  "replyMinutes": 29,
+  "online": false
+ },
+ "FX-098": {
+  "replyRate": 94,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-099": {
+  "replyRate": 97,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-100": {
+  "replyRate": 88,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-101": {
+  "replyRate": 91,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-102": {
+  "replyRate": 94,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-103": {
+  "replyRate": 97,
+  "replyMinutes": 21,
+  "online": false
+ },
+ "FX-104": {
+  "replyRate": 88,
+  "replyMinutes": 28,
+  "online": false
+ },
+ "FX-105": {
+  "replyRate": 91,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-106": {
+  "replyRate": 94,
+  "replyMinutes": 17,
+  "online": false
+ },
+ "FX-107": {
+  "replyRate": 97,
+  "replyMinutes": 24,
+  "online": false
+ },
+ "FX-108": {
+  "replyRate": 88,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-109": {
+  "replyRate": 91,
+  "replyMinutes": 13,
+  "online": false
+ },
+ "FX-110": {
+  "replyRate": 94,
+  "replyMinutes": 20,
+  "online": false
+ },
+ "FX-111": {
+  "replyRate": 97,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-112": {
+  "replyRate": 88,
+  "replyMinutes": 9,
+  "online": false
+ },
+ "FX-113": {
+  "replyRate": 91,
+  "replyMinutes": 16,
+  "online": false
+ },
+ "FX-114": {
+  "replyRate": 94,
+  "replyMinutes": 23,
+  "online": false
+ },
+ "FX-115": {
+  "replyRate": 97,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-116": {
+  "replyRate": 88,
+  "replyMinutes": 12,
+  "online": false
+ },
+ "FX-117": {
+  "replyRate": 91,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-118": {
+  "replyRate": 94,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-119": {
+  "replyRate": 97,
+  "replyMinutes": 8,
+  "online": true
+ },
+ "FX-120": {
+  "replyRate": 88,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-121": {
+  "replyRate": 91,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-122": {
+  "replyRate": 94,
+  "replyMinutes": 29,
+  "online": true
+ },
+ "FX-123": {
+  "replyRate": 97,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-124": {
+  "replyRate": 88,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-125": {
+  "replyRate": 91,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-126": {
+  "replyRate": 94,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-127": {
+  "replyRate": 97,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-128": {
+  "replyRate": 88,
+  "replyMinutes": 21,
+  "online": false
+ },
+ "FX-129": {
+  "replyRate": 91,
+  "replyMinutes": 28,
+  "online": false
+ },
+ "FX-130": {
+  "replyRate": 94,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-131": {
+  "replyRate": 97,
+  "replyMinutes": 17,
+  "online": false
+ },
+ "FX-132": {
+  "replyRate": 88,
+  "replyMinutes": 24,
+  "online": false
+ },
+ "FX-133": {
+  "replyRate": 91,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-134": {
+  "replyRate": 94,
+  "replyMinutes": 13,
+  "online": false
+ },
+ "FX-135": {
+  "replyRate": 97,
+  "replyMinutes": 20,
+  "online": false
+ },
+ "FX-136": {
+  "replyRate": 88,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-137": {
+  "replyRate": 91,
+  "replyMinutes": 9,
+  "online": false
+ },
+ "FX-138": {
+  "replyRate": 94,
+  "replyMinutes": 16,
+  "online": false
+ },
+ "FX-139": {
+  "replyRate": 97,
+  "replyMinutes": 23,
+  "online": false
+ },
+ "FX-140": {
+  "replyRate": 88,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-141": {
+  "replyRate": 91,
+  "replyMinutes": 12,
+  "online": false
+ },
+ "FX-142": {
+  "replyRate": 94,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-143": {
+  "replyRate": 97,
+  "replyMinutes": 26,
+  "online": true
+ },
+ "FX-144": {
+  "replyRate": 88,
+  "replyMinutes": 8,
+  "online": false
+ },
+ "FX-145": {
+  "replyRate": 91,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-146": {
+  "replyRate": 94,
+  "replyMinutes": 22,
+  "online": false
+ },
+ "FX-147": {
+  "replyRate": 97,
+  "replyMinutes": 29,
+  "online": false
+ },
+ "FX-148": {
+  "replyRate": 88,
+  "replyMinutes": 11,
+  "online": false
+ },
+ "FX-149": {
+  "replyRate": 91,
+  "replyMinutes": 18,
+  "online": false
+ },
+ "FX-150": {
+  "replyRate": 94,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-151": {
+  "replyRate": 97,
+  "replyMinutes": 7,
+  "online": false
+ },
+ "FX-152": {
+  "replyRate": 88,
+  "replyMinutes": 14,
+  "online": false
+ },
+ "FX-153": {
+  "replyRate": 91,
+  "replyMinutes": 21,
+  "online": false
+ },
+ "FX-154": {
+  "replyRate": 94,
+  "replyMinutes": 28,
+  "online": false
+ },
+ "FX-155": {
+  "replyRate": 97,
+  "replyMinutes": 10,
+  "online": false
+ },
+ "FX-156": {
+  "replyRate": 88,
+  "replyMinutes": 17,
+  "online": false
+ },
+ "FX-157": {
+  "replyRate": 91,
+  "replyMinutes": 24,
+  "online": false
+ },
+ "FX-158": {
+  "replyRate": 94,
+  "replyMinutes": 6,
+  "online": false
+ },
+ "FX-159": {
+  "replyRate": 97,
+  "replyMinutes": 13,
+  "online": false
+ },
+ "FX-160": {
+  "replyRate": 88,
+  "replyMinutes": 20,
+  "online": false
+ },
+ "FX-161": {
+  "replyRate": 91,
+  "replyMinutes": 27,
+  "online": false
+ },
+ "FX-162": {
+  "replyRate": 94,
+  "replyMinutes": 9,
+  "online": false
+ },
+ "FX-163": {
+  "replyRate": 97,
+  "replyMinutes": 16,
+  "online": false
+ },
+ "FX-164": {
+  "replyRate": 88,
+  "replyMinutes": 23,
+  "online": false
+ },
+ "FX-165": {
+  "replyRate": 91,
+  "replyMinutes": 5,
+  "online": false
+ },
+ "FX-166": {
+  "replyRate": 94,
+  "replyMinutes": 12,
+  "online": false
+ },
+ "FX-167": {
+  "replyRate": 97,
+  "replyMinutes": 19,
+  "online": false
+ },
+ "FX-168": {
+  "replyRate": 88,
+  "replyMinutes": 26,
+  "online": false
+ },
+ "FX-169": {
+  "replyRate": 91,
+  "replyMinutes": 8,
+  "online": true
+ },
+ "FX-170": {
+  "replyRate": 94,
+  "replyMinutes": 15,
+  "online": false
+ },
+ "FX-171": {
+  "replyRate": 97,
+  "replyMinutes": 22,
+  "online": true
+ },
+ "FX-172": {
+  "replyRate": 88,
+  "replyMinutes": 29,
+  "online": false
+ },
+ "FX-173": {
+  "replyRate": 91,
+  "replyMinutes": 11,
+  "online": true
+ },
+ "FX-174": {
+  "replyRate": 94,
+  "replyMinutes": 18,
+  "online": true
+ },
+ "FX-175": {
+  "replyRate": 97,
+  "replyMinutes": 25,
+  "online": false
+ },
+ "FX-176": {
+  "replyRate": 88,
+  "replyMinutes": 7,
+  "online": true
+ }
 }

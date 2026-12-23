@@ -1,6 +1,7 @@
 import { clipStrip, clipWall } from "./clips.js";
 import { dateLabel, escape, icon, pageTitle, personName, photo } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
+import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
@@ -162,7 +163,7 @@ function home(context) {
 }
 
 function secondary(context) {
-  const { t, feed, view, lang, members, url } = context;
+  const { t, feed, view } = context;
   if (view === "recruitment" || view === "partner") {
     return `<main id="main" class="container content-page narrow-page">
       ${pageTitle(t(view))}<div class="panel"><p>${t(bannerTypes[view][1])}</p></div></main>`;
@@ -174,14 +175,7 @@ function secondary(context) {
   if (view === "ranking") {
     return rankingPage(context);
   }
-  const posts = members.slice(0, 8).map((member) => {
-    const post = member.media.posts[0];
-    return `<a class="goods-tile" href="${escape(url("detail", { cast: member.id }))}" data-route>
-      ${photo({ src: post?.thumbnail, alt: t("photoAlt", { name: personName(member, lang) }), label: t(post?.type ?? "photo"), shape: "square" })}
-      <span class="goods-copy"><strong>${escape(personName(member, lang))}</strong></span></a>`;
-  });
-  return `<main id="main" class="container content-page feed-container">${pageTitle(t("diary"))}
-    <div class="goods-grid">${posts.join("")}</div></main>`;
+  return diaryPage(context);
 }
 
 export function feedPage(context) {

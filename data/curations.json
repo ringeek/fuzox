@@ -1,205 +1,223 @@
 {
-  "tokyo": {
-    "intro": {
-      "en": "[Prefecture introduction placeholder]",
-      "ja": "［都道府県の紹介・キュレーション仮文言］"
-    },
-    "districts": [
-      {
-        "id": "shinjuku",
-        "name": {
-          "en": "Shinjuku",
-          "ja": "新宿区"
-        },
-        "cast": [
-          "FX-001",
-          "FX-007",
-          "FX-013",
-          "FX-019",
-          "FX-025",
-          "FX-031"
-        ],
-        "shops": [
-          "tokyo-t1"
-        ]
-      },
-      {
-        "id": "shibuya",
-        "name": {
-          "en": "Shibuya",
-          "ja": "渋谷区"
-        },
-        "cast": [
-          "FX-003",
-          "FX-009",
-          "FX-015",
-          "FX-021",
-          "FX-027",
-          "FX-033"
-        ],
-        "shops": [
-          "tokyo-t2"
-        ]
-      },
-      {
-        "id": "ueno",
-        "name": {
-          "en": "Ueno Station",
-          "ja": "上野駅"
-        },
-        "cast": [
-          "FX-006",
-          "FX-012",
-          "FX-018",
-          "FX-024",
-          "FX-030",
-          "FX-036"
-        ],
-        "shops": [
-          "tokyo-t3"
-        ]
-      }
-    ]
+ "tokyo": {
+  "intro": {
+   "en": "[Prefecture introduction placeholder]",
+   "ja": "［都道府県の紹介・キュレーション仮文言］"
   },
-  "osaka": {
-    "intro": {
-      "en": "[Prefecture introduction placeholder]",
-      "ja": "［都道府県の紹介・キュレーション仮文言］"
+  "districts": [
+   {
+    "id": "shinjuku",
+    "name": {
+     "en": "Shinjuku",
+     "ja": "新宿区"
     },
-    "districts": [
-      {
-        "id": "kita",
-        "name": {
-          "en": "Kita",
-          "ja": "北区"
-        },
-        "cast": [
-          "FX-002",
-          "FX-011",
-          "FX-020",
-          "FX-029"
-        ],
-        "shops": [
-          "osaka-o1"
-        ]
-      },
-      {
-        "id": "namba",
-        "name": {
-          "en": "Namba Station",
-          "ja": "なんば駅"
-        },
-        "cast": [
-          "FX-005",
-          "FX-014",
-          "FX-023",
-          "FX-032"
-        ],
-        "shops": [
-          "osaka-o2"
-        ]
-      },
-      {
-        "id": "tennoji",
-        "name": {
-          "en": "Tennoji",
-          "ja": "天王寺区"
-        },
-        "cast": [
-          "FX-008",
-          "FX-017",
-          "FX-026",
-          "FX-035"
-        ],
-        "shops": [
-          "osaka-o3"
-        ]
-      }
+    "cast": [
+     "FX-001",
+     "FX-007",
+     "FX-013",
+     "FX-019",
+     "FX-025",
+     "FX-031"
+    ],
+    "shops": [
+     "tokyo-t1"
     ]
+   },
+   {
+    "id": "shibuya",
+    "name": {
+     "en": "Shibuya",
+     "ja": "渋谷区"
+    },
+    "cast": [
+     "FX-003",
+     "FX-009",
+     "FX-015",
+     "FX-021",
+     "FX-027",
+     "FX-033"
+    ],
+    "shops": [
+     "tokyo-t2"
+    ]
+   },
+   {
+    "id": "ueno",
+    "name": {
+     "en": "Ueno Station",
+     "ja": "上野駅"
+    },
+    "cast": [
+     "FX-006",
+     "FX-012",
+     "FX-018",
+     "FX-024",
+     "FX-030",
+     "FX-036"
+    ],
+    "shops": [
+     "tokyo-t3"
+    ]
+   }
+  ]
+ },
+ "osaka": {
+  "intro": {
+   "en": "[Prefecture introduction placeholder]",
+   "ja": "［都道府県の紹介・キュレーション仮文言］"
   },
-  "akita": {
-    "intro": {
-      "en": "[Prefecture introduction placeholder]",
-      "ja": "［都道府県の紹介・キュレーション仮文言］"
+  "districts": [
+   {
+    "id": "kita",
+    "name": {
+     "en": "Kita",
+     "ja": "北区"
     },
-    "districts": [
-      {
-        "id": "akita-city",
-        "name": {
-          "en": "Akita City",
-          "ja": "秋田市"
-        },
-        "cast": [
-          "FX-037"
-        ],
-        "shops": [
-          "akita-a1"
-        ]
-      },
-      {
-        "id": "akita-station",
-        "name": {
-          "en": "Akita Station",
-          "ja": "秋田駅"
-        },
-        "cast": [
-          "FX-038"
-        ],
-        "shops": [
-          "akita-a2"
-        ]
-      },
-      {
-        "id": "yokote",
-        "name": {
-          "en": "Yokote",
-          "ja": "横手市"
-        },
-        "cast": [
-          "FX-039"
-        ],
-        "shops": [
-          "akita-a3"
-        ]
-      }
+    "cast": [
+     "FX-002",
+     "FX-011",
+     "FX-020",
+     "FX-029"
+    ],
+    "shops": [
+     "osaka-o1"
     ]
+   },
+   {
+    "id": "namba",
+    "name": {
+     "en": "Namba Station",
+     "ja": "なんば駅"
+    },
+    "cast": [
+     "FX-005",
+     "FX-014",
+     "FX-023",
+     "FX-032"
+    ],
+    "shops": [
+     "osaka-o2"
+    ]
+   },
+   {
+    "id": "tennoji",
+    "name": {
+     "en": "Tennoji",
+     "ja": "天王寺区"
+    },
+    "cast": [
+     "FX-008",
+     "FX-017",
+     "FX-026",
+     "FX-035"
+    ],
+    "shops": [
+     "osaka-o3"
+    ]
+   },
+   {
+    "id": "nippombashi",
+    "name": {
+     "en": "Nippombashi",
+     "ja": "日本橋"
+    },
+    "cast": [
+     "FX-040",
+     "FX-041",
+     "FX-042",
+     "FX-043",
+     "FX-044",
+     "FX-045"
+    ],
+    "shops": [
+     "osaka-aiconnect"
+    ]
+   }
+  ]
+ },
+ "akita": {
+  "intro": {
+   "en": "[Prefecture introduction placeholder]",
+   "ja": "［都道府県の紹介・キュレーション仮文言］"
   },
-  "kyoto": {
-    "intro": {
-      "en": "[Prefecture introduction placeholder]",
-      "ja": "［都道府県の紹介・キュレーション仮文言］"
+  "districts": [
+   {
+    "id": "akita-city",
+    "name": {
+     "en": "Akita City",
+     "ja": "秋田市"
     },
-    "districts": [
-      {
-        "id": "shimogyo",
-        "name": {
-          "en": "Shimogyo",
-          "ja": "下京区"
-        },
-        "cast": [
-          "FX-004",
-          "FX-016",
-          "FX-028"
-        ],
-        "shops": [
-          "kyoto-k1"
-        ]
-      },
-      {
-        "id": "gion",
-        "name": {
-          "en": "Gion-shijo Station",
-          "ja": "祇園四条駅"
-        },
-        "cast": [
-          "FX-010",
-          "FX-022",
-          "FX-034"
-        ],
-        "shops": [
-          "kyoto-k2"
-        ]
-      }
+    "cast": [
+     "FX-037"
+    ],
+    "shops": [
+     "akita-a1"
     ]
-  }
+   },
+   {
+    "id": "akita-station",
+    "name": {
+     "en": "Akita Station",
+     "ja": "秋田駅"
+    },
+    "cast": [
+     "FX-038"
+    ],
+    "shops": [
+     "akita-a2"
+    ]
+   },
+   {
+    "id": "yokote",
+    "name": {
+     "en": "Yokote",
+     "ja": "横手市"
+    },
+    "cast": [
+     "FX-039"
+    ],
+    "shops": [
+     "akita-a3"
+    ]
+   }
+  ]
+ },
+ "kyoto": {
+  "intro": {
+   "en": "[Prefecture introduction placeholder]",
+   "ja": "［都道府県の紹介・キュレーション仮文言］"
+  },
+  "districts": [
+   {
+    "id": "shimogyo",
+    "name": {
+     "en": "Shimogyo",
+     "ja": "下京区"
+    },
+    "cast": [
+     "FX-004",
+     "FX-016",
+     "FX-028"
+    ],
+    "shops": [
+     "kyoto-k1"
+    ]
+   },
+   {
+    "id": "gion",
+    "name": {
+     "en": "Gion-shijo Station",
+     "ja": "祇園四条駅"
+    },
+    "cast": [
+     "FX-010",
+     "FX-022",
+     "FX-034"
+    ],
+    "shops": [
+     "kyoto-k2"
+    ]
+   }
+  ]
+ }
 }

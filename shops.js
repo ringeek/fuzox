@@ -65,7 +65,11 @@ function shopDetail(context) {
     <nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}">${breadcrumb.map(([href, value]) =>
       `<a href="${escape(href)}" class="back-link" data-route>${escape(value)}</a>`).join("")}</nav>
     <div class="shop-overview">
-      ${photo({ src: entry.photos[0], label: t("photo"), alt: title, shape: "wide", loading: "eager" })}
+      <div class="shop-photos" aria-label="${t("photos")}">
+        ${(entry.photos.length ? entry.photos : [null]).map((src, index) =>
+          photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 1 }),
+            shape: "wide", loading: index === 0 ? "eager" : "lazy" })).join("")}
+      </div>
       <section class="panel shop-profile">
         ${pageTitle(title)}
         <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
@@ -76,7 +80,8 @@ function shopDetail(context) {
       </section>
     </div>
     <section class="region-list shop-cast">
-      <h2>${t("shopCast")} <span class="directory-count">${t("onDutyCount", { count: onDuty })}</span></h2>
+      <h2>${t("shopCast")} <span class="directory-count shop-cast-count">${t("countCast", { count: cast.length })}</span>
+        <span class="directory-count">${t("onDutyCount", { count: onDuty })}</span></h2>
       ${cast.length ? `<ul class="cast-grid">${cast.map(({ member, shift }) =>
         castCard(member, shift, { ...context, bookingAlways: true, showDuty: true })).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalCast")}</p>`}

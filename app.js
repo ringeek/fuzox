@@ -305,13 +305,13 @@ async function loadData(focus = false) {
   loading = true;
   loadError = false;
   try {
-    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns] = await Promise.all(
-      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns"].map(async (name) => {
+    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary] = await Promise.all(
+      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns", "diary"].map(async (name) => {
         const response = await fetch(assetURL(`data/${name}.json`));
         if (!response.ok) throw new Error(`Unavailable data: ${name}`);
         return response.json();
       }));
-    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns };
+    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary };
   } catch {
     loadError = true;
   } finally {
