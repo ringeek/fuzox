@@ -1,0 +1,130 @@
+/* FUZOX 店舗管理画面 — 一般向けサイトとは分けた管理用デザイン */
+:root {
+  --adm-bg: #f2f0f5;
+  --adm-panel: #ffffff;
+  --adm-ink: #241b2e;
+  --adm-muted: #7a7186;
+  --adm-line: #e3dde9;
+  --adm-side: #171221;
+  --adm-side-ink: #cfc6dd;
+  --adm-accent: #d6336c;
+  --adm-accent-soft: #fdeef3;
+  --adm-gold: #b8860b;
+  --adm-ok: #1e9e62;
+  --adm-radius: 10px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--adm-bg);
+  color: var(--adm-ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+a { color: var(--adm-accent); }
+button, input, select, textarea { font: inherit; }
+.admin-boot { padding: 40px; text-align: center; color: var(--adm-muted); }
+
+/* ---------- ログイン ---------- */
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: linear-gradient(160deg, #171221 0%, #2b1a33 60%, #40203a 100%);
+}
+.login-card {
+  width: min(420px, 100%); background: var(--adm-panel); border-radius: 14px;
+  padding: 28px 26px; box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+.login-card h1 { font-size: 20px; margin: 0 0 4px; }
+.login-card .login-sub { color: var(--adm-muted); margin: 0 0 18px; font-size: 13px; }
+.login-badge {
+  display: inline-block; background: var(--adm-side); color: #fff; font-size: 11px;
+  padding: 2px 8px; border-radius: 999px; letter-spacing: .08em; margin-bottom: 10px;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 9px 10px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fff;
+}
+.field textarea { min-height: 84px; resize: vertical; }
+.field .hint { font-size: 12px; color: var(--adm-muted); margin-top: 4px; }
+.btn {
+  display: inline-block; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer;
+  background: var(--adm-accent); color: #fff; font-weight: 700;
+}
+.btn.sub { background: #efeaf4; color: var(--adm-ink); }
+.btn.ghost { background: transparent; color: var(--adm-side-ink); border: 1px solid #3a3049; }
+.btn:disabled { opacity: .5; cursor: default; }
+.login-note { font-size: 12px; color: var(--adm-muted); margin-top: 14px; }
+
+/* ---------- レイアウト ---------- */
+.admin-shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 218px; flex: 0 0 218px; background: var(--adm-side); color: var(--adm-side-ink);
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+}
+.sidebar .brand { padding: 18px 16px 12px; color: #fff; }
+.sidebar .brand strong { font-size: 17px; letter-spacing: .04em; }
+.sidebar .brand span { display: block; font-size: 11px; color: var(--adm-side-ink); margin-top: 2px; }
+.sidebar nav { padding: 6px 10px; display: flex; flex-direction: column; gap: 2px; }
+.sidebar nav button {
+  text-align: left; background: transparent; border: 0; color: var(--adm-side-ink);
+  padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.sidebar nav button:hover { background: #241a33; color: #fff; }
+.sidebar nav button.active { background: var(--adm-accent); color: #fff; font-weight: 700; }
+.sidebar .side-foot { margin-top: auto; padding: 14px 16px; font-size: 12px; border-top: 1px solid #2b2138; }
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  background: var(--adm-panel); border-bottom: 1px solid var(--adm-line);
+  padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 5;
+}
+.topbar .shop-name { font-size: 16px; font-weight: 800; }
+.topbar .spacer { flex: 1; }
+.topbar select { padding: 7px 8px; border: 1px solid var(--adm-line); border-radius: 8px; }
+.content { padding: 20px; max-width: 1080px; width: 100%; margin: 0 auto; }
+.content h2 { font-size: 18px; margin: 4px 0 14px; }
+.content h3 { font-size: 15px; margin: 20px 0 10px; }
+
+/* ---------- カード・表 ---------- */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat-card { background: var(--adm-panel); border: 1px solid var(--adm-line); border-radius: var(--adm-radius); padding: 14px; }
+.stat-card .num { font-size: 26px; font-weight: 800; line-height: 1.1; }
+.stat-card .lbl { color: var(--adm-muted); font-size: 12px; margin-top: 2px; }
+.panel { background: var(--adm-panel); border: 1px solid var(--adm-line); border-radius: var(--adm-radius); padding: 16px; margin-bottom: 16px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.cast-chip { display: flex; align-items: center; gap: 10px; background: #faf8fc; border: 1px solid var(--adm-line); border-radius: 999px; padding: 5px 14px 5px 5px; }
+.cast-chip img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ddd; }
+.cast-chip .nm { font-weight: 700; }
+.cast-chip .tm { color: var(--adm-muted); font-size: 12px; }
+table.list { width: 100%; border-collapse: collapse; }
+table.list th, table.list td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--adm-line); vertical-align: top; }
+table.list th { font-size: 12px; color: var(--adm-muted); }
+.cast-cell { display: flex; gap: 10px; align-items: center; }
+.cast-cell img { width: 46px; height: 58px; object-fit: cover; border-radius: 6px; background: #ddd; }
+.review-item { border-bottom: 1px solid var(--adm-line); padding: 12px 0; }
+.review-item:last-child { border-bottom: 0; }
+.review-item .meta { color: var(--adm-muted); font-size: 12px; }
+.review-item .score { color: var(--adm-gold); font-weight: 800; }
+.badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--adm-accent-soft); color: var(--adm-accent); font-weight: 700; }
+.badge.gray { background: #efeaf4; color: var(--adm-muted); }
+.badge.ok { background: #e5f6ee; color: var(--adm-ok); }
+.empty { color: var(--adm-muted); padding: 18px; text-align: center; }
+.notice { background: #fff8e1; border: 1px solid #f0dfa0; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.saved-flash { color: var(--adm-ok); font-weight: 700; font-size: 13px; margin-left: 10px; }
+.switch { position: relative; width: 44px; height: 24px; flex: 0 0 44px; }
+.switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; }
+.switch .track { position: absolute; inset: 0; background: #cfc6dd; border-radius: 999px; pointer-events: none; transition: .15s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: .15s; }
+.switch input:checked + .track { background: var(--adm-ok); }
+.switch input:checked + .track::after { left: 23px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-grid .wide { grid-column: 1 / -1; }
+@media (max-width: 760px) {
+  .admin-shell { flex-direction: column; }
+  .sidebar { width: 100%; flex: none; height: auto; position: static; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .form-grid { grid-template-columns: 1fr; }
+  .content { padding: 14px; }
+}
