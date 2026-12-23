@@ -62,7 +62,7 @@ function castReviews(context) {
   const shown = [...items].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
   return `<section class="panel cast-reviews"><h2>${t("castReviews")}</h2>
     <ol class="shop-reviews-list">${shown.map((entry) => `<li><article>
-      <div class="shop-review-meta"><strong>${escape(entry.reviewer)}</strong>
+      <div class="shop-review-meta"><strong>${escape(trField(entry, "reviewer", lang))}</strong>
         <time datetime="${escape(entry.date.replaceAll("/", "-"))}">${escape(entry.date)}</time>
         <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
       ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
@@ -92,7 +92,7 @@ function detail(context) {
         </div>
         ${profile(member, context)}
         ${member.qa?.length ? `<section class="panel cast-qa"><h2>${t("castQa")}</h2><dl>
-          ${member.qa.map(({ q, a }) => `<div><dt>${escape(q)}</dt><dd>${escape(a)}</dd></div>`).join("")}
+          ${member.qa.map((item) => `<div><dt>${escape(trField(item, "q", lang))}</dt><dd>${escape(trField(item, "a", lang))}</dd></div>`).join("")}
         </dl></section>` : ""}
         <section class="panel"><h2>${t("schedule")}</h2>
           <table class="price-table"><tbody>${nextDates(day).map((date) => {

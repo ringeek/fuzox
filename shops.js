@@ -2,7 +2,7 @@ import { buttonLink, currency, escape, pageTitle, personName, photo, photoSource
 import { diaryFeed } from "./diary.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
-import { trField } from "./i18n.js";
+import { areaLabel, optionLabel, trField } from "./i18n.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -116,12 +116,12 @@ function shopReviews(reviews, context) {
   const items = [...reviews.items].sort((a, b) => b.date.localeCompare(a.date));
   const list = (entries) => `<ol class="shop-reviews-list">${entries.map((entry) =>
     `<li><article>
-      <div class="shop-review-meta"><strong>${escape(entry.reviewer)}</strong>
+      <div class="shop-review-meta"><strong>${escape(trField(entry, "reviewer", lang))}</strong>
         ${entry.reviewerAge ? `<span>${escape(entry.reviewerAge)}</span>` : ""}
         <time datetime="${escape(entry.date.replaceAll("/", "-"))}">${escape(entry.date)}</time>
         <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
       ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
-      ${entry.castName || entry.usage ? `<p class="muted">${[entry.castName, entry.usage].filter(Boolean).map(escape).join(" · ")}</p>` : ""}
+      ${entry.castName || entry.usage ? `<p class="muted">${[trField(entry, "castName", lang), trField(entry, "usage", lang)].filter(Boolean).map(escape).join(" · ")}</p>` : ""}
       <p class="shop-prose">${escape(trField(entry, "body", lang))}</p>
     </article></li>`).join("")}</ol>`;
   return `<section class="panel shop-reviews"><h2>${t("shopReviews")}</h2>
@@ -195,7 +195,7 @@ function shopFees(shop, context) {
   if (!shop.fees?.length) return "";
   return `<section class="panel shop-fees"><h2>${t("shopFees")}</h2><table class="price-table"><tbody>
     ${shop.fees.map(({ label, value }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
-      <td>${escape(value)}</td></tr>`).join("")}</tbody></table></section>`;
+      <td>${escape(localLabel(value, lang))}</td></tr>`).join("")}</tbody></table></section>`;
 }
 
 function shopOptions(shop, context) {
@@ -205,7 +205,7 @@ function shopOptions(shop, context) {
   return `<section class="panel shop-options"><h2>${t("shopOptions")}</h2>
     ${shop.options.map(({ price, items }) => `<div class="option-tier">
       <h3>${currency(price, lang)}</h3>
-      <ul class="cast-tags">${items.map((item) => `<li>${escape(item)}</li>`).join("")}</ul>
+      <ul class="cast-tags">${items.map((item) => `<li>${escape(optionLabel(item, lang))}</li>`).join("")}</ul>
     </div>`).join("")}
     ${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>`;
 }
@@ -216,27 +216,27 @@ function shopTravel(shop, context) {
   if (!shop.travel?.length && !note) return "";
   return `<section class="panel shop-travel"><h2>${t("shopTravel")}</h2>${shop.travel?.length ? `<table class="price-table"><tbody>
     ${shop.travel.map(({ price, areas }) => `<tr><th scope="row">${currency(price, lang)}</th>
-      <td>${areas.map(escape).join("、")}</td></tr>`).join("")}</tbody></table>` : ""}
+      <td>${areas.map((area) => escape(areaLabel(area, lang))).join(lang === "ja" ? "、" : ", ")}</td></tr>`).join("")}</tbody></table>` : ""}
     ${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>`;
 }
 
 function shopEvents(shop, context) {
-  const { t } = context;
+  const { t, lang } = context;
   if (!shop.events?.length) return "";
   return `<section class="panel shop-events"><h2>${t("shopEvents")}</h2>
     ${shop.events.map((event) => `<article class="shop-event">
-      <h3>${escape(event.title)}</h3>
-      <p class="shop-prose shop-event-body">${escape(event.body)}</p>
+      <h3>${escape(trField(event, "title", lang))}</h3>
+      <p class="shop-prose shop-event-body">${escape(trField(event, "body", lang))}</p>
     </article>`).join("")}</section>`;
 }
 
 function shopNotices(shop, context) {
-  const { t } = context;
+  const { t, lang } = context;
   if (!shop.notices?.length) return "";
   return `<section class="panel shop-notices"><h2>${t("shopNotices")}</h2>
     <ul class="notice-list">${shop.notices.map((notice) => `<li>
       <time datetime="${escape(notice.date.replaceAll("/", "-").replace(" ", "T"))}">${escape(notice.date)}</time>
-      <span>${escape(notice.title)}</span></li>`).join("")}</ul></section>`;
+      <span>${escape(trField(notice, "title", lang))}</span></li>`).join("")}</ul></section>`;
 }
 
 function shopTerms(shop, context) {
@@ -260,7 +260,7 @@ function shopHeaderBar(entry, context) {
   const tier = fact("料金体系");
   const cells = [
     [t("area"), escape(localLabel(entry.area, lang))],
-    [localLabel({ ja: "ジャンル", en: "Genre" }, lang), escape(localLabel(entry.genre, lang))],
+    [localLabel({ ja: "ジャンル", en: "Genre", zh: "类型", th: "ประเภท", ko: "장르" }, lang), escape(localLabel(entry.genre, lang))],
     [t("shopHours"), entry.hours && escape(entry.hours)],
     station ? [escape(localLabel(station.label, lang)), escape(localLabel(station.value, lang))] : null,
     tier ? [escape(localLabel(tier.label, lang)), escape(localLabel(tier.value, lang))] : null,
@@ -286,7 +286,7 @@ function shopHeaderBar(entry, context) {
 function shopCategories(entry, { lang }) {
   const list = lang === "ja" ? entry.categories?.ja : entry.categories?.en ?? entry.categories?.ja;
   if (!list?.length) return "";
-  return `<div class="shop-categories"><h3>${escape(localLabel({ ja: "ジャンル・カテゴリー", en: "Genres & categories" }, lang))}</h3>
+  return `<div class="shop-categories"><h3>${escape(localLabel({ ja: "ジャンル・カテゴリー", en: "Genres & categories", zh: "类型与类别", th: "ประเภทและหมวดหมู่", ko: "장르・카테고리" }, lang))}</h3>
     <ul class="cast-tags">${list.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></div>`;
 }
 
