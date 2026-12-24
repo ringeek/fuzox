@@ -1,6 +1,7 @@
 import { assetURL, buttonLink, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 import { trField } from "./i18n.js";
+import { diaryVotesKey, followButton, readFollows, readVotes, shareLink, svgIcons, syncFollowButtons, toggleFollow, toggleVote } from "./social.js";
 
 function diaryDate(date) {
   const parts = /^(\d{2})\/(\d{2})\s+(\d{2}:\d{2})$/.exec(date);
@@ -87,6 +88,29 @@ function shiftInfo(post, member, day) {
   return null;
 }
 
+/* v26: author follow + like/bad votes + share for diary posts. Votes store
+   only the viewer's own choice under their own key (never counts). The
+   page-level follow button uses the shared followToggle action; the
+   viewer uses in-place diaryFollow so the slideshow is not destroyed. */
+function diaryVoteButtons(post, context, votes) {
+  const { t } = context;
+  const vote = votes[post.id] ?? null;
+  return `<span class="diary-votes">
+    <button type="button" class="diary-vote${vote === "like" ? " is-on" : ""}" data-action="diaryVote" data-vote="like" data-post="${escape(post.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))}">${svgIcons.thumbUp}<span>${escape(t("like"))}</span></button>
+    <button type="button" class="diary-vote${vote === "bad" ? " is-on" : ""}" data-action="diaryVote" data-vote="bad" data-post="${escape(post.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))}">${svgIcons.thumbDown}<span>${escape(t("bad"))}</span></button>
+    <button type="button" class="diary-vote diary-share" data-action="diaryShare" data-post="${escape(post.id)}" aria-label="${escape(t("share"))}">${svgIcons.share}<span>${escape(t("share"))}</span></button>
+  </span>`;
+}
+
+function diaryFollowCompact(member, context, follows) {
+  const { t } = context;
+  const active = follows.has(member.id);
+  return `<button type="button" class="diary-follow${active ? " is-on" : ""}" data-action="diaryFollow" data-cast="${escape(member.id)}"
+    aria-pressed="${active}" aria-label="${escape(t(active ? "following" : "follow"))} · ${escape(personName(member, context.lang))}">
+    <span class="follow-state-icon" aria-hidden="true">${active ? svgIcons.check : svgIcons.plus}</span><span class="follow-button-text">${escape(t(active ? "following" : "follow"))}</span>
+  </button>`;
+}
+
 export function diaryPostPage(context) {
   const { diary, post: postId, members, shops, t, lang, url, day } = context;
   const post = diary.find(({ id }) => id === postId);
@@ -117,6 +141,10 @@ export function diaryPostPage(context) {
       </div>
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
         alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="eager" decoding="async"></div>` : ""}
+      <div class="diary-social">
+        ${member ? followButton(member, context) : ""}
+        ${diaryVoteButtons(post, context, readVotes(diaryVotesKey))}
+      </div>
       <p class="diary-post-body">${escape(trField(post, "body", lang))}</p>
       ${shift ? `<section class="panel diary-shift"><h2>${t(shift.nearest ? "diaryShiftNearest" : "diaryShiftDay")}</h2>
         <p><time datetime="${shift.iso}">${escape(dateLabel(shift.iso, lang, { weekday: "short", month: "short", day: "numeric" }))}</time>
@@ -146,6 +174,8 @@ function viewerPosts(context) {
 
 function viewerMarkup(context) {
   const { t, url, lang } = context;
+  const votes = readVotes(diaryVotesKey);
+  const follows = readFollows();
   return `<dialog class="diary-viewer" aria-label="${t("diaryViewer")}">
     <div class="diary-viewer-track">${viewerPosts(context).map((post) => {
       const member = context.members.find(({ id }) => id === post.castId);
@@ -157,7 +187,11 @@ function viewerMarkup(context) {
         <span class="diary-viewer-author">${member
           ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(authorName(post, member, lang))}</a>${shopBracket(member, context)}`
           : `<span>${escape(authorName(post, member, lang))}</span>`}</span>
-        <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
+        <span class="diary-viewer-actions">
+          ${member ? diaryFollowCompact(member, context, follows) : ""}
+          ${diaryVoteButtons(post, context, votes)}
+          <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
+        </span>
       </span>
     </section>`;
     }).join("")}</div>
@@ -272,7 +306,40 @@ function openViewer(control, context) {
   }, { once: true });
 }
 
+function syncDiaryVoteButtons(postId, result) {
+  document.querySelectorAll(`[data-action="diaryVote"][data-post="${postId}"]`).forEach((button) => {
+    const on = result === button.dataset.vote;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", String(on));
+  });
+}
+
 export function diaryAction(action, control, context) {
+  if (action === "diaryFollow") {
+    const castId = control.dataset.cast;
+    if (!/^FX-\d{3}$/.test(castId ?? "")) return true;
+    const now = toggleFollow(castId, context);
+    syncFollowButtons(castId, now, context);
+    return true;
+  }
+  if (action === "diaryVote") {
+    const result = toggleVote(diaryVotesKey, control.dataset.post, control.dataset.vote);
+    syncDiaryVoteButtons(control.dataset.post, result);
+    return true;
+  }
+  if (action === "diaryShare") {
+    const post = context.diary?.find(({ id }) => id === control.dataset.post);
+    const shareURL = new URL(context.url("diarypost", { post: control.dataset.post }), location.href).href;
+    shareLink(shareURL, post ? trField(post, "title", context.lang) : "", () => {
+      const label = control.querySelector("span:last-child");
+      if (label) {
+        const original = label.textContent;
+        label.textContent = context.t("linkCopied");
+        setTimeout(() => { label.textContent = original; }, 1600);
+      }
+    });
+    return true;
+  }
   if (action === "diaryViewerOpen") {
     openViewer(control, context);
   } else if (activeViewer) {
