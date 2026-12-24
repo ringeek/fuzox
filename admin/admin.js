@@ -244,16 +244,17 @@ function renderLogin(error = "") {
   });
 }
 
-/* ---------- 共通レイアウト ---------- */
+/* ---------- 共通レイアウト（v31: ドロワー＋アコーディオン） ----------
+   項目名は v28 のまま。並びは実利用頻度順（予約・出勤・日記・口コミを上位、設定は末尾）。 */
 const NAV = [
   { sec: null, items: [["top", "管理画面TOP"]] },
-  { sec: "アクセス", items: [["analytics", "アクセス統計"]] },
-  { sec: "キャスト", items: [
-    ["shifts", "出勤情報"], ["casts", "キャスト情報"], ["diary", "写メ日記"], ["reviews", "口コミ"],
-  ] },
   { sec: "予約管理", items: [
-    ["bookhome", "予約ホーム"], ["ledger", "受付台帳"], ["customers", "顧客台帳"], ["performance", "成績"], ["newbooking", "新規受付"],
+    ["ledger", "受付台帳"], ["newbooking", "新規受付"], ["bookhome", "予約ホーム"], ["customers", "顧客台帳"], ["performance", "成績"],
   ] },
+  { sec: "キャスト", items: [
+    ["shifts", "出勤情報"], ["diary", "写メ日記"], ["reviews", "口コミ"], ["casts", "キャスト情報"],
+  ] },
+  { sec: "アクセス", items: [["analytics", "アクセス統計"]] },
   { sec: "お店情報", items: [
     ["shopinfo", "お店情報"], ["prices", "料金表"], ["coupons", "クーポン"], ["events", "イベント"], ["pr", "PR投稿"], ["mail", "メール配信"],
   ] },
@@ -266,33 +267,78 @@ const NAV = [
 ];
 const VIEW_TITLES = {};
 NAV.forEach((g) => g.items.forEach(([k, l]) => { VIEW_TITLES[k] = l; }));
+/* アコーディオンの開閉状態（再描画をまたいで保持）。初回は狭幅なら現在地のセクションのみ、広幅なら全開。 */
+let openSecs = null;
+function ensureOpenSecs() {
+  const curSec = (NAV.find((g) => g.sec && g.items.some(([k]) => k === state.view)) || {}).sec;
+  if (!openSecs) {
+    const narrow = typeof window !== "undefined" && !!window.innerWidth && window.innerWidth <= 760;
+    const firstSec = (NAV.find((g) => g.sec) || {}).sec;
+    openSecs = narrow ? new Set([curSec || firstSec].filter(Boolean)) : new Set(NAV.filter((g) => g.sec).map((g) => g.sec));
+  }
+  if (curSec) openSecs.add(curSec);
+}
+function setDrawer(open) {
+  const shell = document.querySelector(".admin-shell");
+  if (shell) shell.classList.toggle("drawer-open", open);
+  if (document.body) document.body.classList.toggle("drawer-lock", open);
+}
 function renderApp() {
   const cur = currentShop();
   if (!cur) { root.innerHTML = `<p class="admin-boot">店舗データが読み込めませんでした。</p>`; return; }
   const shop = cur.base;
-  const navHTML = NAV.map((g) => `
-    ${g.sec ? `<div class="nav-sec">${g.sec}</div>` : ""}
-    ${g.items.map(([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`).join("")}
-  `).join("");
+  ensureOpenSecs();
+  const navBtn = ([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`;
+  const navHTML = NAV.map((g) => {
+    if (!g.sec) return `<div class="nav-group plain">${g.items.map(navBtn).join("")}</div>`;
+    const open = openSecs.has(g.sec);
+    const hasActive = g.items.some(([k]) => k === state.view);
+    return `<div class="nav-group ${open ? "open" : ""}${hasActive ? " has-active" : ""}">
+      <button type="button" class="nav-sec-btn" data-sec="${esc(g.sec)}" aria-expanded="${open}"><span>${esc(g.sec)}</span><span class="nav-caret" aria-hidden="true"></span></button>
+      <div class="nav-items">${g.items.map(navBtn).join("")}</div>
+    </div>`;
+  }).join("");
   root.innerHTML = `<div class="admin-shell">
-    <aside class="sidebar">
-      <div class="brand"><strong>FUZOX</strong><span>店舗管理画面（店舗側） / Shop Admin</span></div>
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="brand"><strong>FUZOX</strong><span>店舗管理画面（店舗側） / Shop Admin</span><button type="button" class="drawer-close" id="drawer-close" aria-label="メニューを閉じる">×</button></div>
       <div class="side-shop"><div class="side-shop-name">${esc(cur.name)}</div><div class="side-shop-meta">${esc(ja(shop.genre, ""))} ／ ${esc(ja(shop.area, ""))}</div></div>
       <nav>${navHTML}</nav>
-      <div class="side-foot"><a href="../" style="color:inherit">← 一般サイトを見る</a><br><br>
-      <button class="btn ghost" id="logout-btn">ログアウト</button></div>
+      <div class="side-foot">
+        <p class="side-note">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）。編集内容はこのブラウザ（localStorage）に保存され、公開データ（JSON）は変更されません。</p>
+        <a href="../" style="color:inherit">← 一般サイトを見る</a><br><br>
+        <button class="btn ghost" id="logout-btn">ログアウト</button>
+      </div>
     </aside>
     <div class="main-col">
+      <header class="m-bar">
+        <button type="button" class="m-menu-btn" id="drawer-open" aria-label="メニューを開く">☰</button>
+        <span class="m-brand">FUZOX</span>
+        <span class="m-shop">${esc(cur.name)}</span>
+        <span class="m-view">${esc(VIEW_TITLES[state.view] || "")}</span>
+      </header>
       <header class="topbar">
         <span class="shop-name">${esc(cur.name)}</span>
         <span class="badge gray">${esc(shop.id)}</span>
         <span class="spacer"></span>
-        <span style="font-size:12px;color:var(--adm-muted)">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）。編集内容はこのブラウザ（localStorage）に保存され、公開データ（JSON）は変更されません。</span>
+        <span class="topbar-view">${esc(VIEW_TITLES[state.view] || "")}</span>
       </header>
       <main class="content" id="admin-content"></main>
     </div>
   </div>`;
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
+  root.querySelectorAll(".nav-sec-btn").forEach((b) => b.addEventListener("click", () => {
+    const sec = b.dataset.sec;
+    if (openSecs.has(sec)) openSecs.delete(sec); else openSecs.add(sec);
+    const grp = b.closest(".nav-group");
+    if (grp) { grp.classList.toggle("open", openSecs.has(sec)); b.setAttribute("aria-expanded", String(openSecs.has(sec))); }
+  }));
+  const openBtn = document.getElementById("drawer-open");
+  if (openBtn) openBtn.addEventListener("click", () => setDrawer(true));
+  const closeBtn = document.getElementById("drawer-close");
+  if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
+  const backdrop = document.getElementById("drawer-backdrop");
+  if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
   document.getElementById("logout-btn").addEventListener("click", () => {
     sessionStorage.removeItem(SS_SESSION);
     state.shopId = null;
@@ -2292,6 +2338,10 @@ function viewSupport(el, cur) {
 /* 別タブの運営コンソールで返信・状態変更があった場合に、開いている画面へ反映する */
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => {
   if ((e.key === LS_THREADS || e.key === LS_REPORTS) && state.shopId) renderApp();
+});
+/* ドロワーを開いているときは Esc で閉じる */
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setDrawer(false);
 });
 (async function init() {
   try {

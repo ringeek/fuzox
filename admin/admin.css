@@ -208,8 +208,6 @@ table.shift-grid tbody th.cast-col { position: sticky; left: 0; background: #fff
 
 @media (max-width: 760px) {
   .admin-shell { flex-direction: column; }
-  .sidebar { width: 100%; flex: none; height: auto; position: static; }
-  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
   .form-grid { grid-template-columns: 1fr; }
   .content { padding: 14px; }
 }
@@ -307,7 +305,7 @@ dl.kv dd { margin: 0; }
 .tpl-form { border-top: 1px dashed var(--adm-line); padding-top: 12px; margin-top: 12px; }
 .tpl-form:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
 @media print {
-  .sidebar, .topbar, .tabbar, .btn { display: none !important; }
+  .sidebar, .topbar, .tabbar, .btn, .m-bar, .drawer-backdrop, .drawer-close { display: none !important; }
   .admin-shell { display: block; }
   .content { max-width: none; padding: 0; }
 }
@@ -322,3 +320,85 @@ dl.kv dd { margin: 0; }
 .table-scroll { overflow-x: auto; }
 .st-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sidebar nav { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+
+/* ---------- v31: ヘッダー／ナビ再構成（ドロワー＋アコーディオン） ---------- */
+/* モバイル用コンパクトバー（PCでは非表示） */
+.m-bar { display: none; }
+.topbar-view { font-size: 13px; font-weight: 800; color: var(--adm-accent); }
+.drawer-backdrop { display: none; }
+.drawer-close { display: none; }
+.side-note { font-size: 11px; line-height: 1.65; color: var(--adm-side-ink); margin: 0 0 12px; }
+body.drawer-lock { overflow: hidden; }
+
+/* アコーディオンナビ（PC・スマホ共通） */
+.nav-group { display: flex; flex-direction: column; }
+.nav-group + .nav-group { margin-top: 4px; }
+.sidebar nav .nav-sec-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  background: transparent; border: 0; cursor: pointer; text-align: left;
+  margin: 12px 0 2px; padding: 6px 10px; border-radius: 8px;
+  color: #8f83a3; font-size: 11px; font-weight: 800; letter-spacing: .12em;
+}
+.sidebar nav .nav-sec-btn:hover { background: #241a33; color: #fff; }
+.nav-group.has-active .nav-sec-btn { color: #fff; }
+.nav-caret {
+  width: 7px; height: 7px; flex: none; margin-right: 3px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform .18s ease;
+}
+.nav-group.open .nav-caret { transform: rotate(45deg); }
+.nav-items { display: none; flex-direction: column; gap: 2px; }
+.nav-group.open .nav-items, .nav-group.plain .nav-items { display: flex; }
+.nav-group.plain { padding-top: 2px; }
+
+@media (max-width: 760px) {
+  /* 上部はコンパクトバーだけにし、本文をすぐ下から始める */
+  .topbar { display: none; }
+  .m-bar {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 40;
+    background: var(--adm-side); color: #fff;
+    padding: 8px 12px; min-height: 52px;
+    box-shadow: 0 2px 10px rgba(23, 18, 33, .25);
+  }
+  .m-menu-btn {
+    flex: none; width: 40px; height: 40px; border-radius: 9px; cursor: pointer;
+    background: transparent; border: 1px solid #3a3049; color: #fff; font-size: 19px; line-height: 1;
+  }
+  .m-menu-btn:active { background: #241a33; }
+  .m-brand { flex: none; font-size: 15px; font-weight: 800; letter-spacing: .05em; }
+  .m-shop {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px; color: var(--adm-side-ink);
+  }
+  .m-view {
+    flex: none; font-size: 12px; font-weight: 700; color: #fff;
+    background: var(--adm-accent); border-radius: 999px; padding: 3px 10px;
+    max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* サイドバーは左ドロワー化 */
+  .sidebar {
+    position: fixed; top: 0; left: 0; z-index: 70;
+    width: min(300px, 85vw); flex: none; height: 100dvh;
+    transform: translateX(-106%); transition: transform .25s ease;
+    box-shadow: 4px 0 28px rgba(0, 0, 0, .4);
+  }
+  .admin-shell.drawer-open .sidebar { transform: translateX(0); }
+  .drawer-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 65;
+    background: rgba(23, 18, 33, .55);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .admin-shell.drawer-open .drawer-backdrop { opacity: 1; pointer-events: auto; }
+  .sidebar .brand { position: relative; padding: 12px 52px 8px 14px; }
+  .sidebar .side-shop { padding: 6px 14px 8px; margin-bottom: 2px; }
+  .sidebar nav { padding: 4px 8px; }
+  .sidebar nav button { padding: 8px 10px; }
+  .sidebar nav .nav-sec-btn { margin-top: 8px; }
+  .drawer-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    position: absolute; top: 12px; right: 12px; width: 36px; height: 36px;
+    background: transparent; border: 1px solid #3a3049; border-radius: 9px;
+    color: #fff; font-size: 19px; line-height: 1; cursor: pointer;
+  }
+}
