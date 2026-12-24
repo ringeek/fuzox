@@ -1,4 +1,4 @@
-import { escape, fromPrice, personName, photo, photoSource, rating, shopBracket } from "./components.js";
+import { breadcrumbs, escape, fromPrice, homeSegment, personName, photo, photoSource, rating, shopBracket } from "./components.js";
 import { bookingTimes, shiftForDate, shiftStatus } from "./schedule.js";
 
 export const legalPages = ["company", "terms", "refunds", "disclosures"];
@@ -80,10 +80,13 @@ export function castCard(member, shift, context) {
 }
 
 export function rosterPage(context) {
-  const { t, members, day, area } = context;
+  const { t, members, day, area, url } = context;
   const visible = members.filter((member) => area === "all" || member.area === area);
   const entries = sortCastEntries(visible.map((member) => ({ member, shift: shiftForDate(member, day) })), context.ui.castSort);
   return `<main id="main" class="container content-page feed-container">
+    ${breadcrumbs(context, area === "all"
+      ? [homeSegment(context), [null, t("rosterTitle")]]
+      : [homeSegment(context), [url("roster"), t("rosterTitle")], [null, t(area)]])}
     <div class="directory-heading"><h1 id="page-title" tabindex="-1">${t("rosterTitle")}
       <strong class="directory-count">${t("count", { count: members.length })}</strong></h1>
       ${visible.length ? sortControl(context) : ""}</div>

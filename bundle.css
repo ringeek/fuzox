@@ -3684,3 +3684,62 @@ a.shop-headerbar-link[href^="tel:"] { background: #fff; }
 
 /* ---------- Bottom photo strip ---------- */
 .shop-photos-strip { display: grid; gap: 8px; margin-top: 16px; }
+
+/* ===== v36.css ===== */
+/* FUZOX v36: shop-page grid columns (today's shifts four across,
+   available-now three across on phones), genre / category listing
+   pages, and breadcrumbs on every public view except the photo diary. */
+
+/* ---------- Breadcrumbs (shared component, all views) ---------- */
+.breadcrumbs { margin: 2px 0 10px; }
+
+/* ---------- Genre / category links ---------- */
+.genre-chip { text-decoration: none; }
+.genre-chip:hover, .genre-chip:focus-visible { background: #b3124f; }
+.shop-head-cats a, .shop-categories .cast-tags a { color: inherit; text-decoration: none; }
+.shop-head-cats a:hover, .shop-categories .cast-tags a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.cast-tags a { color: inherit; text-decoration: none; }
+.cast-tags a:hover, .cast-tags a:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+a.shop-genre { color: var(--pink-ink); text-decoration: none; }
+a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; text-underline-offset: 2px; }
+/* Genre labels inside card anchors render as spans (a nested <a> would
+   be invalid); they behave like the shop-name span links. */
+[data-genre-link] { cursor: pointer; position: relative; z-index: 3; pointer-events: auto; }
+[data-genre-link]:hover, [data-genre-link]:focus-visible { color: #a4133c; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Taxonomy pages ---------- */
+.taxonomy-page .region-list { margin-top: 26px; }
+.taxonomy-page .region-list > h2,
+.taxonomy-page .section-heading-row > h2 {
+  border-left: 5px solid #ff2e88; padding-left: 10px;
+}
+
+/* ---------- Shop page strips on phones ---------- */
+@media (max-width: 640px) {
+  /* Today's shifts: four compact columns, three rows at first. */
+  .shop-page .sched-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .shop-page .sched-strip .card-info { padding: 5px 4px 7px; gap: 2px; }
+  .shop-page .sched-strip .area-pill,
+  .shop-page .sched-strip .shop-bracket,
+  .shop-page .sched-strip .card-rating-row,
+  .shop-page .sched-strip .card-book { display: none; }
+  .shop-page .sched-strip .cast-name { font-size: .72rem; line-height: 1.3; }
+  .shop-page .sched-strip .card-shift { font-size: .6rem; }
+  .shop-page .sched-strip .card-price { font-size: .66rem; }
+  .shop-page .sched-strip .card-badges .badge { font-size: .52rem; padding: 1px 4px; }
+  .shop-page .sched-strip .card-earliest { font-size: .52rem; padding: 1px 4px; }
+  .shop-page .sched-strip .fav-button { width: 24px; height: 24px; font-size: .8rem; }
+
+  /* Available now: three columns, three rows at first. */
+  .shop-page .now-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .shop-page .now-strip .card-info { padding: 6px 6px 8px; gap: 2px; }
+  .shop-page .now-strip .area-pill,
+  .shop-page .now-strip .shop-bracket,
+  .shop-page .now-strip .card-book { display: none; }
+  .shop-page .now-strip .cast-name { font-size: .8rem; line-height: 1.3; }
+  .shop-page .now-strip .card-shift { font-size: .68rem; }
+  .shop-page .now-strip .card-price { font-size: .74rem; }
+  .shop-page .now-strip .card-badges .badge { font-size: .58rem; padding: 1px 5px; }
+  .shop-page .now-strip .card-earliest { font-size: .58rem; padding: 1px 5px; }
+  .shop-page .now-strip .fav-button { width: 26px; height: 26px; font-size: .85rem; }
+}

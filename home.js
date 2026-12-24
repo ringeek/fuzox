@@ -1,5 +1,5 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, dateLabel, escape, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, breadcrumbs, dateLabel, escape, homeSegment, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
@@ -225,6 +225,7 @@ function home(context) {
   return `<main id="main" class="home-page"><h1 id="page-title" class="sr-only" tabindex="-1">${context.t("feed")}</h1>
     ${clipWall(context)}
     <div class="container feed-container">
+      ${breadcrumbs(context, [[null, context.t("home")]])}
       ${carousel(context)}
       ${filterControls(context, dates, selectedDay)}
       <div id="home-list">${homeCards(context, selectedDay)}</div>
@@ -239,10 +240,11 @@ function secondary(context) {
   const { t, feed, view } = context;
   if (view === "recruitment" || view === "partner") {
     return `<main id="main" class="container content-page narrow-page">
+      ${breadcrumbs(context, [homeSegment(context), [null, t(view)]])}
       ${pageTitle(t(view))}<div class="panel"><p>${t(bannerTypes[view][1])}</p></div></main>`;
   }
   if (view === "goods") {
-    return `<main id="main" class="container content-page feed-container">${pageTitle(t("goods"))}
+    return `<main id="main" class="container content-page feed-container">${breadcrumbs(context, [homeSegment(context), [null, t("goods")]])}${pageTitle(t("goods"))}
       <div class="goods-grid">${feed.goods.map((item) => goodsTile(item, context)).join("")}</div></main>`;
   }
   if (view === "ranking") {

@@ -3,7 +3,7 @@ import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
 import { diaryAction, diaryPostPage } from "./diary.js";
-import { assetURL, buttonLink, escape, icon, pageTitle } from "./components.js";
+import { assetURL, breadcrumbs, buttonLink, escape, homeSegment, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
 import { cancelDraw } from "./gacha.js";
@@ -15,6 +15,7 @@ import { regionPage } from "./regions.js";
 import { japanTime } from "./schedule.js";
 import { publicIndexViews, updateSEO } from "./seo.js";
 import { shopPage } from "./shops.js";
+import { taxonomyPage } from "./taxonomy.js";
 import { defaultWallet, readWallet, unreadCount, walletKey } from "./wallet.js";
 
 const root = document.querySelector("#app");
@@ -27,7 +28,8 @@ const regionViews = ["regions", "region"];
 const shopViews = ["shops", "shop"];
 const columnViews = ["columns", "column"];
 const diaryViews = ["diarypost"];
-const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...legalPages];
+const taxonomyViews = ["genre", "category", "tag"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...legalPages];
 let storageUnavailable = false;
 
 function read(key) {
@@ -61,6 +63,9 @@ function readRoute() {
   const post = params.get("post");
   const tab = params.get("tab");
   const district = params.get("district");
+  const genre = params.get("genre");
+  const cat = params.get("cat");
+  const tag = params.get("tag");
   const filter = params.get("filter");
   const period = params.get("period");
   const preferred = params.get("lang") ?? read(langKey);
@@ -77,6 +82,9 @@ function readRoute() {
     post: /^D-\d{3}$/.test(post ?? "") ? post : null,
     tab: /^[a-z]{1,20}$/.test(tab ?? "") ? tab : null,
     district: /^[a-z-]{1,40}$/.test(district ?? "") ? district : null,
+    genre: /^[a-z0-9-]{1,60}$/.test(genre ?? "") ? genre : null,
+    cat: /^[a-z0-9-]{1,80}$/.test(cat ?? "") ? cat : null,
+    tag: tag && tag.length <= 30 && !/[<>"&]/.test(tag) ? tag : null,
     period: rankingPeriods.includes(period) ? period : "today",
     target: params.get("target") === "shops" ? "shops" : "cast",
     query: (params.get("q") ?? "").slice(0, 60),
@@ -100,7 +108,7 @@ const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw:
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
   singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {} };
 
-function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -112,6 +120,9 @@ function url(view, { area, cast, date, region, shop, column, post, tab, district
   if (post) params.set("post", post);
   if ((view === "shop" || view === "account") && tab && tab !== "top") params.set("tab", tab);
   if (district) params.set("district", district);
+  if (genre) params.set("genre", genre);
+  if (cat) params.set("cat", cat);
+  if (tag) params.set("tag", tag);
   if (query) params.set("q", query);
   if (filter) params.set("filter", filter);
   if (view === "ranking" && period) params.set("period", period);
@@ -285,6 +296,7 @@ function innerPage(context) {
   if (view === "recruitment" && context.lang !== "ja") return feedPage({ ...context, view: "today" });
   if (legalPages.includes(view)) {
     return `<main id="main" class="container content-page">
+      ${breadcrumbs(context, [homeSegment(context), [null, t(view)]])}
       ${pageTitle(t(view))}<p class="legal-text">${escape(copy.legalPages[view])}</p>
       ${buttonLink(url("today"), t("backToToday"), "dark")}
     </main>`;
@@ -297,6 +309,7 @@ function innerPage(context) {
     </div></main>`;
   }
   if (view === "roster") return rosterPage(context);
+  if (taxonomyViews.includes(view)) return taxonomyPage(context);
   if (view === "diarypost") return diaryPostPage(context);
   if (feedViews.includes(view)) return feedPage(context);
   if (regionViews.includes(view)) return regionPage(context);
@@ -459,6 +472,15 @@ root.addEventListener("click", (event) => {
     go(url("shop", { shop: shopLink.dataset.shopLink }), "#page-title");
     return;
   }
+  /* v36: genre labels rendered as spans inside card anchors (where a
+     nested <a> would be invalid) jump to the genre listing page. */
+  const genreLink = event.target.closest("[data-genre-link]");
+  if (genreLink && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    go(url("genre", { genre: genreLink.dataset.genreLink }), "#page-title");
+    return;
+  }
   const link = event.target.closest("a[data-route]");
   if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
     event.preventDefault();
@@ -476,7 +498,7 @@ root.addEventListener("click", (event) => {
   if (action === "gateAccept") {
     stage = "admitted";
     write(ageKey, "confirmed");
-    const isPublic = publicIndexViews.includes(route.view) || ["region", "shop", "detail", "column"].includes(route.view);
+    const isPublic = publicIndexViews.includes(route.view) || ["region", "shop", "detail", "column", "genre", "category", "tag"].includes(route.view);
     if (!isPublic || (route.view === "today" && (route.date || route.filter || route.query || route.area !== preferredRegion))) {
       history.replaceState(null, "", url("today"));
       route = readRoute();
@@ -567,6 +589,11 @@ root.addEventListener("keydown", (event) => {
   if (shopLink && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
     go(url("shop", { shop: shopLink.dataset.shopLink }), "#page-title");
+  }
+  const genreLink = event.target.closest?.("[data-genre-link]");
+  if (genreLink && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    go(url("genre", { genre: genreLink.dataset.genreLink }), "#page-title");
   }
 });
 

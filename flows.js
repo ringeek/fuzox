@@ -1,4 +1,4 @@
-import { buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
+import { breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
 import { followButton } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
@@ -15,8 +15,27 @@ function backLink(context, view = "today", label = "backToToday") {
 }
 
 function missingCast(context) {
-  return `<main id="main" class="container content-page">${pageTitle(context.t("unavailableCast"))}
+  return `<main id="main" class="container content-page">${breadcrumbs(context, [homeSegment(context), [context.url("roster"), context.t("rosterTitle")], [null, context.t("unavailableCast")]])}${pageTitle(context.t("unavailableCast"))}
     ${backLink(context)}</main>`;
+}
+
+/* v36: cast detail trail — top › prefecture › district › genre › shop ›
+   cast, mirroring the shop page's own breadcrumb. Casts without a
+   resolvable shop fall back to the roster segment. */
+function detailBreadcrumb(context) {
+  const { member, shops, regionGroups, curations, lang, url, t } = context;
+  const shop = memberShop(member, shops);
+  if (!shop) return breadcrumbs(context, [homeSegment(context), [url("roster"), t("rosterTitle")], [null, personName(member, lang)]]);
+  const prefecture = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === shop.prefecture);
+  const district = curations?.[shop.prefecture]?.districts?.find(({ id }) => id === shop.district);
+  return breadcrumbs(context, [
+    homeSegment(context),
+    [url("region", { region: shop.prefecture }), prefecture ? localLabel(prefecture.name, lang) : t("browseRegions")],
+    ...(district ? [[url("region", { region: shop.prefecture, district: shop.district }), localLabel(district.name, lang)]] : []),
+    [url("genre", { genre: genreSlugOf(shop) }), localLabel(shop.genre, lang)],
+    [url("shop", { shop: shop.id }), localLabel(shop.name, lang)],
+    [null, personName(member, lang)],
+  ]);
 }
 
 function gallery(context, name) {
@@ -35,7 +54,7 @@ function gallery(context, name) {
   </div>`;
 }
 
-function profile(member, { t, lang }) {
+function profile(member, { t, lang, url }) {
   const lines = ["height", "bust", "waist", "hip"].filter((part) => member.size?.[part] != null)
     .map((part) => [t(part === "height" ? "castHeight" : `cast${part[0].toUpperCase()}${part.slice(1)}`),
       `${member.size[part]} cm${part === "bust" && member.size.cup ? ` (${member.size.cup})` : ""}`]);
@@ -44,7 +63,7 @@ function profile(member, { t, lang }) {
   return `<section class="panel cast-profile"><h2>${t("profile")}</h2>
     ${intro ? `<p class="shop-prose muted">${escape(intro)}</p>` : ""}
     ${member.tags?.length ? `<ul class="cast-tags" aria-label="${t("castTags")}">
-      ${member.tags.map((tag) => `<li>${escape(tagLabel(tag, lang))}</li>`).join("")}</ul>` : ""}
+      ${member.tags.map((tag) => `<li><a href="${escape(url("tag", { tag }))}" data-route>${escape(tagLabel(tag, lang))}</a></li>`).join("")}</ul>` : ""}
     <table class="price-table"><tbody>
       ${Number.isInteger(member.age) ? `<tr><th scope="row">${t("castAge")}</th><td>${member.age}</td></tr>` : ""}
       <tr><th scope="row">${t("serviceArea")}</th><td>${t(member.area)}</td></tr>
@@ -135,7 +154,7 @@ function detailShopInfo(context) {
   const address = localLabel(shop.address, lang);
   const accessNote = localLabel(shop.accessNote, lang);
   const rows = [
-    [localLabel(genreLabel, lang), escape(localLabel(shop.genre, lang))],
+    [localLabel(genreLabel, lang), `<a href="${escape(url("genre", { genre: genreSlugOf(shop) }))}" data-route>${escape(localLabel(shop.genre, lang))}</a>`],
     [t("area"), escape(localLabel(shop.area, lang))],
     [t("shopAddress"), address && escape(address)],
     [t("access"), accessNote && escape(accessNote)],
@@ -160,7 +179,7 @@ function detail(context) {
   const diaryPosts = (context.diary ?? []).filter((post) => post.castId === member.id)
     .sort((a, b) => b.date.localeCompare(a.date));
   return `<main id="main" class="container content-page detail-page">
-    ${backLink(context)}
+    ${detailBreadcrumb(context)}
     <div class="detail-grid${images ? "" : " detail-grid--text"}">
       ${images}
       <div class="detail-info">
@@ -202,6 +221,7 @@ function detail(context) {
 function points(context) {
   const { t, lang, wallet, ui } = context;
   return `<main id="main" class="container content-page narrow-page">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("buyPoints")]])}
     ${pageTitle(t("buyPoints"))}
     <section class="panel">
       <div class="balance"><span>${t("pointsLabel")}</span><strong>${t("points", { count: wallet.points })}</strong></div>
@@ -252,7 +272,7 @@ function bookingDetails(booking, context) {
 }
 
 function bookingPage(context) {
-  const { t, member, ui, day, date, url, wallet } = context;
+  const { t, member, ui, day, date, url, wallet, lang } = context;
   if (!member) return missingCast(context);
   if (ui.booking?.cast !== member.id) {
     const selected = bookingTimes(member, date, day, wallet.reservations).length ? date : "";
@@ -265,6 +285,7 @@ function bookingPage(context) {
     booking.time = "";
   }
   return `<main id="main" class="container content-page narrow-page">
+    ${breadcrumbs(context, [homeSegment(context), [url("detail", { cast: member.id }), personName(member, lang)], [null, t("booking")]])}
     ${pageTitle(t("booking"))}
     <ol class="progress">
       ${["stepSelect", "stepReview", "stepComplete"].map((label, index) => `<li

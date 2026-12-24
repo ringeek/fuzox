@@ -1,4 +1,4 @@
-import { assetURL, buttonLink, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
+import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
 import { accountText } from "./account-ui.js";
 import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
@@ -37,7 +37,7 @@ export function shopCard(shop, context) {
       <div class="shop-card-copy">
         <strong>${escape(title)}</strong>
         <span>${escape(localLabel(shop.area, lang))}</span>
-        <span class="shop-genre">${escape(localLabel(shop.genre, lang))}</span>
+        <span class="shop-genre" data-genre-link="${escape(genreSlugOf(shop))}" role="link" tabindex="0">${escape(localLabel(shop.genre, lang))}</span>
         ${shop.reviewCount > 0 ? rating(shop, context) : ""}
         <span class="shop-card-price">${shopPriceRange(shop, lang) ?? ""}</span>
         <span>${t("countCast", { count: shop.cast.length })}</span>
@@ -64,7 +64,11 @@ function shopList(context) {
   const standard = visible.filter((shop) => !shop.featured);
   const filter = (id, name) => `<a href="${escape(url("shops", { region: id }))}" data-route class="chip"
     ${(region ?? "") === id ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
+  const prefecture = region ? regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region) : null;
   return `<main id="main" class="container content-page feed-container">
+    ${breadcrumbs(context, prefecture
+      ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
+      : [homeSegment(context), [null, t("nationalShops")]])}
     ${pageTitle(t("nationalShops"), `<strong class="directory-count">${visible.length}</strong>`)}
     <nav class="area-filters" aria-label="${t("area")}">
       ${filter("", t("allAreas"))}${choices.map((item) => filter(item.id, localLabel(item.name, lang))).join("")}
@@ -120,10 +124,12 @@ const peopleUnit = { ja: "人", en: "", zh: "人", th: " คน", ko: "명" };
 /* v35: long cast lists start out limited (12 on phones — the shop cast
    grid is four columns there, so three rows — and 15 on wider screens)
    and grow through a "show more" button, so the sections below a list
-   stay reachable. Expansion state lives in ui.castLimits (app.js). */
-function castLimit(context, key, total) {
+   stay reachable. Expansion state lives in ui.castLimits (app.js).
+   v36: the phone-side initial count is per-strip, so a three-column
+   strip (available now) starts at 9 = three rows. */
+function castLimit(context, key, total, spInitial = 12) {
   const sp = typeof window !== "undefined" && window.matchMedia?.("(max-width: 640px)").matches;
-  const initial = sp ? 12 : 15;
+  const initial = sp ? spInitial : 15;
   const limit = context.ui.castLimits?.[key] ?? initial;
   return { shown: Math.min(limit, total), initial };
 }
@@ -135,15 +141,15 @@ function moreButton(context, key, total, shown, initial) {
     ${escape(context.t("showMoreCount", { count: total - shown }))}</button></div>`;
 }
 
-function limitedPickCards(entries, key, context) {
-  const { shown, initial } = castLimit(context, key, entries.length);
-  return { html: pickCards(entries.slice(0, shown), context), more: moreButton(context, key, entries.length, shown, initial) };
+function limitedPickCards(entries, key, context, stripClass = "", spInitial = 12) {
+  const { shown, initial } = castLimit(context, key, entries.length, spInitial);
+  return { html: pickCards(entries.slice(0, shown), context, stripClass), more: moreButton(context, key, entries.length, shown, initial) };
 }
 
 function shopSchedule(onDuty, context, shopId) {
   const { t, lang, day } = context;
   const waiting = onDuty.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available").length;
-  const limited = onDuty.length ? limitedPickCards(onDuty, `sched:${shopId}`, context) : null;
+  const limited = onDuty.length ? limitedPickCards(onDuty, `sched:${shopId}`, context, "sched-strip") : null;
   return `<section class="panel shop-schedule"><h2>${t("shopSchedule")}</h2>
     <p class="duty-counts"><span class="duty-chip duty-chip--main">${escape(localLabel(dutyCountLabel, lang))} <strong>${onDuty.length}</strong>${escape(localLabel(peopleUnit, lang))}</span>
     <span class="duty-chip">${escape(localLabel(waitingCountLabel, lang))} <strong>${waiting}</strong>${escape(localLabel(peopleUnit, lang))}</span></p>
@@ -236,12 +242,12 @@ function shopHead(entry, context) {
   const mappable = address && !/非公開|delivery only/i.test(address);
   const mapQuery = mappable ? address
     : [localLabel(entry.area, lang), station ? localLabel(station.value, lang) : ""].filter(Boolean).join(" ");
-  const categories = (lang === "ja" ? entry.categories?.ja : entry.categories?.en ?? entry.categories?.ja) ?? [];
+  const catPairs = categoryPairs(entry).slice(0, 10);
   return `<section class="shop-head">
     ${shopBanner(entry, context)}
     <div class="shop-head-main">
       <div class="shop-head-info">
-        <p class="shop-head-line"><span class="genre-chip">${escape(localLabel(entry.genre, lang))}</span>
+        <p class="shop-head-line"><a class="genre-chip" href="${escape(url("genre", { genre: genreSlugOf(entry) }))}" data-route>${escape(localLabel(entry.genre, lang))}</a>
           ${entry.reviewCount > 0 ? rating(entry, context) : ""}</p>
         ${entry.tel ? `<p class="shop-head-tel"><a href="tel:${escape(entry.tel.replace(/[^+\d]/g, ""))}">☎ ${escape(entry.tel)}</a></p>` : ""}
         ${entry.hours ? `<p class="shop-head-hours">${escape(t("shopHours"))}：${escape(entry.hours)}</p>` : ""}
@@ -251,7 +257,7 @@ function shopHead(entry, context) {
           ${tier ? `<span class="fact-chip">${escape(localLabel(tier.label, lang))}：${escape(localLabel(tier.value, lang))}</span>` : ""}
           ${receipt ? `<span class="fact-chip">${escape(localLabel(receipt.label, lang))}：${escape(localLabel(receipt.value, lang))}</span>` : ""}
         </p>` : ""}
-        ${categories.length ? `<ul class="cast-tags shop-head-cats">${categories.slice(0, 10).map((item) => `<li>${escape(item)}</li>`).join("")}</ul>` : ""}
+        ${catPairs.length ? `<ul class="cast-tags shop-head-cats">${catPairs.map((pair) => `<li><a href="${escape(url("category", { cat: pair.slug }))}" data-route>${escape(localLabel(pair.labels, lang))}</a></li>`).join("")}</ul>` : ""}
       </div>
       ${shopHeadCoupons(entry, context)}
     </div>
@@ -265,20 +271,20 @@ function shopHead(entry, context) {
   </section>`;
 }
 
+/* v36: the shop trail now goes through the shared breadcrumb component
+   and its genre segment lands on the new genre listing page (v35 linked
+   it to the prefecture's shop list, there was no genre page). */
 function shopBreadcrumb(entry, context) {
   const { t, lang, url, regionGroups, curations } = context;
   const prefecture = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === entry.prefecture);
   const district = curations?.[entry.prefecture]?.districts?.find(({ id }) => id === entry.district);
-  const segments = [
-    [url("today"), t("home")],
+  return breadcrumbs(context, [
+    homeSegment(context),
     [url("region", { region: entry.prefecture }), prefecture ? localLabel(prefecture.name, lang) : t("browseRegions")],
     ...(district ? [[url("region", { region: entry.prefecture, district: entry.district }), localLabel(district.name, lang)]] : []),
-    [url("shops", { region: entry.prefecture }), localLabel(entry.genre, lang)],
-  ];
-  return `<nav class="shop-breadcrumb" aria-label="${t("breadcrumbs")}"><ol class="crumbs">
-    ${segments.map(([href, label]) => `<li><a href="${escape(href)}" data-route>${escape(label)}</a></li>`).join("")}
-    <li><span aria-current="page">${escape(localLabel(entry.name, lang))}</span></li>
-  </ol></nav>`;
+    [url("genre", { genre: genreSlugOf(entry) }), localLabel(entry.genre, lang)],
+    [null, localLabel(entry.name, lang)],
+  ]);
 }
 
 /* v35: per-shop cast ranking, on the same basis as the global ranking
@@ -323,8 +329,8 @@ function shopPhotoStrip(entry, context) {
     photo({ src, label: t("photo"), alt: t("shopPhotoAlt", { name: title, index: index + 1 }), shape: "wide", loading: "lazy" })).join("")}</div>`;
 }
 
-function pickCards(entries, context) {
-  return `<ul class="cast-grid pick-strip">${entries.map(({ member, shift }) => castCard(member, shift, context)).join("")}</ul>`;
+function pickCards(entries, context, stripClass = "") {
+  return `<ul class="cast-grid pick-strip${stripClass ? ` ${stripClass}` : ""}">${entries.map(({ member, shift }) => castCard(member, shift, context)).join("")}</ul>`;
 }
 
 function managerPicks(cast, context) {
@@ -343,7 +349,7 @@ function availableNow(cast, context, shopId) {
   const { t, day } = context;
   const ready = cast.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available");
   if (!ready.length) return "";
-  const limited = limitedPickCards(ready, `now:${shopId}`, context);
+  const limited = limitedPickCards(ready, `now:${shopId}`, context, "now-strip", 9);
   return `<section class="region-list shop-sokuhime"><h2>${t("availableNow")} <span class="directory-count">${ready.length}</span></h2>
     ${limited.html}${limited.more}</section>`;
 }
@@ -435,17 +441,17 @@ function shopTerms(shop, context) {
   </section>`;
 }
 
-function shopCategories(entry, { lang }) {
-  const list = lang === "ja" ? entry.categories?.ja : entry.categories?.en ?? entry.categories?.ja;
-  if (!list?.length) return "";
+function shopCategories(entry, { lang, url }) {
+  const pairs = categoryPairs(entry);
+  if (!pairs.length) return "";
   return `<div class="shop-categories"><h3>${escape(localLabel({ ja: "ジャンル・カテゴリー", en: "Genres & categories", zh: "类型与类别", th: "ประเภทและหมวดหมู่", ko: "장르・카테고리" }, lang))}</h3>
-    <ul class="cast-tags">${list.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></div>`;
+    <ul class="cast-tags"><li><a href="${escape(url("genre", { genre: genreSlugOf(entry) }))}" data-route>${escape(localLabel(entry.genre, lang))}</a></li>${pairs.map((pair) => `<li><a href="${escape(url("category", { cat: pair.slug }))}" data-route>${escape(localLabel(pair.labels, lang))}</a></li>`).join("")}</ul></div>`;
 }
 
 function shopDetail(context) {
   const { shop, shops, members, day, t, lang, url, diary, reviews } = context;
   const entry = shops.find(({ id }) => id === shop);
-  if (!entry) return `<main id="main" class="container content-page feed-container">${pageTitle(t("unavailableShop"))}
+  if (!entry) return `<main id="main" class="container content-page feed-container">${breadcrumbs(context, [homeSegment(context), [url("shops"), t("nationalShops")], [null, t("unavailableShop")]])}${pageTitle(t("unavailableShop"))}
     ${buttonLink(url("shops"), t("shops"), "dark")}</main>`;
   const title = localLabel(entry.name, lang);
   const castIds = new Set(entry.cast);

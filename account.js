@@ -1,4 +1,4 @@
-import { assetURL, avatar, buttonLink, currency, dateLabel, escape, pageTitle, personName, shopBracket, shopBracketText, shopDisplayName } from "./components.js";
+import { assetURL, avatar, breadcrumbs, buttonLink, currency, dateLabel, escape, homeSegment, pageTitle, personName, shopBracket, shopBracketText, shopDisplayName } from "./components.js";
 import { accountText, avatarOptions, glyph, pointArt, profileImage } from "./account-ui.js";
 import { messagesPage } from "./chat.js";
 import { paymentLabel } from "./payment.js";
@@ -311,6 +311,9 @@ function account(context) {
   const view = { ...context, a, link: (tab) => url("account", { tab }) };
   return `<main id="main" class="mp-page">
     <div class="mp-wrap${subpage ? " mp-sub" : ""}">
+      ${breadcrumbs(context, subpage
+        ? [homeSegment(context), [url("account"), t("account")], [null, subpage[0]]]
+        : [homeSegment(context), [null, t("account")]])}
       ${subpage ? `<a class="mp-back" href="${escape(url("account"))}" data-route>${glyph("arrow")}${t("account")}</a>
         <h1 id="page-title" tabindex="-1">${subpage[0]}</h1>
         <div class="mp-card mp-body">${subpage[1](view)}</div>` : dashboard(view)}
@@ -321,6 +324,7 @@ function account(context) {
 function admin(context) {
   const { t, members, lang, wallet, day, url } = context;
   return `<main id="main" class="container content-page">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("admin")]])}
     ${pageTitle(t("admin"))}
     <div class="table-scroll"><table class="admin-table">
       <thead><tr>${["adminId", "selectCast", "area", "shift", "status", "adminStock"]

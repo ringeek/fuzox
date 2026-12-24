@@ -1,4 +1,4 @@
-import { avatar, dateLabel, escape, icon, pageTitle, personName, shopBracket } from "./components.js";
+import { avatar, breadcrumbs, dateLabel, escape, homeSegment, icon, pageTitle, personName, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 
 function messageText(message, t) {
@@ -60,6 +60,7 @@ function inbox(context) {
   const online = scoped.filter(({ id }) => castStats[id]?.online).length;
   const onDuty = scoped.filter((member) => shiftForDate(member, day)).length;
   return `<main id="main" class="container content-page narrow-page inbox">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("messages")]])}
     ${pageTitle(t("messages"))}
     <dl class="inbox-counts">
       <div><dt>${t("onlineCount")}</dt><dd>${online}</dd></div>
@@ -110,7 +111,7 @@ export function messagesPage(context) {
     </li>`;
   }).join("");
   return `<main id="main" class="container content-page narrow-page chat-page">
-    <a class="back-link" href="${escape(url("messages", { area }))}" data-route>‹ ${t("messages")}</a>
+    ${breadcrumbs(context, [homeSegment(context), [url("messages", { area }), t("messages")], [null, name]])}
     <section class="chat-frame" aria-labelledby="page-title">
       <header class="chat-header">
         ${avatar(member, lang)}<div>

@@ -1,4 +1,4 @@
-import { escape, pageTitle } from "./components.js";
+import { breadcrumbs, escape, homeSegment, pageTitle } from "./components.js";
 
 /* v17: localized-field fallback (lang -> en -> ja) so columns without a
    full translation set still render in every locale. */
@@ -25,9 +25,11 @@ function columnBlock(block) {
   return "";
 }
 
-export function columnsPage({ columns, column, view, lang, url, t }) {
+export function columnsPage(context) {
+  const { columns, column, view, lang, url, t } = context;
   if (view === "columns") {
     return `<main id="main" class="container content-page feed-container">
+      ${breadcrumbs(context, [homeSegment(context), [null, t("columns")]])}
       ${pageTitle(t("columns"))}
       <ul class="column-grid">${columns.map((post) => `<li><article class="column-card" data-column-id="${post.id}">
         <a href="${escape(url("column", { column: post.slug }))}" data-route>
@@ -40,11 +42,8 @@ export function columnsPage({ columns, column, view, lang, url, t }) {
   }
   const post = columns.find(({ slug }) => slug === column);
   return `<main id="main" class="container content-page narrow-page">
-    <nav class="column-breadcrumb" aria-label="${t("breadcrumbs")}">
-      <a class="back-link" href="${escape(url("today"))}" data-route>${t("home")}</a>
-      <span aria-hidden="true">›</span>
-      <a class="back-link" href="${escape(url("columns"))}" data-route>${t("columns")}</a>
-    </nav>
+    ${breadcrumbs(context, [homeSegment(context), [url("columns"), t("columns")],
+      [null, post ? localized(post.title, lang) : t("columnMissing")]])}
     ${post ? `<article class="column-article" data-column-id="${post.id}">
       <header>
         <div class="column-meta"><span class="column-category">${escape(localized(post.category, lang))}</span>

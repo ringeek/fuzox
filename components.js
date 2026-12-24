@@ -249,6 +249,70 @@ export function buttonLink(url, text, kind = "primary") {
   return `<a class="button button--${kind}" href="${escape(url)}" data-route>${escape(text)}</a>`;
 }
 
+/* v36: URL-safe slug for taxonomy (genre / category) pages, derived from
+   the English label so it stays stable across locales. */
+export function slugify(text) {
+  return String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+/* v36: one shared breadcrumb component for every public view (the photo
+   diary views are the only exception). `segments` is a list of
+   [href, label] pairs; the last segment is the current page and renders
+   as text, the rest as links. Pass a null href for a plain segment. */
+export function breadcrumbs(context, segments) {
+  const { t } = context;
+  if (!segments?.length) return "";
+  return `<nav class="breadcrumbs" aria-label="${t("breadcrumbs")}"><ol class="crumbs">
+    ${segments.map(([href, label], index) => {
+      const last = index === segments.length - 1;
+      return `<li>${last || !href
+        ? `<span aria-current="page">${escape(label)}</span>`
+        : `<a href="${escape(href)}" data-route>${escape(label)}</a>`}</li>`;
+    }).join("")}
+  </ol></nav>`;
+}
+
+/* The trail every page starts from: the top page. */
+export function homeSegment(context) {
+  return [context.url("today"), context.t("home")];
+}
+
+/* v36: taxonomy keys. A shop's genre and each of its categories get a
+   listing page, addressed by a slug built from the English label. */
+export function genreSlugOf(shop) {
+  return slugify(shop?.genre?.en ?? shop?.genre?.ja ?? "");
+}
+
+export function genreShops(shops, slug) {
+  return (shops ?? []).filter((shop) => genreSlugOf(shop) === slug);
+}
+
+/* [{ slug, labels: { ja, en, zh, th, ko } }] for one shop, index-aligned
+   across the locale arrays; entries whose English label cannot form a
+   slug are dropped (they stay unlinked plain text at render sites). */
+export function categoryPairs(shop) {
+  const cats = shop?.categories ?? {};
+  const ja = cats.ja ?? [];
+  return ja.map((jaName, index) => {
+    const labels = {};
+    for (const lang of ["ja", "en", "zh", "th", "ko"]) labels[lang] = cats[lang]?.[index];
+    labels.ja = jaName;
+    return { slug: slugify(cats.en?.[index] ?? ""), labels };
+  }).filter((pair) => pair.slug);
+}
+
+export function categoryShops(shops, slug) {
+  return (shops ?? []).filter((shop) => categoryPairs(shop).some((pair) => pair.slug === slug));
+}
+
+export function categoryPair(shops, slug) {
+  for (const shop of shops ?? []) {
+    const pair = categoryPairs(shop).find((entry) => entry.slug === slug);
+    if (pair) return pair;
+  }
+  return null;
+}
+
 export function pageTitle(text, inside = "") {
   return `<div class="page-title"><h1 id="page-title" tabindex="-1">${escape(text)}</h1>${inside}</div>`;
 }

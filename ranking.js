@@ -1,4 +1,4 @@
-import { escape, fromPrice, pageTitle, personName, photo, photoSource, rating, shopBracket } from "./components.js";
+import { breadcrumbs, escape, fromPrice, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, rating, shopBracket } from "./components.js";
 import { bookingTimes, shiftForDate } from "./schedule.js";
 import { noPhoto } from "./directory.js";
 import { localLabel, prioritizeShops, shopPriceRange } from "./shops.js";
@@ -84,7 +84,7 @@ function shopRankCard(shop, rank, context) {
   const source = shop.photos.find(photoSource);
   const meta = `<div class="rk-meta">
       <span class="rk-area">${escape(localLabel(shop.area, lang))}</span>
-      <span class="shop-genre">${escape(localLabel(shop.genre, lang))}</span>
+      <a class="shop-genre" href="${escape(context.url("genre", { genre: genreSlugOf(shop) }))}" data-route>${escape(localLabel(shop.genre, lang))}</a>
       ${shop.reviewCount > 0 ? rating(shop, context) : ""}
     </div>`;
   const foot = `<div class="rk-foot"><span class="rk-price">${escape(shopPriceRange(shop, lang) ?? "")}</span>
@@ -130,6 +130,7 @@ export function rankingPage(context) {
     (period === "overall" ? 0 : (b.activity?.[period] ?? 0) - (a.activity?.[period] ?? 0)) || byRating(a, b));
   const entries = (target === "shops" ? prioritizeShops(ranked) : ranked).slice(0, 12);
   return `<main id="main" class="container content-page feed-container">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("ranking")]])}
     ${pageTitle(t("ranking"))}
     ${tabs([["cast", "cast", { target: "cast", period }], ["shops", "shopTarget", { target: "shops", period }]], "target", target)}
     ${tabs(rankingPeriods.map((key) => [key, `rank${key[0].toUpperCase()}${key.slice(1)}`, { target, period: key }]), "period", period)}

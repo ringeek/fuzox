@@ -1,4 +1,4 @@
-import { buttonLink, escape, pageTitle } from "./components.js";
+import { breadcrumbs, buttonLink, escape, homeSegment, pageTitle } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
 import { prioritizeShops, shopCard } from "./shops.js";
@@ -50,6 +50,7 @@ function prefectureMap(context) {
 function index(context) {
   const { t, regionGroups, lang } = context;
   return `<main id="main" class="container content-page feed-container">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("browseRegions")]])}
     ${pageTitle(t("browseRegions"))}
     ${prefectureMap(context)}
     <div class="region-groups">${regionGroups.map((group) => `<section class="region-group">
@@ -78,7 +79,9 @@ function regional(context) {
   const related = regionGroups.flatMap((entry) => entry.prefectures.filter((item) =>
     item.id !== region && (entry === group || Object.hasOwn(curations, item.id))));
   return `<main id="main" class="container content-page feed-container region-page">
-    <a class="back-link" href="${escape(url("regions"))}" data-route>‹ ${t("browseRegions")}</a>
+    ${breadcrumbs(context, current
+      ? [homeSegment(context), [url("regions"), t("browseRegions")], [url("region", { region }), label(prefecture.name, lang)], [null, label(current.name, lang)]]
+      : [homeSegment(context), [url("regions"), t("browseRegions")], [null, label(prefecture.name, lang)]])}
     <div class="region-title">
       ${pageTitle(t("prefectureTitle", { name: label(prefecture.name, lang) }))}
       ${buttonLink(url("shops"), t("nationalShops"), "light")}

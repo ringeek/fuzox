@@ -1,13 +1,15 @@
-import { personName, photoSource } from "./components.js";
+import { categoryPair, genreShops, personName, photoSource } from "./components.js";
 import { prioritizeShops, shopPriceRange } from "./shops.js";
+import { tagLabel } from "./i18n.js";
 
 export const publishedBase = "https://ringeek.github.io/fuzox/";
-export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods"];
+export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category"];
 
 const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column", diarypost: "post" };
 const pageLabels = {
   today: "meet", roster: "rosterTitle", regions: "browseRegions", shops: "nationalShops", columns: "columns",
   ranking: "ranking", gacha: "gacha", diary: "diary", diarypost: "diary", goods: "goods", messages: "messages", account: "account",
+  genre: "taxonomyGenre", category: "taxonomyCategory", tag: "taxonomyTag",
   points: "buyPoints", booking: "booking", admin: "admin", recruitment: "recruitment", partner: "partner",
   company: "company", terms: "terms", refunds: "refunds", disclosures: "disclosures",
 };
@@ -62,6 +64,16 @@ export function describePage(context, root) {
   const canonical = publishedURL(view, lang, id);
   const description = t("siteDescription");
   let headline = t(pageLabels[view] ?? (view === "column" ? "columns" : "meet"));
+  /* v36: taxonomy pages headline with the actual genre / category / tag. */
+  if (view === "genre") {
+    const sample = genreShops(shops, context.genre ?? "")[0];
+    if (sample) headline = local(sample.genre, lang) ?? headline;
+  } else if (view === "category") {
+    const pair = categoryPair(shops, context.cat ?? "");
+    if (pair) headline = local(pair.labels, lang) ?? headline;
+  } else if (view === "tag" && context.tag) {
+    headline = tagLabel(context.tag, lang);
+  }
   let summary = view === "today" ? description : `${headline} · ${description}`;
   const image = new URL("assets/site/og.png", publishedBase).href;
   const graph = [];

@@ -1,4 +1,4 @@
-import { assetURL, avatar, buttonLink, escape, pageTitle, personName, photo, photoSource, shopBracket, shopBracketText } from "./components.js";
+import { assetURL, avatar, breadcrumbs, buttonLink, escape, homeSegment, pageTitle, personName, photo, photoSource, shopBracket, shopBracketText } from "./components.js";
 import { noPhoto } from "./directory.js";
 import { drawSettings, syncDrawSetting, unlockAudio } from "./gacha-effects.js";
 import { makeDrawStage } from "./gacha-stage.js";
@@ -171,6 +171,7 @@ export function gachaPage(context) {
     members: [castMember], castMember, context,
   });
   return `<main id="main" class="container content-page narrow-page gacha-page">
+    ${breadcrumbs(context, [homeSegment(context), [null, t("gachaTitle")]])}
     ${pageTitle(t("gachaTitle"))}
     <section class="gx-hero">
       <img class="gx-hero-art" src="${assetURL("assets/site/gacha-hero-v27.webp")}" alt="" loading="eager">
