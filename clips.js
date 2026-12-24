@@ -1,4 +1,5 @@
 import { assetURL, avatar, escape, fromPrice, icon, personName, photoSource, rating, shopBracket } from "./components.js";
+import { clipVotesKey, readFollows, readVotes, shareLink, svgIcons, syncFollowButtons, toggleFollow, toggleVote } from "./social.js";
 import { shiftForDate } from "./schedule.js";
 
 let viewport;
@@ -6,19 +7,6 @@ let carouselTimer;
 let activeReel;
 const visibleTiles = new Set();
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-/* Reel likes are the viewer's own state only (no counts exist in the data),
-   kept in localStorage so the ON/OFF state survives revisits. */
-const likesKey = "fuzox.likes.v1";
-function readLikes() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(likesKey) ?? "[]");
-    return new Set(Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string") : []);
-  } catch { return new Set(); }
-}
-function writeLikes(likes) {
-  try { localStorage.setItem(likesKey, JSON.stringify([...likes])); } catch {}
-}
 
 const actionIcons = {
   heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
@@ -40,9 +28,9 @@ const hasVideo = (clip) => /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "");
 const videoFile = (clip) => clip.web ?? clip.video;
 const posterAttr = (clip) => clip.poster ? ` poster="${assetURL(`assets/shorts/${clip.poster}`)}"` : "";
 
-function clipVisual(clip, member) {
+function clipVisual(clip, member, { original = false } = {}) {
   const video = hasVideo(clip)
-    ? `<video data-src="${assetURL(`assets/shorts/${videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
+    ? `<video data-src="${assetURL(`assets/shorts/${original ? clip.video : videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
   const photoPath = !video && member ? photoSource(member.media?.photos?.[0]) : null;
   const photoImg = photoPath
@@ -175,26 +163,91 @@ export function installMedia(root) {
   }, 5200);
 }
 
-function reelMarkup(context) {
-  const { t, feed, url } = context;
-  const likes = readLikes();
-  const favorites = context.wallet?.favorites ?? [];
-  return `<dialog class="reel-dialog" aria-label="${t("reel")}">
-    <div class="reel-track">${feed.shorts.filter(hasVideo).map((clip) => {
-      const m = context.members?.find(({ id }) => id === clip.cast);
-      const name = clipName(clip, context);
-      const liked = likes.has(clip.id);
-      const saved = favorites.includes(clip.cast);
-      return `<section class="reel-slide">
-      ${clipVisual(clip, m)}
-      <span class="reel-caption"><a class="reel-cast" href="${escape(url("detail", { cast: clip.cast }))}" data-route>${m ? avatar(m, context.lang) : ""}<span class="reel-cast-name">${escape(name)}</span></a>${m ? shopBracket(m, context) : ""}</span>
-      <div class="reel-actions">
-        <button type="button" class="reel-action reel-action--like${liked ? " is-on" : ""}" data-action="reelLike" data-clip="${escape(clip.id)}" aria-pressed="${liked}" aria-label="${escape(t(liked ? "liked" : "like"))} · ${escape(name)}">${actionIcons.heart}<span class="reel-action-label">${escape(t(liked ? "liked" : "like"))}</span></button>
-        <button type="button" class="reel-action reel-action--save${saved ? " is-on" : ""}" data-action="reelSave" data-cast="${escape(clip.cast)}" aria-pressed="${saved}" aria-label="${escape(t(saved ? "saved" : "save"))} · ${escape(name)}">${actionIcons.bookmark}<span class="reel-action-label">${escape(t(saved ? "saved" : "save"))}</span></button>
-        <button type="button" class="reel-action reel-action--share" data-action="reelShare" data-cast="${escape(clip.cast)}" aria-label="${escape(t("share"))} · ${escape(name)}">${actionIcons.share}<span class="reel-action-label">${escape(t("share"))}</span></button>
+/* ---------- Reel (v26) ----------
+   Tabs: Recommended / Following (followed casts only) / Gacha (link out).
+   Right rail: avatar + follow toggle, like / bad votes (the viewer's own
+   choice only — counts are never shown), share, volume. Only clips whose
+   data carries an audio track (clip.audio) can be unmuted; those play the
+   original file instead of the silent web encode. Everything else stays
+   silent and the volume button says so honestly via a toast. */
+
+function formatClock(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function clipCaption(member, lang) {
+  const profile = member?.profile;
+  if (!profile) return "";
+  const text = profile[lang] ?? profile.en ?? "";
+  const first = String(text).split(/(?<=[.!?。！？])\s*/)[0] ?? "";
+  const chars = Array.from(first);
+  return chars.length > 90 ? `${chars.slice(0, 90).join("").trimEnd()}…` : first;
+}
+
+function reelClips(context, tab) {
+  const clips = (context.feed?.shorts ?? []).filter(hasVideo);
+  if (tab !== "following") return clips;
+  const follows = readFollows();
+  return clips.filter((clip) => follows.has(clip.cast));
+}
+
+function reelSlide(clip, context, follows, votes) {
+  const { t, url, lang } = context;
+  const m = context.members?.find(({ id }) => id === clip.cast);
+  const name = clipName(clip, context);
+  const following = follows.has(clip.cast);
+  const vote = votes[clip.id] ?? null;
+  const caption = clipCaption(m, lang);
+  return `<section class="reel-slide">
+    ${clipVisual(clip, m, { original: !!clip.audio })}
+    <div class="reel-bottom">
+      <span class="reel-caption"><a class="reel-cast" href="${escape(url("detail", { cast: clip.cast }))}" data-route>${m?.area ? `<span class="area-pill">${escape(t(m.area))}</span>` : ""}<span class="reel-cast-name">${escape(name)}</span></a>${m ? shopBracket(m, context) : ""}</span>
+      ${caption ? `<p class="reel-text">${escape(caption)}</p>` : ""}
+      <div class="reel-bottom-row">
+        <a class="reel-meet" href="${escape(url("booking", { cast: clip.cast }))}" data-route><span aria-hidden="true">♥</span> ${escape(t("meetCast"))}</a>
+        <span class="reel-time" aria-hidden="true">0:00 / 0:00</span>
+        <button type="button" class="reel-fs" data-action="reelFullscreen" aria-label="${escape(t("fullscreen"))}">${svgIcons.expand}</button>
       </div>
-      <span class="reel-progress" aria-hidden="true"><span class="reel-progress-fill"></span></span>
-    </section>`; }).join("")}</div>
+    </div>
+    <div class="reel-rail">
+      <div class="reel-rail-follow">
+        <a class="reel-avatar" href="${escape(url("detail", { cast: clip.cast }))}" data-route aria-label="${escape(name)}">${m ? avatar(m, lang) : ""}</a>
+        <button type="button" class="reel-follow${following ? " is-on" : ""}" data-action="reelFollow" data-cast="${escape(clip.cast)}"
+          aria-pressed="${following}" aria-label="${escape(t(following ? "following" : "follow"))} · ${escape(name)}">
+          <span class="follow-state-icon" aria-hidden="true">${following ? svgIcons.check : svgIcons.plus}</span>
+        </button>
+      </div>
+      <button type="button" class="reel-action reel-action--vote${vote === "like" ? " is-on" : ""}" data-action="reelVote" data-vote="like" data-clip="${escape(clip.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))} · ${escape(name)}">${svgIcons.thumbUp}<span class="reel-action-label">${escape(t("like"))}</span></button>
+      <button type="button" class="reel-action reel-action--vote${vote === "bad" ? " is-on" : ""}" data-action="reelVote" data-vote="bad" data-clip="${escape(clip.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))} · ${escape(name)}">${svgIcons.thumbDown}<span class="reel-action-label">${escape(t("bad"))}</span></button>
+      <button type="button" class="reel-action" data-action="reelShare" data-cast="${escape(clip.cast)}" aria-label="${escape(t("share"))} · ${escape(name)}">${svgIcons.share}<span class="reel-action-label">${escape(t("share"))}</span></button>
+      <button type="button" class="reel-action reel-volume" data-action="reelVolume" data-clip="${escape(clip.id)}" aria-pressed="false" aria-label="${escape(t("unmute"))} · ${escape(name)}">${svgIcons.volumeOff}<span class="reel-action-label">${escape(t("unmute"))}</span></button>
+    </div>
+    <span class="reel-progress" aria-hidden="true"><span class="reel-progress-fill"></span></span>
+  </section>`;
+}
+
+function reelMarkup(context, tab) {
+  const { t, url } = context;
+  const follows = readFollows();
+  const votes = readVotes(clipVotesKey);
+  const clips = reelClips(context, tab);
+  const slides = clips.length
+    ? clips.map((clip) => reelSlide(clip, context, follows, votes)).join("")
+    : `<section class="reel-slide reel-slide--empty">
+        <div class="reel-empty">
+          <p>${escape(t("noFollowingClips"))}</p>
+          <button type="button" class="button" data-action="reelTab" data-tab="recommended">${escape(t("recommended"))}</button>
+        </div>
+      </section>`;
+  return `<dialog class="reel-dialog" aria-label="${t("reel")}">
+    <nav class="reel-tabs" aria-label="${t("reel")}">
+      <button type="button" data-action="reelTab" data-tab="recommended" ${tab === "recommended" ? 'aria-current="page"' : ""}>${escape(t("recommended"))}</button>
+      <button type="button" data-action="reelTab" data-tab="following" ${tab === "following" ? 'aria-current="page"' : ""}>${escape(t("following"))}</button>
+      <a href="${escape(url("gacha"))}" data-route>${escape(t("gacha"))}</a>
+    </nav>
+    <div class="reel-track">${slides}</div>
     <div class="reel-controls">
       <button type="button" data-action="reelClose" class="reel-close" aria-label="${t("close")}">×</button>
       <button type="button" data-action="reelPause" aria-label="${t("pause")}">${icon("pause")}</button>
@@ -218,6 +271,21 @@ function preloadSlide(slide) {
   }
 }
 
+function currentClip() {
+  if (!activeReel) return null;
+  return activeReel.clips[activeReel.index] ?? null;
+}
+
+function syncVolumeButton() {
+  if (!activeReel) return;
+  const { dialog, t, muted } = activeReel;
+  dialog.querySelectorAll(".reel-volume").forEach((button) => {
+    button.setAttribute("aria-pressed", String(!muted));
+    button.setAttribute("aria-label", `${t(muted ? "unmute" : "mute")} · ${button.getAttribute("aria-label")?.split(" · ").slice(1).join(" · ") ?? ""}`);
+    button.innerHTML = `${muted ? svgIcons.volumeOff : svgIcons.volumeOn}<span class="reel-action-label">${t(muted ? "unmute" : "mute")}</span>`;
+  });
+}
+
 function syncReel() {
   if (!activeReel) return;
   const { dialog, track, t, paused } = activeReel;
@@ -228,9 +296,12 @@ function syncReel() {
     updatePlayback(slides[activeReel.playingIndex], false, true, true);
     const oldFill = slides[activeReel.playingIndex]?.querySelector(".reel-progress-fill");
     if (oldFill) oldFill.style.width = "0";
+    const oldTime = slides[activeReel.playingIndex]?.querySelector(".reel-time");
+    if (oldTime) oldTime.textContent = "0:00 / 0:00";
     activeReel.playingIndex = index;
   }
-  updatePlayback(slides[index], !paused && !document.hidden);
+  const clip = activeReel.clips[index];
+  updatePlayback(slides[index], !paused && !document.hidden, !(clip?.audio && !activeReel.muted));
   preloadSlide(slides[index - 1]);
   preloadSlide(slides[index + 1]);
   const button = dialog.querySelector('[data-action="reelPause"]');
@@ -250,12 +321,14 @@ function moveReel(offset) {
 function updateProgress() {
   if (!activeReel) return;
   const slide = activeReel.track.children[activeReel.index];
-  const fill = slide?.querySelector(".reel-progress-fill");
-  if (!fill) return;
+  if (!slide) return;
   const video = slide.querySelector("video");
+  const fill = slide.querySelector(".reel-progress-fill");
   const ratio = video && Number.isFinite(video.duration) && video.duration > 0
     ? Math.min(1, Math.max(0, video.currentTime / video.duration)) : 0;
-  fill.style.width = `${ratio * 100}%`;
+  if (fill) fill.style.width = `${ratio * 100}%`;
+  const time = slide.querySelector(".reel-time");
+  if (time && video) time.textContent = `${formatClock(video.currentTime)} / ${formatClock(video.duration)}`;
 }
 
 function showReelToast(message) {
@@ -275,61 +348,38 @@ function popAction(button) {
   setTimeout(() => button.classList.remove("is-pop"), 420);
 }
 
-/* Keep every favorite control for a cast in sync after the reel's save
-   button changes the wallet: the cards behind the dialog and the detail
-   page button are updated in place (a full render would destroy the reel). */
-function syncFavoriteButtons(castId, saved, context) {
-  document.querySelectorAll(`[data-action="favoriteToggle"][data-cast="${castId}"]`).forEach((button) => {
-    button.classList.toggle("is-active", saved);
-    button.setAttribute("aria-pressed", String(saved));
-    const label = button.getAttribute("aria-label") ?? "";
-    const suffix = label.includes(" · ") ? label.slice(label.indexOf(" · ")) : "";
-    button.setAttribute("aria-label", `${context.t(saved ? "saved" : "save")}${suffix}`);
-    const heart = button.querySelector("span");
-    if (heart) heart.textContent = saved ? "♥" : "♡";
-  });
-  if (context.view === "detail" && context.cast === castId) {
-    const button = document.querySelector('[data-action="favorite"]');
-    if (button) {
-      button.setAttribute("aria-pressed", String(saved));
-      button.textContent = context.t(saved ? "saved" : "save");
-    }
-  }
-  document.querySelectorAll(`[data-action="reelSave"][data-cast="${castId}"]`).forEach((button) => {
-    button.classList.toggle("is-on", saved);
-    button.setAttribute("aria-pressed", String(saved));
-    const label = button.querySelector(".reel-action-label");
-    if (label) label.textContent = context.t(saved ? "saved" : "save");
-  });
-}
-
-function toggleLike(control, context) {
-  const clipId = control.dataset.clip;
-  const likes = readLikes();
-  const liked = !likes.has(clipId);
-  if (liked) likes.add(clipId); else likes.delete(clipId);
-  writeLikes(likes);
-  const clip = context.feed?.shorts.find(({ id }) => id === clipId);
-  const name = clip ? clipName(clip, context) : "";
-  control.classList.toggle("is-on", liked);
-  control.setAttribute("aria-pressed", String(liked));
-  control.setAttribute("aria-label", `${context.t(liked ? "liked" : "like")} · ${name}`);
-  const label = control.querySelector(".reel-action-label");
-  if (label) label.textContent = context.t(liked ? "liked" : "like");
-  if (liked) popAction(control);
-}
-
-function toggleSave(control, context) {
+function toggleReelFollow(control, context) {
   const castId = control.dataset.cast;
   if (!/^FX-\d{3}$/.test(castId ?? "")) return;
-  let saved = false;
-  context.transact((state) => {
-    saved = !state.favorites.includes(castId);
-    state.favorites = saved ? [...state.favorites, castId] : state.favorites.filter((id) => id !== castId);
-  }).then(() => {
-    syncFavoriteButtons(castId, saved, context);
-    if (saved) popAction(control);
+  const now = toggleFollow(castId, context);
+  syncFollowButtons(castId, now, context);
+  control.setAttribute("aria-label", `${context.t(now ? "following" : "follow")} · ${control.getAttribute("aria-label")?.split(" · ").slice(1).join(" · ") ?? ""}`);
+  if (now) popAction(control);
+}
+
+function toggleReelVote(control, context) {
+  const clipId = control.dataset.clip;
+  const kind = control.dataset.vote;
+  const result = toggleVote(clipVotesKey, clipId, kind);
+  const slide = control.closest(".reel-slide");
+  slide?.querySelectorAll("[data-action='reelVote']").forEach((button) => {
+    const on = result === button.dataset.vote;
+    button.classList.toggle("is-on", on);
+    button.setAttribute("aria-pressed", String(on));
   });
+  if (result) popAction(control);
+}
+
+function toggleReelVolume(context) {
+  if (!activeReel) return;
+  const clip = currentClip();
+  if (!clip?.audio) {
+    showReelToast(context.t("noAudioTrack"));
+    return;
+  }
+  activeReel.muted = !activeReel.muted;
+  syncVolumeButton();
+  syncReel();
 }
 
 async function shareClip(control, context) {
@@ -337,35 +387,26 @@ async function shareClip(control, context) {
   const clip = context.feed?.shorts.find(({ cast }) => cast === castId);
   const name = clip ? clipName(clip, context) : "";
   const shareURL = new URL(context.url("detail", { cast: castId }), location.href).href;
-  if (navigator.share) {
-    try { await navigator.share({ title: name || "FUZOX", url: shareURL }); } catch {}
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(shareURL);
-    showReelToast(context.t("linkCopied"));
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = shareURL;
-    document.body.append(area);
-    area.select();
-    try { document.execCommand("copy"); showReelToast(context.t("linkCopied")); } catch {}
-    area.remove();
-  }
+  await shareLink(shareURL, name, () => showReelToast(context.t("linkCopied")));
 }
 
-function openReel(control, context) {
-  const index = context.feed.shorts.filter(hasVideo).findIndex(({ id }) => id === control.dataset.clip);
-  if (index < 0 || activeReel) return;
-  control.closest("#app").insertAdjacentHTML("beforeend", reelMarkup(context));
+function openReel(control, context, tab = "recommended", startClipId = null) {
+  if (activeReel) return;
+  const clips = reelClips(context, tab);
+  const wanted = startClipId ?? control?.dataset.clip;
+  let index = wanted ? clips.findIndex(({ id }) => id === wanted) : 0;
+  if (index < 0) index = 0;
+  control?.closest("#app")?.insertAdjacentHTML("beforeend", reelMarkup(context, tab));
   const dialog = document.querySelector(".reel-dialog");
+  if (!dialog) return;
   const track = dialog.querySelector(".reel-track");
-  activeReel = { dialog, track, index, paused: false, t: context.t };
+  activeReel = { dialog, track, index, paused: false, muted: true, tab, clips, t: context.t, context, returnFocus: control ?? null };
   dialog.showModal();
   document.body.classList.add("reel-open");
   track.scrollTop = index * track.clientHeight;
   syncPreviews();
   syncReel();
+  syncVolumeButton();
   activeReel.progressTimer = setInterval(updateProgress, 200);
   dialog.querySelector(".reel-close").focus();
   track.addEventListener("scroll", () => {
@@ -386,11 +427,61 @@ function openReel(control, context) {
     clearInterval(activeReel.progressTimer);
     clearTimeout(activeReel.toastTimer);
     updatePlayback(track.children[activeReel.playingIndex], false, true, true);
+    const focusBack = activeReel.returnFocus;
     dialog.remove();
     activeReel = null;
     document.body.classList.remove("reel-open");
     syncPreviews();
-    control.focus({ preventScroll: true });
+    focusBack?.focus?.({ preventScroll: true });
+  }, { once: true });
+}
+
+function switchReelTab(tab, context) {
+  if (!activeReel || activeReel.tab === tab) return;
+  const host = activeReel.dialog.closest("#app");
+  const focusBack = activeReel.returnFocus;
+  activeReel.dialog.close();
+  /* The close event may fire asynchronously; remove the old dialog now so
+     the selector below can only find the new one. A late close handler
+     sees a different activeReel.dialog and returns without touching it. */
+  document.querySelectorAll(".reel-dialog").forEach((node) => node.remove());
+  activeReel = null;
+  document.body.classList.remove("reel-open");
+  if (!host) return;
+  host.insertAdjacentHTML("beforeend", reelMarkup(context, tab));
+  const dialog = host.querySelector(".reel-dialog");
+  const track = dialog.querySelector(".reel-track");
+  activeReel = { dialog, track, index: 0, paused: false, muted: true, tab, clips: reelClips(context, tab), t: context.t, context, returnFocus: focusBack };
+  dialog.showModal();
+  document.body.classList.add("reel-open");
+  syncPreviews();
+  syncReel();
+  syncVolumeButton();
+  activeReel.progressTimer = setInterval(updateProgress, 200);
+  track.addEventListener("scroll", () => {
+    if (activeReel && Math.round(track.scrollTop / track.clientHeight) !== activeReel.index) syncReel();
+  }, { passive: true });
+  track.addEventListener("click", (event) => {
+    if (!activeReel || event.target.closest("a, button")) return;
+    activeReel.paused = !activeReel.paused;
+    syncReel();
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    moveReel(event.key === "ArrowDown" ? 1 : -1);
+  });
+  dialog.addEventListener("close", () => {
+    if (activeReel?.dialog !== dialog) return;
+    clearInterval(activeReel.progressTimer);
+    clearTimeout(activeReel.toastTimer);
+    updatePlayback(track.children[activeReel.playingIndex], false, true, true);
+    const focusBack = activeReel.returnFocus;
+    dialog.remove();
+    activeReel = null;
+    document.body.classList.remove("reel-open");
+    syncPreviews();
+    focusBack?.focus?.({ preventScroll: true });
   }, { once: true });
 }
 
@@ -404,11 +495,17 @@ export function mediaAction(action, control, context) {
       activeReel.dialog.close();
       return true;
     }
+    if (action === "reelTab") switchReelTab(control.dataset.tab, context);
     if (action === "reelPrevious" || action === "reelNext") moveReel(action === "reelNext" ? 1 : -1);
     if (action === "reelPause") activeReel.paused = !activeReel.paused;
-    if (action === "reelLike") toggleLike(control, context);
-    if (action === "reelSave") toggleSave(control, context);
+    if (action === "reelFollow") toggleReelFollow(control, context);
+    if (action === "reelVote") toggleReelVote(control, context);
+    if (action === "reelVolume") toggleReelVolume(context);
     if (action === "reelShare") shareClip(control, context);
+    if (action === "reelFullscreen") {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else activeReel.dialog.requestFullscreen?.().catch(() => {});
+    }
     syncReel();
   } else return false;
   return true;
