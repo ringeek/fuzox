@@ -3,6 +3,25 @@ import { japanTime, shiftForDate } from "./schedule.js";
 import { trField } from "./i18n.js";
 import { diaryVotesKey, followButton, readFollows, readVotes, shareLink, svgIcons, syncFollowButtons, toggleFollow, toggleVote } from "./social.js";
 
+/* v43: freshness — the dataset's latest posting day is derived from the
+   diary data itself (max date string; format is MM/DD HH:MM so string
+   order is chronological within the dataset). Posts on that day carry
+   the existing NEW badge; no dates or counts are invented. */
+function latestDiaryDay(diary) {
+  let max = "";
+  for (const post of diary ?? []) if (post.date > max) max = post.date;
+  return max.slice(0, 5);
+}
+
+function isLatestPost(post, context) {
+  const day = latestDiaryDay(context.diary);
+  return day !== "" && post.date.slice(0, 5) === day;
+}
+
+function newBadge(context) {
+  return `<span class="badge badge--new diary-new">${context.t("new")}</span>`;
+}
+
 function diaryDate(date) {
   const parts = /^(\d{2})\/(\d{2})\s+(\d{2}:\d{2})$/.exec(date);
   if (!parts) return escape(date);
@@ -43,6 +62,7 @@ function diaryPost(post, context, castIds, heading) {
             ? `<a href="${escape(url("detail", { cast: post.castId }))}" data-route>${author}</a>${member ? shopBracket(member, context) : ""}`
             : `<span>${author}</span>`}
           <span class="diary-date">${diaryDate(post.date)}</span>
+          ${isLatestPost(post, context) ? newBadge(context) : ""}
         </div>
       </header>
       <p class="diary-excerpt">${escape(summary)}</p>
@@ -58,9 +78,18 @@ export function diaryFeed(posts, context, heading = "h2") {
 
 export function diaryPage(context) {
   const { diary, t } = context;
+  /* v43: latest-day highlight — the three newest posts of the dataset's
+     latest posting day, shown first with the NEW badge and that day's
+     date (both from the data / existing i18n keys only). */
+  const day = latestDiaryDay(diary);
+  const latest = day
+    ? diary.filter((post) => post.date.slice(0, 5) === day)
+        .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3)
+    : [];
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("diaryTitle"), `<strong class="directory-count">${t("diaryCount", { count: diary.length })}</strong>`)}
     ${diary.some((post) => diaryPhoto(post)) ? `<p class="diary-viewer-bar"><button type="button" class="button button--dark" data-action="diaryViewerOpen">${t("diaryViewer")}</button></p>` : ""}
+    ${latest.length ? `<section class="diary-latest"><h2>${newBadge(context)} ${t("diaryPostedLabel")}: ${escape(day)}</h2>${diaryFeed(latest, context, "h3")}</section>` : ""}
     ${diary.length ? diaryFeed(diary, context)
       : `<p class="empty-state">${t("diaryEmpty")}</p>`}
   </main>`;
@@ -152,6 +181,7 @@ export function diaryPostPage(context) {
           ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(authorName(post, member, lang))}</a>${shopBracket(member, context)}`
           : `<span>${escape(authorName(post, member, lang))}</span>`}
         <span>${t("diaryPostedLabel")}: ${diaryDate(post.date)}</span>
+        ${isLatestPost(post, context) ? newBadge(context) : ""}
         ${shop && !member ? `<a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(shopName)}</a>` : ""}
       </div>
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
