@@ -1,4 +1,4 @@
-import { accountPage } from "./account.js";
+import { accountAction, accountPage } from "./account.js";
 import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
@@ -110,7 +110,7 @@ function url(view, { area, cast, date, region, shop, column, post, tab, district
   if (shop) params.set("shop", shop);
   if (column) params.set("column", column);
   if (post) params.set("post", post);
-  if (view === "shop" && tab && tab !== "top") params.set("tab", tab);
+  if ((view === "shop" || view === "account") && tab && tab !== "top") params.set("tab", tab);
   if (district) params.set("district", district);
   if (query) params.set("q", query);
   if (filter) params.set("filter", filter);
@@ -380,6 +380,8 @@ root.addEventListener("click", (event) => {
     loadData(true);
   } else if (action === "locate") {
     locate();
+  } else if (action === "editProfile" || action === "followToggle") {
+    accountAction(action, control, context());
   } else if (action === "favoriteToggle") {
     const castId = control.dataset.cast;
     if (/^FX-\d{3}$/.test(castId ?? "")) {

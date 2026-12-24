@@ -1,4 +1,5 @@
 import { buttonLink, currency, dateLabel, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceTable, rating, shopBracket } from "./components.js";
+import { followButton } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { tagLabel, trField } from "./i18n.js";
 import { noPhoto } from "./directory.js";
@@ -84,7 +85,7 @@ function detail(context) {
     <div class="detail-grid${images ? "" : " detail-grid--text"}">
       ${images}
       <div class="detail-info">
-        ${pageTitle(name)}
+        ${pageTitle(name, followButton(member.id, context))}
         <div class="detail-meta"><span>${t(member.area)}</span>${rating(member, context)}${shopBracket(member, context)}</div>
         <div class="button-row">
           <button class="button button--light" type="button" data-action="favorite" aria-pressed="${saved}">${t(saved ? "saved" : "save")}</button>
@@ -202,7 +203,7 @@ function bookingPage(context) {
         <div class="button-row">
           <button class="button button--light" type="button" data-action="editBooking" ${booking.busy ? "disabled" : ""}>${t("editBooking")}</button>
           <button class="button button--primary" type="button" data-action="confirmBooking" ${booking.busy || !booking.method ? "disabled" : ""}>${t("confirmBooking")}</button>
-        </div>` : buttonLink(url("account"), t("viewReservations"))}
+        </div>` : buttonLink(url("account", { tab: "reservations" }), t("viewReservations"))}
       </section>`}
   </main>`;
 }
