@@ -443,7 +443,7 @@ function shopBlog(entry, context) {
     ${posts.map((post) => `<article class="shop-blog-post">
       <h3>${escape(post.title)}</h3>
       ${post.date ? `<time datetime="${escape(String(post.date).replaceAll("/", "-"))}">${escape(post.date)}</time>` : ""}
-      ${post.image ? `<img src="${escape(post.image)}" alt="" loading="lazy">` : ""}
+      ${post.image ? `<img src="${escape(post.image)}" alt="${escape(post.title)}" loading="lazy">` : ""}
       <p class="shop-prose">${escape(post.body ?? "")}</p>
     </article>`).join("")}</section>`;
 }

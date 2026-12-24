@@ -17,7 +17,7 @@ function columnBlock(block) {
     return `<figure class="column-media"><video src="${escape(block.src)}"${block.poster ? ` poster="${escape(block.poster)}"` : ""} autoplay muted loop playsinline></video>${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ""}</figure>`;
   }
   if (block.type === "slides" && Array.isArray(block.images) && block.images.length) {
-    return `<figure class="column-media"><div class="column-slides" style="--slide-count:${block.images.length}">${block.images.map((src) => `<img src="${escape(src)}" alt="" loading="lazy">`).join("")}</div>${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ""}</figure>`;
+    return `<figure class="column-media"><div class="column-slides" style="--slide-count:${block.images.length}">${block.images.map((src) => `<img src="${escape(src)}" alt="${escape(block.caption ?? "")}" loading="lazy">`).join("")}</div>${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ""}</figure>`;
   }
   if (block.type === "image" && block.src) {
     return `<figure class="column-media"><img src="${escape(block.src)}" alt="${escape(block.caption ?? "")}" loading="lazy">${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ""}</figure>`;
