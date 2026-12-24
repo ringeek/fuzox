@@ -1,0 +1,181 @@
+/* FUZOX v26 — reel tabs / right rail (follow, like, bad, share, volume),
+   reel bottom block (caption, meet button, time, fullscreen), follow
+   buttons, diary social row + viewer actions.
+   Vote states store only the viewer's own choice; no counts are shown. */
+
+/* ---------- Follow buttons (detail page, diary) ---------- */
+.follow-button, .diary-follow {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 7px 16px;
+  border: 1.5px solid var(--pink); border-radius: 999px;
+  background: white; color: var(--pink-ink);
+  font-size: .88rem; font-weight: 800; cursor: pointer;
+}
+.follow-button.is-on, .diary-follow.is-on {
+  background: var(--pink-fill); border-color: transparent; color: white;
+}
+.follow-state-icon { display: grid; place-items: center; }
+.follow-state-icon svg { width: 15px; height: 15px; fill: currentColor; display: block; }
+
+/* ---------- Reel tabs ---------- */
+.reel-tabs {
+  position: absolute; z-index: 2;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: min(100%, 530px);
+  display: flex; align-items: center; gap: 18px;
+  padding: 14px 108px 8px 16px;
+  background: linear-gradient(rgba(0, 0, 0, .38), transparent);
+}
+.reel-dialog .reel-tabs button, .reel-tabs a {
+  position: relative;
+  width: auto; height: auto;
+  padding: 4px 1px 7px;
+  border: 0; border-radius: 0;
+  background: none; color: white;
+  font-size: .95rem; font-weight: 800; text-decoration: none;
+  opacity: .72; cursor: pointer; white-space: nowrap;
+}
+.reel-tabs [aria-current="page"] { opacity: 1; }
+.reel-tabs [aria-current="page"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 3px; border-radius: 3px; background: white;
+}
+
+/* ---------- Reel right rail ---------- */
+.reel-rail {
+  position: absolute; z-index: 2;
+  right: 10px; bottom: 148px;
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+}
+.reel-rail-follow { position: relative; width: 48px; }
+.reel-avatar { display: block; width: 48px; height: 48px; border-radius: 50%; }
+.reel-avatar .chat-avatar {
+  width: 48px; height: 48px;
+  border: 2px solid rgba(255, 255, 255, .9);
+}
+.reel-dialog .reel-follow {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  width: 21px; height: 21px;
+  border: 0; border-radius: 50%;
+  background: var(--pink-fill); color: white;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+.reel-dialog .reel-follow.is-on { background: white; color: var(--pink-ink); }
+.reel-follow .follow-state-icon svg { width: 13px; height: 13px; }
+.reel-follow.is-pop { animation: reel-follow-pop .38s ease; }
+@keyframes reel-follow-pop {
+  0% { transform: translateX(-50%) scale(1); }
+  35% { transform: translateX(-50%) scale(1.3); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+.reel-action--vote.is-on { color: #ff75ae; }
+.reel-action--vote[data-vote="bad"].is-on { color: #8ab4ff; }
+.reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: reel-like-pop .38s ease; }
+
+/* Step buttons move to the left edge: the taller rail owns the right. */
+.reel-steps { right: auto; left: max(12px, calc((100% - 530px) / 2 + 12px)); }
+
+/* ---------- Reel bottom block ---------- */
+.reel-bottom {
+  position: absolute; z-index: 1;
+  left: 0; right: 74px; bottom: 0;
+  padding: 44px 12px max(13px, env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, rgba(10, 8, 14, .62) 55%);
+  pointer-events: none;
+}
+.reel-bottom a, .reel-bottom button { pointer-events: auto; }
+.reel-bottom .reel-caption {
+  position: static; padding: 0; background: none;
+  font-size: 1.05rem;
+}
+.reel-text {
+  margin: 7px 0 0;
+  font-size: .86rem; line-height: 1.45; color: rgba(255, 255, 255, .94);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.reel-bottom-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 11px;
+}
+.reel-meet {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 17px; border-radius: 999px;
+  background: var(--pink-fill); color: white;
+  font-size: .9rem; font-weight: 850; text-decoration: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+  white-space: nowrap;
+}
+.reel-time {
+  margin-left: auto;
+  font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .92); white-space: nowrap;
+}
+.reel-dialog .reel-fs {
+  width: 34px; height: 34px; flex: none;
+  border-color: rgba(255, 255, 255, .4);
+  background: rgba(20, 19, 25, .55);
+}
+.reel-fs svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+/* Empty following tab */
+.reel-slide--empty { display: grid; place-items: center; }
+.reel-dialog:has(.reel-slide--empty) .reel-steps { display: none; }
+.reel-empty { text-align: center; padding: 24px; }
+.reel-empty p { margin: 0 0 16px; font-size: .95rem; color: rgba(255, 255, 255, .9); }
+.reel-dialog .reel-empty .button {
+  width: auto; height: auto;
+  padding: 10px 22px; border-radius: 999px;
+  font-size: .9rem;
+}
+
+/* ---------- Diary social row (post page) ---------- */
+.diary-social {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  margin: 14px 0 6px;
+}
+.diary-votes { display: inline-flex; flex-wrap: wrap; gap: 9px; }
+.diary-vote {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 38px; padding: 7px 14px;
+  border: 1px solid #ddd6de; border-radius: 999px;
+  background: white; color: #3c3742;
+  font-size: .84rem; font-weight: 750; cursor: pointer;
+}
+.diary-vote svg { width: 17px; height: 17px; fill: #6d6675; display: block; }
+.diary-vote.is-on { color: var(--pink-ink); border-color: var(--pink); background: var(--pink-soft); }
+.diary-vote.is-on svg { fill: var(--pink-ink); }
+.diary-vote[data-vote="bad"].is-on { color: #2f4bd0; border-color: #2f4bd0; background: #e8edff; }
+.diary-vote[data-vote="bad"].is-on svg { fill: #2f4bd0; }
+
+/* ---------- Diary viewer actions (on dark) ---------- */
+.diary-viewer-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 10px;
+}
+.diary-viewer .diary-follow {
+  min-height: 34px; padding: 5px 13px;
+  background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .45); color: white;
+  font-size: .8rem;
+}
+.diary-viewer .diary-follow.is-on { background: var(--pink-fill); border-color: transparent; }
+.diary-viewer .diary-vote {
+  min-height: 34px; padding: 5px 12px;
+  background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .35); color: white;
+  font-size: .8rem;
+}
+.diary-viewer .diary-vote svg { fill: white; }
+.diary-viewer .diary-vote.is-on { background: var(--pink-soft); color: var(--pink-ink); border-color: transparent; }
+.diary-viewer .diary-vote.is-on svg { fill: var(--pink-ink); }
+.diary-viewer .diary-vote[data-vote="bad"].is-on { background: #dbe4ff; color: #2f4bd0; }
+.diary-viewer .diary-vote[data-vote="bad"].is-on svg { fill: #2f4bd0; }
+.diary-viewer-actions .diary-viewer-more { margin-left: auto; }
+.diary-viewer .diary-vote, .diary-viewer .diary-follow {
+  width: auto; height: auto;
+  display: inline-flex; border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-follow.is-pop, .reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: none; }
+}
