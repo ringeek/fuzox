@@ -188,6 +188,15 @@ export function homeCards(context, selectedDay) {
   const ordered = spreadByShop(eligible, context);
   const filtered = filter ? ordered.filter(match[filter]) : ordered;
   const cards = filtered.map(({ member, shift }) => castCard(member, shift, { ...context, selectedDay }));
+  /* v35: the home cast list also starts out limited (15) with a "show
+     more" button, so the sections below stay reachable. */
+  const homeInitial = 15;
+  const homeLimit = ui.castLimits?.home ?? homeInitial;
+  const shownCards = cards.slice(0, homeLimit);
+  const moreButton = cards.length > shownCards.length
+    ? `<div class="cast-more"><button type="button" class="button button--light cast-more-button"
+        data-action="castMore" data-key="home" data-initial="${homeInitial}" data-chunk="${homeInitial}">
+        ${t("showMoreCount", { count: cards.length - shownCards.length })}</button></div>` : "";
   const count = `<strong class="directory-count">${t("count", { count: cards.length })}</strong>`;
   const chips = `<div class="filter-chips" aria-label="${t("filter")}">
     <a class="chip chip--outline" href="${escape(url("roster"))}" data-route>${t("rosterTab")} <strong>${members.length}</strong></a>
@@ -201,7 +210,7 @@ export function homeCards(context, selectedDay) {
     <button class="view-toggle" type="button" data-action="homeLayout" aria-pressed="${ui.singleColumn}"
       aria-label="${t(ui.singleColumn ? "gridView" : "listView")}">${icon(ui.singleColumn ? "grid" : "list")}</button>
   </div>
-  ${cards.length ? `<ul class="cast-grid ${ui.singleColumn ? "cast-grid--single" : ""}">${homeSlots(cards, context)}</ul>`
+  ${cards.length ? `<ul class="cast-grid ${ui.singleColumn ? "cast-grid--single" : ""}">${homeSlots(shownCards, context)}</ul>${moreButton}`
     : `<p class="empty-state">${t(filter || query || area !== "all" ? "noMatches" : "emptyToday")}</p>
       ${featuredShopSection(context.shops, context)}`}`;
 }

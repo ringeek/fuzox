@@ -158,10 +158,11 @@ export function priceGroups(shop) {
 }
 
 
-const couponBgs = { pink: "coupon-bg-pink.webp", gold: "coupon-bg-gold.webp", night: "coupon-bg-night.webp" };
-
-/* v34: coupon variant is chosen from the title text (night deals get the
-   night background; the rest rotate deterministically by title hash). */
+/* v35: coupons were rebuilt for legibility. The v34 design put thin text
+   over a generated background photo and was hard to read, so coupons are
+   now solid-colour tickets (portal style): a flat colour field, large
+   type, and the deal price set in oversized numerals. No background
+   image is used anywhere a coupon appears. */
 export function couponVariant(seedText = "") {
   const text = String(seedText);
   if (/夜|深夜|ナイト|night/i.test(text)) return "night";
@@ -171,16 +172,71 @@ export function couponVariant(seedText = "") {
   return ["pink", "gold", "night"][hash % 3];
 }
 
-/* v34: unified coupon card — generated background image with HTML text on
-   top, a perforated stub on the right. Used for every coupon / discount
-   event surface (shop page, cast detail) so the look stays identical. */
-export function couponCard({ title, excerpt = "", rest = "", readMore = "", variant }) {
+const couponVariantClass = { pink: "coupon--red", gold: "coupon--cream", night: "coupon--navy" };
+
+function minutesOf(label) {
+  const match = /(\d+)\s*(?:分|min)/i.exec(label ?? "");
+  return match ? Number(match[1]) : null;
+}
+
+/* Best price highlight for a coupon, taken from the shop's real data:
+   first an explicit "was → now" pair in the event text, then the shop's
+   discount course table, then a minutes/price pair in the event text,
+   then a flat discount amount. Returns null when the event carries no
+   concrete price (nothing is invented). */
+export function couponDeal(shop, event, lang) {
+  if (!shop || !event) return null;
+  const groups = priceGroups(shop);
+  const labelOf = (row) => row.label?.[lang] ?? row.label?.en ?? row.label?.ja ?? "";
+  const courseAt = (minutes) => groups.courses.find((row) => minutesOf(labelOf(row)) === minutes);
+  const discountAt = (minutes) => groups.discounts.find((row) => minutesOf(labelOf(row)) === minutes);
+  const minutesLabel = (minutes) => ({ ja: `${minutes}分`, en: `${minutes} min`, zh: `${minutes}分钟`,
+    th: `${minutes} นาที`, ko: `${minutes}분` })[lang] ?? `${minutes} min`;
+  const yen = (text) => Number(String(text).replace(/,/g, ""));
+  const titleJa = event.title ?? "";
+  const text = `${titleJa}\n${event.body ?? ""}`.replace(/\s+/g, " ");
+  const pair = /(\d+)\s*分\s*([\d,]+)\s*円\s*(?:➡|→|>>)\s*([\d,]+)\s*円/.exec(text);
+  if (pair) {
+    const minutes = Number(pair[1]);
+    const course = courseAt(minutes);
+    return { label: course ? labelOf(course) : minutesLabel(minutes), price: yen(pair[3]),
+      was: yen(pair[2]) !== yen(pair[3]) ? yen(pair[2]) : undefined, wasLabel: course ? labelOf(course) : "" };
+  }
+  const titleMinutes = minutesOf(titleJa);
+  const discountRow = (titleMinutes !== null && discountAt(titleMinutes))
+    || (/割|discount/i.test(titleJa) && groups.discounts.length ? groups.discounts[0] : null);
+  if (discountRow) {
+    const minutes = minutesOf(labelOf(discountRow));
+    const course = minutes !== null ? courseAt(minutes) : undefined;
+    return { label: labelOf(discountRow), price: discountRow.price,
+      was: course && course.price !== discountRow.price ? course.price : undefined,
+      wasLabel: course ? labelOf(course) : "" };
+  }
+  const single = /(\d+)\s*分\s*[：:]?\s*([\d,]+)\s*円/.exec(text);
+  if (single) {
+    const minutes = Number(single[1]);
+    const course = courseAt(minutes);
+    return { label: course ? labelOf(course) : minutesLabel(minutes), price: yen(single[2]),
+      was: course && course.price !== yen(single[2]) ? course.price : undefined,
+      wasLabel: course ? labelOf(course) : "" };
+  }
+  const off = /([\d,]+)\s*円\s*(?:割引|OFF)/i.exec(text) ?? /[￥¥]\s*([\d,]+)\s*割引/.exec(text);
+  if (off) return { label: "", off: yen(off[1]) };
+  return null;
+}
+
+export function couponCard({ title, excerpt = "", rest = "", readMore = "", variant, deal, lang = "en" }) {
   const v = variant || couponVariant(title);
-  return `<article class="coupon-card discount-card coupon--${v}">
-    <img class="coupon-bg" src="${escape(assetURL(`assets/site/${couponBgs[v]}`))}" alt="" loading="lazy" decoding="async">
+  const dealHtml = deal ? `<p class="coupon-deal">
+      ${deal.label ? `<span class="coupon-deal-label">${escape(deal.label)}</span>` : ""}
+      ${deal.was ? `<s class="coupon-deal-was">${deal.wasLabel && deal.wasLabel !== deal.label ? `${escape(deal.wasLabel)} ` : ""}${currency(deal.was, lang)}</s>` : ""}
+      <strong class="coupon-deal-price">${deal.off ? `−${currency(deal.off, lang)}` : currency(deal.price, lang)}</strong>
+    </p>` : "";
+  return `<article class="coupon-card discount-card ${couponVariantClass[v] ?? "coupon--red"}">
     <div class="coupon-main">
       <span class="coupon-tag">COUPON</span>
       <h4 class="coupon-title">${escape(title)}</h4>
+      ${dealHtml}
       ${excerpt ? `<p class="coupon-body shop-event-body">${escape(excerpt)}</p>` : ""}
       ${rest ? `<details class="coupon-more"><summary>${escape(readMore)}</summary>
         <p class="coupon-body shop-event-body">${escape(rest)}</p></details>` : ""}

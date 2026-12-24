@@ -98,7 +98,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", castSort: "default" };
+  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {} };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
@@ -502,6 +502,25 @@ root.addEventListener("click", (event) => {
         state.favorites = state.favorites.includes(castId)
           ? state.favorites.filter((id) => id !== castId) : [...state.favorites, castId];
       }).then(() => render(`[data-action="favoriteToggle"][data-cast="${castId}"]`));
+    }
+  } else if (action === "shopKeepToggle") {
+    /* v35: keep / unkeep a shop (My shops). Stored as wallet.shopFavorites. */
+    const shopId = control.dataset.shop;
+    if (/^[a-z]+-[a-z0-9-]{1,40}$/.test(shopId ?? "")) {
+      transact((state) => {
+        const kept = state.shopFavorites ?? [];
+        state.shopFavorites = kept.includes(shopId)
+          ? kept.filter((id) => id !== shopId) : [...kept, shopId];
+      }).then(() => render(`[data-action="shopKeepToggle"][data-shop="${shopId}"]`));
+    }
+  } else if (action === "castMore") {
+    /* v35: expand an initially limited cast grid (home feed / shop page). */
+    const key = control.dataset.key;
+    if (key) {
+      const initial = Number(control.dataset.initial) || 15;
+      const chunk = Number(control.dataset.chunk) || initial;
+      ui.castLimits[key] = (ui.castLimits[key] ?? initial) + chunk;
+      render(`[data-action="castMore"][data-key="${key}"]`);
     }
   } else if (action === "homeFilters") {
     ui.filtersOpen = !ui.filtersOpen;

@@ -36,7 +36,7 @@ function bookButton(member, shift, context) {
   </a>`;
 }
 
-function castRankCard(member, rank, context) {
+export function castRankCard(member, rank, context) {
   const { t, lang, url } = context;
   const name = personName(member, lang);
   const shift = shiftForDate(member, context.day);

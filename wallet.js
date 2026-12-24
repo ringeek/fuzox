@@ -10,7 +10,7 @@ export const pointPacks = [
 
 export function defaultWallet() {
   return {
-    points: 120, rewards: [], reservations: [], favorites: [], history: [],
+    points: 120, rewards: [], reservations: [], favorites: [], shopFavorites: [], history: [],
     conversations: {
       "FX-002": [{ notice: true, reply: true, unread: true, sentAt: Date.parse("2026-12-22T18:30:00+09:00") }],
       "FX-007": [{ notice: true, reply: true, unread: true, sentAt: Date.parse("2026-12-23T09:15:00+09:00") }],

@@ -1,0 +1,123 @@
+/* FUZOX v35: portal-style shop header (wide banner, info block, readable
+   coupon tickets), breadcrumbs, sticky shop tabs, limited cast lists
+   with "show more", per-shop cast ranking, richer shop-page headings. */
+
+/* ---------- Breadcrumbs ---------- */
+.shop-breadcrumb { margin: 2px 0 10px; }
+.crumbs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px;
+  list-style: none; margin: 0; padding: 0; font-size: .8rem; line-height: 1.5;
+}
+.crumbs li { display: inline-flex; align-items: center; }
+.crumbs li + li::before { content: "›"; margin-right: 4px; color: var(--muted); font-weight: 700; }
+.crumbs a { color: var(--pink-ink); text-decoration: underline; text-underline-offset: 2px; }
+.crumbs [aria-current="page"] { color: var(--black); font-weight: 800; }
+
+/* ---------- Shop header ---------- */
+.shop-head { margin-bottom: 6px; }
+.shop-banner {
+  border: 1px solid #f3c4d6; border-radius: 12px; overflow: hidden;
+  background: #fff5f9; box-shadow: 0 4px 16px rgba(160, 20, 80, .10);
+}
+.shop-banner img { display: block; width: 100%; aspect-ratio: 5 / 1; object-fit: cover; }
+.shop-head-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+@media (min-width: 900px) {
+  .shop-head-main { grid-template-columns: minmax(0, 1fr) minmax(300px, 430px); align-items: start; }
+}
+.shop-head-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.genre-chip {
+  display: inline-block; padding: 3px 10px; border-radius: 4px;
+  background: #d61c5b; color: #fff; font-size: .8rem; font-weight: 800;
+}
+.shop-head-tel { margin: 2px 0; }
+.shop-head-tel a {
+  color: #d61c5b; font-size: 1.6rem; font-weight: 900; letter-spacing: .02em;
+  text-decoration: none; line-height: 1.2;
+}
+.shop-head-hours, .shop-head-pay { margin: 2px 0; font-weight: 700; color: #3d2430; }
+.shop-head-price { margin: 2px 0; font-weight: 800; }
+.shop-head-price a { color: var(--pink-ink); }
+.shop-head-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.fact-chip {
+  padding: 3px 10px; border: 1px solid #f0b9cf; border-radius: 999px;
+  background: #fff0f6; color: #7c1038; font-size: .78rem; font-weight: 700;
+}
+.shop-head-cats { margin: 10px 0 0; }
+.shop-head-coupons { display: grid; gap: 10px; }
+.shop-head-coupons .coupon-card { margin-top: 0; }
+.shop-head-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.shop-head-actions .button { flex: 1 1 150px; text-align: center; }
+.shop-head .shop-notices { margin-top: 14px; }
+
+/* ---------- Coupon tickets: solid colours, high contrast ---------- */
+.coupon-card.discount-card { background: #fff; }
+.coupon-card.coupon--red {
+  background: linear-gradient(135deg, #e0115f 0%, #b30d42 100%); color: #fff;
+}
+.coupon-card.coupon--navy {
+  background: linear-gradient(135deg, #2b2d5c 0%, #171833 100%); color: #fff;
+}
+.coupon-card.coupon--cream { background: #fff6da; color: #6d0d30; }
+.coupon--red .coupon-title, .coupon--navy .coupon-title { color: #fff; }
+.coupon--cream .coupon-title { color: #8f0f3e; }
+.coupon--red .coupon-body, .coupon--navy .coupon-body { color: #ffe9f2; }
+.coupon--cream .coupon-body { color: #4a2432; }
+.coupon--red .coupon-more summary, .coupon--navy .coupon-more summary { color: #ffd7e8; }
+.coupon--cream .coupon-more summary { color: #b3124f; }
+.coupon--red .coupon-stub, .coupon--navy .coupon-stub {
+  border-left-color: rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .12); color: #fff;
+}
+.coupon--cream .coupon-stub {
+  border-left-color: rgba(143, 15, 62, .4); background: rgba(255, 255, 255, .55); color: #8f0f3e;
+}
+.coupon--red .coupon-tag { background: #fff; color: #c20e4e; }
+.coupon--navy .coupon-tag { background: #ffd7e8; color: #23234d; }
+.coupon-deal {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
+  margin: 6px 0 8px; line-height: 1.15;
+}
+.coupon-deal-label { font-weight: 800; font-size: .95rem; }
+.coupon-deal-was { font-size: .85rem; opacity: .78; }
+.coupon-deal-price { font-size: 2rem; font-weight: 900; letter-spacing: .01em; }
+.coupon--cream .coupon-deal-price { color: #d80f4e; }
+
+/* ---------- Sticky shop tabs ---------- */
+.shop-page .shop-tabs {
+  position: sticky; top: var(--header-height); z-index: 40;
+  background: #fff; padding-top: 8px; margin-top: 2px;
+  box-shadow: 0 10px 14px -12px rgba(90, 10, 45, .35);
+}
+
+/* ---------- Richer shop section headings ---------- */
+.shop-page .panel > h2, .shop-page .region-list > h2 {
+  border-left: 5px solid #ff2e88; padding-left: 10px;
+}
+
+/* ---------- Limited cast lists ---------- */
+.cast-more { display: flex; justify-content: center; margin: 16px 0 6px; }
+.cast-more-button { min-width: min(280px, 80%); font-weight: 800; }
+
+/* Shop cast list on phones: four compact columns, three rows at first. */
+@media (max-width: 640px) {
+  .shop-page .shop-cast-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .shop-page .shop-cast-grid .card-info { padding: 5px 4px 7px; gap: 2px; }
+  .shop-page .shop-cast-grid .area-pill,
+  .shop-page .shop-cast-grid .shop-bracket,
+  .shop-page .shop-cast-grid .card-rating-row,
+  .shop-page .shop-cast-grid .card-book { display: none; }
+  .shop-page .shop-cast-grid .cast-name { font-size: .72rem; line-height: 1.3; }
+  .shop-page .shop-cast-grid .card-shift { font-size: .6rem; }
+  .shop-page .shop-cast-grid .card-price { font-size: .66rem; }
+  .shop-page .shop-cast-grid .card-badges .badge { font-size: .52rem; padding: 1px 4px; }
+  .shop-page .shop-cast-grid .card-earliest { font-size: .52rem; padding: 1px 4px; }
+  .shop-page .shop-cast-grid .fav-button { width: 24px; height: 24px; font-size: .8rem; }
+}
+
+/* ---------- Reviews: cast name link ---------- */
+.review-cast-link { color: var(--pink-ink); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Shop ranking ---------- */
+.shop-ranking-more { text-align: right; margin: 8px 0 0; }
+
+/* ---------- Bottom photo strip ---------- */
+.shop-photos-strip { display: grid; gap: 8px; margin-top: 16px; }

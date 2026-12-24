@@ -1,4 +1,4 @@
-import { buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard } from "./components.js";
+import { buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
 import { followButton } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
@@ -82,7 +82,7 @@ function courseRows(rows, lang) {
       <td>${currency(price, lang)}</td></tr>`).join("")}</tbody></table>`;
 }
 
-function discountCards(events, context) {
+function discountCards(events, shop, context) {
   const { t, lang } = context;
   if (!events?.length) return "";
   return `<div class="pricing-block"><h3>${t("shopEvents")}</h3>
@@ -92,7 +92,7 @@ function discountCards(events, context) {
       const lines = body.split("\n");
       const excerpt = lines.slice(0, 6).join("\n");
       const rest = lines.slice(6).join("\n").trim();
-      return couponCard({ title, excerpt, rest, readMore: localLabel(readMoreLabel, lang) });
+      return couponCard({ title, excerpt, rest, readMore: localLabel(readMoreLabel, lang), deal: couponDeal(shop, event, lang), lang });
     }).join("")}</div>`;
 }
 
@@ -109,7 +109,7 @@ function detailPricing(context) {
     ...extraFees.map((row) => [localLabel(row.label, lang), currency(row.price, lang)])];
   const note = localLabel(shop.priceNote, lang);
   return `<section class="panel cast-pricing"><h2>${t("pricing")}</h2>
-    ${discountCards(shop.events, context)}
+    ${discountCards(shop.events, shop, context)}
     ${groups.courses.length ? `<div class="pricing-block"><h3>${t("priceSystem")}</h3>${courseRows(groups.courses, lang)}</div>` : ""}
     ${groups.discounts.length ? `<div class="pricing-block"><h3>${escape(localLabel(discountCoursesLabel, lang))}</h3>${courseRows(groups.discounts, lang)}</div>` : ""}
     ${fees.length ? `<div class="pricing-block"><h3>${t("shopFees")}</h3><table class="price-table"><tbody>

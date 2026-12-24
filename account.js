@@ -145,7 +145,7 @@ function dashboard({ wallet, lang, t, url, a, link }) {
     ["coupon", t("coupon"), link("coupons")], ["gacha", t("gacha"), url("gacha")],
   ];
   const activity = [
-    ["reservations", a("reservations")], ["purchases", t("history")], ["wins", a("wins")],
+    ["reservations", a("reservations")], ["shops", a("myShops")], ["purchases", t("history")], ["wins", a("wins")],
   ];
   return `<div class="mp-line mp-heading"><h1 id="page-title" tabindex="-1">${t("account")}</h1>
     <a data-route href="${escape(url("messages"))}" class="mp-mail" aria-label="${t("messages")}${unread ? " · " + t("unread", { count: unread }) : ""}">
@@ -174,7 +174,7 @@ function dashboard({ wallet, lang, t, url, a, link }) {
       </section>
       <section class="mp-section"><h2>${a("activity")}</h2>
         <div class="mp-card mp-rows">${activity.map(([key, label]) => `<a data-route href="${escape(link(key))}">
-          ${glyph(key)}<span>${label}</span>${key === "reservations" ? `<b>${count}</b>` : ""}${glyph("arrow")}</a>`).join("")}</div>
+          ${glyph(key === "shops" ? "shop" : key)}<span>${label}</span>${key === "reservations" ? `<b>${count}</b>` : ""}${key === "shops" ? `<b>${wallet.shopFavorites?.length ?? 0}</b>` : ""}${glyph("arrow")}</a>`).join("")}</div>
       </section>
     </div>
     <dialog class="mp-editor" aria-labelledby="mp-edit-title"></dialog>`;
@@ -203,6 +203,21 @@ function savedMembers(context) {
       <div>${memberLink(id, context)}</div>
       ${favorites ? `<button type="button" class="mp-heart" data-action="favoriteToggle" data-cast="${escape(id)}"
         aria-pressed="true" aria-label="${escape(t("saved"))}">${glyph("heart")}</button>` : followButton(id, context)}
+    </li>`;
+  }).join("")}</ul>`;
+}
+
+function keptShops(context) {
+  const { shops, wallet, t, a, lang, url } = context;
+  const ids = wallet.shopFavorites ?? [];
+  if (!ids.length) return empty(a("emptyShops")) + buttonLink(url("shops"), t("shops"));
+  return `<ul>${ids.slice().reverse().map((id) => {
+    const shop = shops.find((item) => item.id === id);
+    if (!shop) return "";
+    return `<li class="mp-person">
+      <div><a data-route href="${escape(url("shop", { shop: id }))}">${escape(shopDisplayName(shop, lang))}</a></div>
+      <button type="button" class="mp-heart" data-action="shopKeepToggle" data-shop="${escape(id)}"
+        aria-pressed="true" aria-label="${escape(t("keptShop"))}">${glyph("heart")}</button>
     </li>`;
   }).join("")}</ul>`;
 }
@@ -283,6 +298,7 @@ function account(context) {
   const a = accountText(lang);
   const pages = {
     reservations: [a("reservations"), reservations],
+    shops: [a("myShops"), keptShops],
     following: [a("following"), savedMembers],
     favorites: [t("favorites"), savedMembers],
     points: [a("points"), purchaseHistory],
