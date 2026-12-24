@@ -55,25 +55,27 @@ export function castCard(member, shift, context) {
       <div class="card-badges">${statusBadge}${member.isNew ? `<span class="badge badge--new">${t("new")}</span>` : ""}
         ${context.showDuty && shift ? `<span class="badge badge--duty">${t("onDutyBadge")}</span>` : ""}</div>
       ${earliest ? `<span class="card-earliest">${t("availableFrom", { time: earliest })}</span>` : ""}
-      <div class="card-info">
-        <div class="card-identity">
-          <span class="area-pill area-pill--card">${escape(t(member.area))}</span>
-          <strong class="cast-name">${escape(name)}</strong>${shopBracket(member, context)}
-        </div>
-        <div class="card-rating-row">${rating(member, context)}</div>
-        <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>
-        <p class="card-price">${fromPrice(member.prices, context)}</p>
-      </div>
     </a>
+    <div class="card-info">
+      <div class="card-identity">
+        <span class="area-pill area-pill--card">${escape(t(member.area))}</span>
+        <a class="cast-name" href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(name)}</a>${shopBracket(member, context)}
+      </div>
+      <div class="card-rating-row">${rating(member, context)}</div>
+      <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>
+      <div class="card-foot">
+        <p class="card-price">${fromPrice(member.prices, context)}</p>
+        ${canBook ? `<a class="card-book" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route>
+          <span class="book-mark" aria-hidden="true">F</span>${t("book")}
+        </a>` : ""}
+      </div>
+    </div>
     <button type="button" class="fav-button${wallet.favorites.includes(member.id) ? " is-active" : ""}"
       data-action="favoriteToggle" data-cast="${escape(member.id)}"
       aria-pressed="${wallet.favorites.includes(member.id)}"
       aria-label="${t(wallet.favorites.includes(member.id) ? "saved" : "save")} · ${escape(name)}">
       <span aria-hidden="true">${wallet.favorites.includes(member.id) ? "♥" : "♡"}</span>
     </button>
-    ${canBook ? `<a class="card-book" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route>
-      <span class="book-mark" aria-hidden="true">F</span>${t("book")}
-    </a>` : ""}
   </article></li>`;
 }
 
