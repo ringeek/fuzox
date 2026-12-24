@@ -1,4 +1,4 @@
-/* My page. This stylesheet is mounted only with the account view. */
+/* My page. All selectors are scoped to account components. */
 .mp-page {
   --mp-line: #eceaf0;
   --mp-ink: #201e29;

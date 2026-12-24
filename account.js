@@ -5,6 +5,15 @@ import { paymentLabel } from "./payment.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { rewardRarity, stockFor, unreadCount } from "./wallet.js";
 
+// Load alongside the initial data, before a tap can reveal the account view.
+// Keep the stylesheet outside #app so re-rendering never drops its layout.
+if (typeof document !== "undefined") {
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.href = assetURL("account.css");
+  document.head.append(sheet);
+}
+
 const profileKey = "fuzox.profile.v1";
 
 function readProfile() {
@@ -285,7 +294,6 @@ function account(context) {
   const subpage = Object.hasOwn(pages, tab) && pages[tab];
   const view = { ...context, a, link: (tab) => url("account", { tab }) };
   return `<main id="main" class="mp-page">
-    <link rel="stylesheet" href="${assetURL("account.css")}">
     <div class="mp-wrap${subpage ? " mp-sub" : ""}">
       ${subpage ? `<a class="mp-back" href="${escape(url("account"))}" data-route>${glyph("arrow")}${t("account")}</a>
         <h1 id="page-title" tabindex="-1">${subpage[0]}</h1>
