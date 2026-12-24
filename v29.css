@@ -1,0 +1,89 @@
+/* FUZOX v29 — TikTok-style right rail for diary photos: circular avatar
+   with a follow badge (plus / check), then like / bad / share as icon-only
+   circles down the right edge of the photo. Used by the diary slideshow
+   viewer and the diary post page photo. Vote buttons show only the
+   viewer's own state — counts are never displayed. Sizes mirror the
+   reel rail (v26) so both surfaces feel identical. */
+
+/* ---------- Rail layout ---------- */
+.diary-rail {
+  display: flex; flex-direction: column; align-items: center; gap: 15px;
+  z-index: 2;
+}
+.diary-viewer .diary-rail {
+  position: absolute;
+  right: 10px; bottom: 148px;
+}
+.diary-post-photo { position: relative; }
+.diary-post-photo .diary-rail {
+  position: absolute;
+  right: 10px; bottom: 14px;
+}
+
+/* ---------- Avatar + follow badge ---------- */
+.diary-rail-follow { position: relative; width: 48px; }
+.diary-rail-avatar { display: block; width: 48px; height: 48px; border-radius: 50%; }
+.diary-rail-avatar .chat-avatar {
+  width: 48px; height: 48px;
+  border: 2px solid rgba(255, 255, 255, .9);
+}
+/* The post page's broad `.diary-post-photo img` rule (v8/v9) would flatten
+   the avatar image; restate the avatar crop inside the rail. */
+.diary-post-photo .diary-rail-avatar .photo-image {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 24%;
+}
+.diary-rail-badge {
+  position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  width: 21px; height: 21px;
+  padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--pink-fill); color: white;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .4);
+}
+.diary-rail-badge.is-on { background: white; color: var(--pink-ink); }
+.diary-rail-badge .follow-state-icon svg { width: 13px; height: 13px; }
+.diary-rail-badge:active { transform: translateX(-50%) scale(1.18); }
+
+/* ---------- Rail action circles ---------- */
+.diary-rail-action {
+  width: 46px; height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  background: rgba(20, 19, 25, .55);
+  color: white;
+  display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
+}
+.diary-rail-action svg { width: 23px; height: 23px; fill: currentColor; display: block; }
+.diary-rail-action:active { transform: scale(1.1); }
+.diary-rail-vote.is-on { color: #ff75ae; }
+.diary-rail-vote[data-vote="bad"].is-on { color: #8ab4ff; }
+
+/* The viewer's generic button rule (v11) sizes every button at 41px;
+   restate the rail geometry so the badge and circles keep their form. */
+.diary-viewer .diary-rail-action { width: 46px; height: 46px; }
+.diary-viewer .diary-rail-badge {
+  width: 21px; height: 21px;
+  border: 0;
+  background: var(--pink-fill);
+}
+.diary-viewer .diary-rail-badge.is-on { background: white; }
+
+/* ---------- Viewer adjustments ---------- */
+/* Caption text keeps clear of the rail on the right. */
+.diary-viewer-caption { padding-right: 78px; }
+/* Step buttons move to the left edge: the rail owns the right side,
+   same arrangement as the reel (v26). */
+.diary-viewer-steps {
+  right: auto;
+  left: max(12px, calc((100% - 530px) / 2 + 12px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diary-rail-badge:active, .diary-rail-action:active { transform: none; }
+  .diary-rail-badge:active { transform: translateX(-50%); }
+}
