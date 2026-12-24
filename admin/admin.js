@@ -1,4 +1,10 @@
 /* FUZOX 店舗管理画面（店舗側・フロントのみ・実バックエンドなし）
+   - v28: 大手ポータルの店舗管理画面の構成に倣い、メニューIAと画面群を再構築。
+     セクション型サイドバー（TOP／アクセス／キャスト／予約管理／お店情報／サポート／設定）、
+     出勤情報のタブ化（登録／並び順変更／出勤確認／今すぐ案内可）、予約管理（ホーム／受付台帳
+     フロント・内部・一覧／顧客台帳／成績／新規受付）、お店情報タブ群、料金表・クーポン・
+     イベント・PR投稿・メール配信のCRUD、サポート問い合わせ、予約・料金設定を追加。
+     既存機能（v21出勤グリッド・API連携、v23アナリティクス・通報・相談）は保存キーを変えず再配置。
    - v23: 売上・アナリティクス（サンプル系列＋実データ集計と改善ヒント）、違反通報、
      運営への相談チャットを追加。通報・相談は /owner/ と同じ localStorage キー
      （fuzox.support.*）で同一ブラウザ内に限り共有される疑似連携。
@@ -16,6 +22,22 @@ const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
 const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
 const LS_API = "fuzox.admin.apiLink.v1";
+const LS_ORDER = "fuzox.admin.castOrder.v1";
+const LS_PICKS = "fuzox.admin.picks.v1";
+const LS_CASTOP = "fuzox.admin.castOp.v1";
+const LS_CASTADD = "fuzox.admin.castAdd.v1";
+const LS_SHOPCONTENT = "fuzox.admin.shopContent.v1";
+const LS_PRICETABLES = "fuzox.admin.priceTables.v1";
+const LS_COUPONS = "fuzox.admin.coupons.v1";
+const LS_EVENTS = "fuzox.admin.events.v1";
+const LS_PRPOSTS = "fuzox.admin.prPosts.v1";
+const LS_MAILPOSTS = "fuzox.admin.mailPosts.v1";
+const LS_MAILTPL = "fuzox.admin.mailTemplates.v1";
+const LS_MAILBENEFIT = "fuzox.admin.mailBenefit.v1";
+const LS_MBOOK = "fuzox.admin.manualBookings.v1";
+const LS_CUSTOMERS = "fuzox.admin.customers.v1";
+const LS_FEESET = "fuzox.admin.feeSettings.v1";
+const LS_INQUIRIES = "fuzox.admin.inquiries.v1";
 const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
 const SS_SESSION = "fuzox.admin.session";
@@ -24,7 +46,7 @@ const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const root = document.getElementById("admin-root");
-const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "dashboard", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review" };
+const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "top", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review", tab: {}, ledgerDate: null, perfRange: "day", reviewQuery: "", reviewCast: "" };
 const STATUS_LABELS = { available: "受付中", withGuest: "接客中", booked: "予約優先" };
 const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -131,6 +153,69 @@ function shopReservations(shopId) {
   return list.filter((r) => ids.has(r.cast || r.castId || r.member || r.cast_id));
 }
 
+/* ---------- v28 共通ヘルパー ---------- */
+function tabOf(key, def) { return state.tab[key] || def; }
+function tabsHTML(key, tabs, active) {
+  return `<div class="tabbar">${tabs.map(([k, l]) => `<button type="button" data-tab="${k}" data-tabkey="${key}" class="${active === k ? "active" : ""}">${l}</button>`).join("")}</div>`;
+}
+function wireTabs(el, rerender) {
+  el.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { state.tab[b.dataset.tabkey] = b.dataset.tab; rerender(); }));
+}
+function downloadText(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function dateLabelJP(d) { return (d.getMonth() + 1) + "/" + d.getDate() + "（" + WEEKDAY_JA[d.getDay()] + "）"; }
+function addedCasts(shopId) {
+  return loadJSON(LS_CASTADD, []).filter((c) => c.shopId === shopId);
+}
+function allCasts(shopId) { return [...shopCasts(shopId), ...addedCasts(shopId)]; }
+function castOv(castId) { return (loadJSON(LS_CAST, {}))[castId] || {}; }
+function castHidden(c) { return castOv(c.id).hidden === true; }
+function setCastOv(castId, patch) {
+  const all = loadJSON(LS_CAST, {});
+  all[castId] = { ...(all[castId] || {}), ...patch };
+  saveJSON(LS_CAST, all);
+}
+function orderedCasts(shopId, list) {
+  const order = loadJSON(LS_ORDER, {})[shopId];
+  if (!Array.isArray(order) || !order.length) return list;
+  const pos = new Map(order.map((id, i) => [id, i]));
+  return [...list].sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 9999) - (pos.has(b.id) ? pos.get(b.id) : 9999));
+}
+function saveCastOrder(shopId, list) {
+  const all = loadJSON(LS_ORDER, {});
+  all[shopId] = list.map((c) => c.id);
+  saveJSON(LS_ORDER, all);
+}
+function manualBookings(shopId) {
+  return loadJSON(LS_MBOOK, []).filter((b) => b.shopId === shopId);
+}
+/* 受付台帳・成績で使う正規化済み予約（サイト予約＋手動受付） */
+function mergedBookings(shopId) {
+  const castsById = new Map(state.casts.map((c) => [c.id, c]));
+  const site = shopReservations(shopId).map((r) => {
+    const cast = castsById.get(r.cast || r.castId || r.member);
+    const price = Number(r.price || r.total) || Number(cast && cast.prices && cast.prices.course) || Number(r.prices && r.prices.course) || 0;
+    return { id: r.id || "", castId: r.cast || r.castId || r.member || "", date: r.date || r.day || "", time: r.time || r.start || "", minutes: 60, price, status: r.status === "confirmed" ? "確定" : (r.status || "予約済み"), source: "サイト予約", customerName: "", kind: "", route: "サイト" };
+  });
+  const manual = manualBookings(shopId).map((b) => ({ id: b.id, castId: b.castId, date: b.date, time: b.time, minutes: Number(b.minutes) || 60, price: Number(b.price) || 0, status: b.status || "確定", source: "手動受付", customerName: b.customerName || "", kind: b.kind || "", route: b.route || "電話" }));
+  return [...site, ...manual].filter((b) => b.date);
+}
+function shopContent(shopId) {
+  const all = loadJSON(LS_SHOPCONTENT, {});
+  return all[shopId] || { topicsTitle: "", topicsBody: "", introTitle: "", introBody: "", freeBlocks: [], qa: [] };
+}
+function saveShopContent(shopId, content) {
+  const all = loadJSON(LS_SHOPCONTENT, {});
+  all[shopId] = content;
+  saveJSON(LS_SHOPCONTENT, all);
+}
+function uid(prefix) { return prefix + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+
 /* ---------- ログイン ---------- */
 function renderLogin(error = "") {
   const options = [...state.shops]
@@ -154,73 +239,163 @@ function renderLogin(error = "") {
     const shopId = document.getElementById("login-shop").value;
     sessionStorage.setItem(SS_SESSION, shopId);
     state.shopId = shopId;
-    state.view = "dashboard";
+    state.view = "top";
     renderApp();
   });
 }
 
 /* ---------- 共通レイアウト ---------- */
 const NAV = [
-  ["dashboard", "ダッシュボード"],
-  ["analytics", "売上・アナリティクス"],
-  ["shop", "店舗情報の編集"],
-  ["casts", "キャスト管理"],
-  ["shifts", "出勤管理"],
-  ["diary", "写メ日記"],
-  ["reviews", "口コミ"],
-  ["bookings", "予約一覧"],
-  ["report", "違反通報"],
-  ["support", "運営への相談"],
-  ["api", "API連携設定"],
+  { sec: null, items: [["top", "管理画面TOP"]] },
+  { sec: "アクセス", items: [["analytics", "アクセス統計"]] },
+  { sec: "キャスト", items: [
+    ["shifts", "出勤情報"], ["casts", "キャスト情報"], ["diary", "写メ日記"], ["reviews", "口コミ"],
+  ] },
+  { sec: "予約管理", items: [
+    ["bookhome", "予約ホーム"], ["ledger", "受付台帳"], ["customers", "顧客台帳"], ["performance", "成績"], ["newbooking", "新規受付"],
+  ] },
+  { sec: "お店情報", items: [
+    ["shopinfo", "お店情報"], ["prices", "料金表"], ["coupons", "クーポン"], ["events", "イベント"], ["pr", "PR投稿"], ["mail", "メール配信"],
+  ] },
+  { sec: "サポート", items: [
+    ["report", "違反通報"], ["support", "運営への相談"], ["inquiry", "サポート問い合わせ"],
+  ] },
+  { sec: "設定", items: [
+    ["feeset", "予約・料金設定"], ["api", "API連携設定"],
+  ] },
 ];
+const VIEW_TITLES = {};
+NAV.forEach((g) => g.items.forEach(([k, l]) => { VIEW_TITLES[k] = l; }));
 function renderApp() {
   const cur = currentShop();
   if (!cur) { root.innerHTML = `<p class="admin-boot">店舗データが読み込めませんでした。</p>`; return; }
+  const shop = cur.base;
+  const navHTML = NAV.map((g) => `
+    ${g.sec ? `<div class="nav-sec">${g.sec}</div>` : ""}
+    ${g.items.map(([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`).join("")}
+  `).join("");
   root.innerHTML = `<div class="admin-shell">
     <aside class="sidebar">
       <div class="brand"><strong>FUZOX</strong><span>店舗管理画面（店舗側） / Shop Admin</span></div>
-      <nav>${NAV.map(([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`).join("")}</nav>
+      <div class="side-shop"><div class="side-shop-name">${esc(cur.name)}</div><div class="side-shop-meta">${esc(ja(shop.genre, ""))} ／ ${esc(ja(shop.area, ""))}</div></div>
+      <nav>${navHTML}</nav>
       <div class="side-foot"><a href="../" style="color:inherit">← 一般サイトを見る</a><br><br>
       <button class="btn ghost" id="logout-btn">ログアウト</button></div>
     </aside>
     <div class="main-col">
       <header class="topbar">
         <span class="shop-name">${esc(cur.name)}</span>
-        <span class="badge gray">${esc(cur.base.id)}</span>
+        <span class="badge gray">${esc(shop.id)}</span>
         <span class="spacer"></span>
-        <span style="font-size:12px;color:var(--adm-muted)">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）</span>
+        <span style="font-size:12px;color:var(--adm-muted)">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）。編集内容はこのブラウザ（localStorage）に保存され、公開データ（JSON）は変更されません。</span>
       </header>
       <main class="content" id="admin-content"></main>
     </div>
   </div>`;
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
-  document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.shopId = null; renderLogin(); });
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    sessionStorage.removeItem(SS_SESSION);
+    state.shopId = null;
+    renderLogin();
+  });
   const content = document.getElementById("admin-content");
-  content.classList.toggle("wide", state.view === "shifts" || state.view === "analytics");
-  ({ dashboard: viewDashboard, analytics: viewAnalytics, shop: viewShop, casts: viewCasts, shifts: viewShifts, diary: viewDiary, reviews: viewReviews, bookings: viewBookings, report: viewReport, support: viewSupport, api: viewApi }[state.view] || viewDashboard)(content, cur);
+  content.classList.toggle("wide", ["shifts", "analytics", "ledger", "casts"].includes(state.view));
+  const VIEWS = {
+    top: viewTop, analytics: viewAnalytics, shifts: viewShifts, casts: viewCastInfo, diary: viewDiary, reviews: viewReviews,
+    bookhome: viewBookHome, ledger: viewLedger, customers: viewCustomers, performance: viewPerformance, newbooking: viewNewBooking,
+    shopinfo: viewShopInfo, prices: viewPrices, coupons: viewCoupons, events: viewEvents, pr: viewPr, mail: viewMail,
+    report: viewReport, support: viewSupport, inquiry: viewInquiry, feeset: viewSettings, api: viewApi,
+  };
+  (VIEWS[state.view] || viewTop)(content, cur);
 }
 
-/* ---------- ダッシュボード ---------- */
-function viewDashboard(el, cur) {
-  const casts = shopCasts(cur.base.id);
-  const working = casts.filter(isWorkingToday);
-  const rev = shopReviews(cur.base.id);
-  const diary = shopDiary(cur.base.id);
-  const bookings = shopReservations(cur.base.id);
-  const rating = rev.rating ?? cur.base.rating;
-  el.innerHTML = `<h2>ダッシュボード</h2>
-  <div class="stat-grid">
-    <div class="stat-card"><div class="num">${casts.length}</div><div class="lbl">在籍キャスト</div></div>
-    <div class="stat-card"><div class="num">${working.length}</div><div class="lbl">本日出勤</div></div>
-    <div class="stat-card"><div class="num">${rating ? Number(rating).toFixed(1) : "—"}</div><div class="lbl">口コミ評価（${rev.count || cur.base.reviewCount || 0}件）</div></div>
-    <div class="stat-card"><div class="num">${diary.all.length}</div><div class="lbl">写メ日記</div></div>
-    <div class="stat-card"><div class="num">${bookings.length}</div><div class="lbl">予約（このブラウザ内）</div></div>
-  </div>
-  <h3>本日出勤のキャスト</h3>
-  <div class="panel">${working.length ? `<div class="chip-row">${working.map((c) => `<span class="cast-chip">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><span class="nm">${esc(ja(c.name, c.id))}</span><br><span class="tm">${esc(castShiftToday(c) || "出勤")}</span></span></span>`).join("")}</div>` : `<p class="empty">本日出勤のキャストはいません。「キャスト管理」から出勤を切り替えられます。</p>`}</div>
-  <h3>最新の口コミ</h3>
-  <div class="panel">${rev.items.length ? rev.items.slice(0, 3).map(reviewHTML).join("") : `<p class="empty">口コミはまだありません。</p>`}</div>`;
+/* ---------- 管理画面TOP（v28） ----------
+   要対応・運営からのお知らせ・本日のサマリー・ショートカットを1画面に集約する。 */
+const OPS_NOTICES = [
+  { date: "2026/12/24", title: "年末年始の掲載・出勤情報の更新について", body: "年末年始は予約が集中します。出勤情報と料金表の更新はお早めにお願いします。", important: true },
+  { date: "2026/12/23", title: "店舗管理画面が新しくなりました", body: "出勤情報・予約管理・お店情報のメニュー構成を再編しました。既存の編集内容はそのまま引き継がれています。", important: false },
+  { date: "2026/12/22", title: "口コミの返信のお願い", body: "口コミへの返信は、お客様の安心感につながります。未返信の口コミがないか、口コミ画面でご確認ください。", important: false },
+];
+function viewTop(el, cur) {
+  const shop = cur.base;
+  const casts = allCasts(shop.id);
+  const working = casts.filter((c) => isWorkingToday(c));
+  const nowAvail = casts.filter((c) => { const s = effectiveShift(c, new Date()); return s && s.status === "available"; });
+  const bookings = mergedBookings(shop.id);
+  const todayKey = dateKeyOf(new Date());
+  const todayBookings = bookings.filter((b) => b.date === todayKey);
+  const { days } = analyticsSeries(shop, shopCasts(shop.id));
+  const todaySample = days[days.length - 1];
+  const diary = shopDiary(shop.id);
+  const rev = shopReviews(shop.id);
+  const reports = loadReports().filter((r) => r.shopId === shop.id);
+  const pendingReports = reports.filter((r) => r.status !== "対応済み").length;
+  const { thread } = threadOf(shop.id);
+  const lastMsg = thread.messages[thread.messages.length - 1];
+  const ownerWaiting = lastMsg && lastMsg.from === "owner";
+  const todos = [];
+  if (pendingReports) todos.push({ label: "運営の確認待ちの通報が " + pendingReports + " 件あります", view: "report" });
+  if (ownerWaiting) todos.push({ label: "運営から相談への返信が届いています", view: "support" });
+  if (!working.length) todos.push({ label: "本日の出勤が未登録です（出勤情報で登録してください）", view: "shifts" });
+  const noPhoto = casts.filter((c) => ((c.media && c.media.photos) || []).length === 0);
+  if (noPhoto.length) todos.push({ label: "写真が登録されていないキャストが " + noPhoto.length + " 名います", view: "casts" });
+  const tiles = [
+    ["shifts", "出勤情報", "出勤の登録・並び順"],
+    ["newbooking", "新規受付", "電話受付などを登録"],
+    ["ledger", "受付台帳", "本日の予約を確認"],
+    ["diary", "写メ日記", "投稿の管理"],
+    ["reviews", "口コミ", "投稿の確認"],
+    ["coupons", "クーポン", "キャンペーン作成"],
+    ["mail", "メール配信", "会員向けお知らせ"],
+    ["analytics", "アクセス統計", "PV・売上の確認"],
+  ];
+  el.innerHTML = `<h2>管理画面TOP</h2>
+  ${OPS_NOTICES.filter((n) => n.important).map((n) => `<div class="alert-box"><strong>重要なお知らせ</strong> ${esc(n.date)}：${esc(n.title)}<br><span>${esc(n.body)}</span></div>`).join("")}
+  <div class="top-grid">
+    <div>
+      <div class="panel">
+        <h3 style="margin-top:0">運営からのお知らせ</h3>
+        ${OPS_NOTICES.map((n) => `<div class="notice-item"><span class="notice-date">${esc(n.date)}</span><strong>${esc(n.title)}</strong><p>${esc(n.body)}</p></div>`).join("")}
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">本日の状況</h3>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="num">${working.length}<span class="unit">名</span></div><div class="lbl">本日の出勤</div></div>
+          <div class="stat-card"><div class="num">${nowAvail.length}<span class="unit">名</span></div><div class="lbl">今すぐ案内可</div></div>
+          <div class="stat-card"><div class="num">${todayBookings.length}<span class="unit">件</span></div><div class="lbl">本日の予約（登録分）</div></div>
+          <div class="stat-card"><div class="num">${yen(todaySample.sales)}</div><div class="lbl">本日の売上 <span class="badge gray">サンプル</span></div></div>
+          <div class="stat-card"><div class="num">${todaySample.pv.toLocaleString("ja-JP")}</div><div class="lbl">本日の店舗ページPV <span class="badge gray">サンプル</span></div></div>
+          <div class="stat-card"><div class="num">${diary.all.length}<span class="unit">件</span></div><div class="lbl">写メ日記 投稿数</div></div>
+          <div class="stat-card"><div class="num">${rev.count || rev.items.length}<span class="unit">件</span></div><div class="lbl">口コミ（平均 ★ ${rev.rating ? Number(rev.rating).toFixed(1) : "—"}）</div></div>
+          <div class="stat-card"><div class="num">${casts.length}<span class="unit">名</span></div><div class="lbl">登録キャスト</div></div>
+        </div>
+        <p class="hint">売上・PVは実測データがないためサンプル表示です。詳しくは「アクセス統計」をご覧ください。</p>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">本日の出勤（${esc(dateLabelJP(new Date()))}）</h3>
+        ${working.length ? `<div class="thumb-row">${working.slice(0, 12).map((c) => `<div class="thumb">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : `<span class="thumb-none">写真なし</span>`}<span>${esc(ja(c.name, c.id))}</span></div>`).join("")}</div>${working.length > 12 ? `<p class="hint">ほか ${working.length - 12} 名</p>` : ""}` : `<p class="empty">本日の出勤は登録されていません。</p>`}
+      </div>
+    </div>
+    <div>
+      <div class="panel todo-panel">
+        <h3 style="margin-top:0">要対応</h3>
+        ${todos.length ? todos.map((t) => `<button type="button" class="todo-item" data-goto="${t.view}">${esc(t.label)}<span>→</span></button>`).join("") : `<p class="empty">対応が必要な項目はありません。</p>`}
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">ショートカット</h3>
+        <div class="tile-grid">
+          ${tiles.map(([v, l, d]) => `<button type="button" class="tile" data-goto="${v}"><strong>${l}</strong><span>${d}</span></button>`).join("")}
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">本日の予約（${todayBookings.length}件）</h3>
+        ${todayBookings.length ? todayBookings.slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).slice(0, 6).map((b) => { const c = casts.find((x) => x.id === b.castId); return `<div class="book-row"><span class="book-time">${esc(b.time || "—")}</span><span>${esc(c ? ja(c.name, c.id) : b.castId)}</span><span class="badge gray">${esc(b.source)}</span></div>`; }).join("") : `<p class="empty">本日の予約はまだ登録されていません。</p>`}
+      </div>
+    </div>
+  </div>`;
+  el.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.goto; renderApp(); }));
 }
+
 function reviewHTML(r) {
   return `<div class="review-item">
     <span class="score">★ ${r.score ? Number(r.score).toFixed(1) : "—"}</span>
@@ -270,30 +445,144 @@ function viewShop(el, cur) {
 }
 
 /* ---------- キャスト管理 ---------- */
-function viewCasts(el, cur) {
-  const casts = shopCasts(cur.base.id);
+/* ---------- キャスト情報（v28：タブ化） ---------- */
+function viewCastInfo(el, cur) {
+  const tab = tabOf("casts", "list");
+  el.innerHTML = `<h2>キャスト情報</h2>
+  ${tabsHTML("casts", [["list", "掲載一覧"], ["hidden", "非掲載一覧"], ["add", "キャスト追加"], ["picks", "おすすめ設定"], ["op", "OP管理"]], tab)}
+  <div id="cast-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("cast-body");
+  if (tab === "hidden") castsList(body, cur, "hidden");
+  else if (tab === "add") viewCastAdd(body, cur);
+  else if (tab === "picks") viewPicks(body, cur);
+  else if (tab === "op") viewCastOp(body, cur);
+  else castsList(body, cur, "list");
+}
+function viewCastAdd(el, cur) {
+  const shop = cur.base;
+  const added = addedCasts(shop.id);
+  el.innerHTML = `<form class="panel" id="castadd-form">
+    <h3 style="margin-top:0">キャスト追加（仮登録）</h3>
+    <p class="notice">ここで追加したキャストは<strong>この管理画面内のみ</strong>の仮登録です。公開サイトのキャスト一覧には追加されません（公開するには運営側でのデータ登録が必要です）。</p>
+    <div class="form-grid">
+      <div class="field"><label>名前</label><input name="name" required placeholder="キャスト名"></div>
+      <div class="field"><label>年齢</label><input name="age" type="number" min="18" max="99" placeholder="例：24"></div>
+      <div class="field wide"><label>プロフィール（任意）</label><textarea name="profile" placeholder="自己紹介など"></textarea></div>
+    </div>
+    <button class="btn" type="submit">追加する</button><span class="saved-flash" id="castadd-flash"></span>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">仮登録中のキャスト（${added.length}名）</h3>
+  ${added.length ? added.map((c) => `<div class="book-row"><span><strong>${esc(ja(c.name, c.id))}</strong>（${esc(c.id)}）</span><button class="btn sub small" data-deladd="${esc(c.id)}">削除</button></div>`).join("") : `<p class="empty">仮登録中のキャストはいません。</p>`}
+  </div>`;
+  document.getElementById("castadd-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const name = String(fd.get("name") || "").trim();
+    if (!name) return;
+    const all = loadJSON(LS_CASTADD, []);
+    all.push({
+      id: uid("ADM"), shopId: shop.id, adminAdded: true,
+      name: { ja: name }, age: Number(fd.get("age")) || null,
+      profile: { ja: String(fd.get("profile") || "") },
+      rating: null, reviewCount: 0, isNew: true,
+      media: { photos: [], posts: [] }, prices: {},
+      schedule: { weekly: {} },
+    });
+    saveJSON(LS_CASTADD, all);
+    renderApp();
+  });
+  el.querySelectorAll("[data-deladd]").forEach((b) => b.addEventListener("click", () => {
+    saveJSON(LS_CASTADD, loadJSON(LS_CASTADD, []).filter((c) => c.id !== b.dataset.deladd));
+    renderApp();
+  }));
+}
+function viewPicks(el, cur) {
+  const shop = cur.base;
+  const casts = orderedCasts(shop.id, allCasts(shop.id));
+  const picks = (loadJSON(LS_PICKS, {})[shop.id] || []).slice(0, 10);
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">おすすめ設定（最大10枠）</h3>
+    <p class="hint" style="margin:0 0 12px">店舗がおすすめしたいキャストを番号付きの枠で設定します。設定はこのブラウザ内に保存され、公開ページの「おすすめ」表示の元データとして使われます（公開データ自体は変更されません）。</p>
+    <div class="pick-grid">
+    ${Array.from({ length: 10 }, (_, i) => {
+      const cid = picks[i] || "";
+      const c = casts.find((x) => x.id === cid);
+      return `<div class="pick-slot"><div class="pick-num">${i + 1}</div>
+        ${c && castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : `<div class="pick-none">未設定</div>`}
+        <select data-pick="${i}">
+          <option value="">（未設定）</option>
+          ${casts.map((x) => `<option value="${esc(x.id)}" ${x.id === cid ? "selected" : ""}>${esc(ja(x.name, x.id))}</option>`).join("")}
+        </select></div>`;
+    }).join("")}
+    </div>
+    <span class="saved-flash" id="pick-flash"></span>
+  </div>`;
+  el.querySelectorAll("[data-pick]").forEach((sel) => sel.addEventListener("change", () => {
+    const all = loadJSON(LS_PICKS, {});
+    const arr = (all[shop.id] || []).slice(0, 10);
+    while (arr.length < 10) arr.push("");
+    arr[Number(sel.dataset.pick)] = sel.value;
+    all[shop.id] = arr;
+    saveJSON(LS_PICKS, all);
+    renderApp();
+  }));
+}
+function viewCastOp(el, cur) {
+  const shop = cur.base;
+  const casts = orderedCasts(shop.id, allCasts(shop.id));
+  const ops = loadJSON(LS_CASTOP, {});
+  const FLAGS = [["recommend", "おすすめ対象"], ["nowOk", "今すぐ案内可"], ["diaryOk", "日記投稿可"]];
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">OP管理（キャスト別の推奨フラグ）</h3>
+    <p class="hint" style="margin:0 0 10px">キャストごとの推奨設定です。店舗内での推奨・案内可否の管理に使います（このブラウザ内に保存）。</p>
+    <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th>${FLAGS.map(([, l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>
+    ${casts.map((c) => { const o = ops[c.id] || {}; return `<tr>
+      <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}</span></span></span></td>
+      ${FLAGS.map(([k]) => `<td><label class="switch"><input type="checkbox" data-op="${esc(c.id)}" data-flag="${k}" ${o[k] ? "checked" : ""}><span class="track"></span></label></td>`).join("")}
+    </tr>`; }).join("")}
+    </tbody></table></div>
+  </div>`;
+  el.querySelectorAll("[data-op]").forEach((input) => input.addEventListener("change", () => {
+    const all = loadJSON(LS_CASTOP, {});
+    all[input.dataset.op] = { ...(all[input.dataset.op] || {}), [input.dataset.flag]: input.checked };
+    saveJSON(LS_CASTOP, all);
+  }));
+}
+
+function castsList(el, cur, mode) {
+  const shopId = cur.base.id;
+  const all = orderedCasts(shopId, allCasts(shopId));
+  const listed = all.filter((c) => !castHidden(c));
+  const hidden = all.filter((c) => castHidden(c));
+  const casts = mode === "hidden" ? hidden : listed;
   const overrides = loadJSON(LS_CAST, {});
-  el.innerHTML = `<h2>キャスト管理</h2>
-  <p class="notice">「本日出勤」の切替とシフトメモは<strong>このブラウザ内（localStorage）にのみ</strong>保存され、ダッシュボードの本日出勤数に反映されます。公開サイトのデータは変更されません。</p>
-  <div class="panel"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>本日出勤</th><th>シフトメモ</th></tr></thead>
+  el.innerHTML = `<div class="panel">
+  <p class="hint" style="margin:0 0 10px">掲載中 ${listed.length} 名 ／ 非掲載 ${hidden.length} 名。「本日出勤」の切替とシフトメモ、掲載状態は<strong>このブラウザ内（localStorage）にのみ</strong>保存され、公開サイトのデータは変更されません。</p>
+  <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>本日出勤</th><th>シフトメモ</th><th>掲載</th></tr></thead>
   <tbody>${casts.map((c) => { const ov = overrides[c.id] || {}; return `<tr>
-    <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}</span></span></span></td>
+    <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}${c.adminAdded ? " ／ 管理画面で追加" : ""}</span></span></span></td>
     <td>${c.age ?? "—"}</td>
     <td>★ ${c.rating ?? "—"}（${c.reviewCount ?? 0}）</td>
     <td>${esc(castShiftToday(c) || "—")}</td>
     <td><label class="switch"><input type="checkbox" data-today="${esc(c.id)}" ${isWorkingToday(c) ? "checked" : ""}><span class="track"></span></label></td>
     <td><input data-memo="${esc(c.id)}" value="${esc(ov.memo || "")}" placeholder="メモ" style="width:130px;padding:6px 8px;border:1px solid var(--adm-line);border-radius:6px"></td>
-  </tr>`; }).join("")}</tbody></table>
-  ${casts.length ? "" : `<p class="empty">この店舗のキャストデータがありません。</p>`}</div>`;
+    <td><button class="btn sub small" data-hide="${esc(c.id)}">${mode === "hidden" ? "掲載に戻す" : "非掲載にする"}</button></td>
+  </tr>`; }).join("")}</tbody></table></div>
+  ${casts.length ? "" : `<p class="empty">${mode === "hidden" ? "非掲載のキャストはいません。" : "掲載中のキャストがいません。"}</p>`}</div>`;
   el.querySelectorAll("[data-today]").forEach((input) => input.addEventListener("change", () => {
-    const all = loadJSON(LS_CAST, {});
-    all[input.dataset.today] = { ...(all[input.dataset.today] || {}), today: input.checked };
-    saveJSON(LS_CAST, all);
+    const allOv = loadJSON(LS_CAST, {});
+    allOv[input.dataset.today] = { ...(allOv[input.dataset.today] || {}), today: input.checked };
+    saveJSON(LS_CAST, allOv);
   }));
   el.querySelectorAll("[data-memo]").forEach((input) => input.addEventListener("change", () => {
-    const all = loadJSON(LS_CAST, {});
-    all[input.dataset.memo] = { ...(all[input.dataset.memo] || {}), memo: input.value.trim() };
-    saveJSON(LS_CAST, all);
+    const allOv = loadJSON(LS_CAST, {});
+    allOv[input.dataset.memo] = { ...(allOv[input.dataset.memo] || {}), memo: input.value.trim() };
+    saveJSON(LS_CAST, allOv);
+  }));
+  el.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => {
+    setCastOv(b.dataset.hide, { hidden: mode !== "hidden" });
+    renderApp();
   }));
 }
 
@@ -314,12 +603,19 @@ function viewDiary(el, cur) {
     <p class="hint" style="color:var(--adm-muted);font-size:12px">投稿はこのブラウザ内（localStorage）に保存され、下の一覧に表示されます。公開サイトの日記には反映されません。</p>
   </form>
   <div class="panel"><h3 style="margin-top:0">日記一覧（全 ${diary.all.length} 件）</h3>
+  <div class="st-row" style="margin-bottom:8px"><button class="btn sub small" type="button" id="diary-del">チェックした管理画面投稿を削除</button><span class="hint">公開データの日記は削除できません。管理画面から投稿した分のみ削除できます。</span></div>
   ${diary.all.length ? diary.all.slice(0, 50).map((d) => `<div class="review-item">
-      ${d.adminPosted ? `<span class="badge">管理画面から投稿（未公開）</span> ` : ""}<strong>${esc(d.title || "")}</strong>
+      ${d.adminPosted ? `<label style="margin-right:6px"><input type="checkbox" data-diarydel="${esc(d.id)}"></label><span class="badge">管理画面から投稿（未公開）</span> ` : ""}<strong>${esc(d.title || "")}</strong>
       <div class="meta">${esc(d.author || "")} ・ ${esc(d.date || "")}</div>
       <p style="margin:6px 0 0">${esc(String(d.body || "").slice(0, 160))}${String(d.body || "").length > 160 ? "…" : ""}</p>
     </div>`).join("") : `<p class="empty">日記はまだありません。</p>`}
   </div>`;
+  document.getElementById("diary-del").addEventListener("click", () => {
+    const ids = [...el.querySelectorAll("[data-diarydel]:checked")].map((x) => x.dataset.diarydel);
+    if (!ids.length) return;
+    saveJSON(LS_DIARY, loadJSON(LS_DIARY, []).filter((p) => !ids.includes(p.id)));
+    renderApp();
+  });
   document.getElementById("diary-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);
@@ -342,10 +638,32 @@ function viewDiary(el, cur) {
 
 /* ---------- 口コミ ---------- */
 function viewReviews(el, cur) {
-  const rev = shopReviews(cur.base.id);
+  const shop = cur.base;
+  const rev = shopReviews(shop.id);
+  const casts = shopCasts(shop.id);
+  const q = state.reviewQuery || "";
+  const cf = state.reviewCast || "";
+  let items = rev.items;
+  if (cf) items = items.filter((r) => String(r.castId || r.cast || "") === cf);
+  if (q) { const s = q.toLowerCase(); items = items.filter((r) => [r.title, r.body, r.text, r.reviewer].some((v) => String(v || "").toLowerCase().includes(s))); }
   el.innerHTML = `<h2>口コミ</h2>
-  <div class="panel"><p style="margin-top:0">評価 <strong>★ ${rev.rating ? Number(rev.rating).toFixed(1) : "—"}</strong> ／ 全 ${rev.count || rev.items.length} 件（閲覧のみ・編集はできません）</p>
-  ${rev.items.length ? rev.items.map(reviewHTML).join("") : `<p class="empty">口コミはまだありません。</p>`}</div>`;
+  <div class="panel">
+    <div class="st-row" style="margin-bottom:10px">
+      <strong>全 ${rev.count || rev.items.length} 件</strong><span class="hint">平均評価 ★ ${rev.rating ? Number(rev.rating).toFixed(1) : "—"}</span>
+    </div>
+    <div class="form-grid" style="margin-bottom:6px">
+      <div class="field"><label>キーワードで絞り込み</label><input id="rev-q" value="${esc(q)}" placeholder="タイトル・本文・投稿者"></div>
+      <div class="field"><label>キャストで絞り込み</label><select id="rev-cast">
+        <option value="">全キャスト</option>
+        ${casts.map((c) => `<option value="${esc(c.id)}" ${cf === c.id ? "selected" : ""}>${esc(ja(c.name, c.id))}</option>`).join("")}
+      </select></div>
+    </div>
+    <p class="hint">絞り込み結果：${items.length} 件</p>
+    ${items.length ? items.slice(0, 60).map(reviewHTML).join("") : `<p class="empty">条件に合う口コミがありません。</p>`}
+  </div>`;
+  let t = null;
+  document.getElementById("rev-q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.reviewQuery = e.target.value; renderApp(); const inp = document.getElementById("rev-q"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }, 350); });
+  document.getElementById("rev-cast").addEventListener("change", (e) => { state.reviewCast = e.target.value; renderApp(); });
 }
 
 /* ---------- 予約一覧 ---------- */
@@ -365,13 +683,112 @@ function timePresetList() {
   for (let m = 8 * 60; m <= 28 * 60; m += 30) out.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
   return out;
 }
+/* ---------- 出勤情報（v28：タブ化） ---------- */
 function viewShifts(el, cur) {
+  const tab = tabOf("shifts", "register");
+  el.innerHTML = `<h2>出勤情報</h2>
+  ${tabsHTML("shifts", [["register", "出勤登録"], ["order", "並び順変更"], ["confirm", "出勤確認"], ["now", "今すぐ案内可"]], tab)}
+  <div id="shift-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("shift-body");
+  if (tab === "order") viewShiftOrder(body, cur);
+  else if (tab === "confirm") viewShiftConfirm(body, cur);
+  else if (tab === "now") viewNowAvailable(body, cur);
+  else shiftsRegister(body, cur);
+}
+function viewShiftOrder(el, cur) {
+  const shop = cur.base;
+  const list = orderedCasts(shop.id, allCasts(shop.id));
+  const rowHTML = (c, i) => `<div class="order-row">
+    <span class="order-num">${i + 1}</span>
+    ${castPhoto(c) ? `<img class="order-img" src="${esc(castPhoto(c))}" alt="">` : `<span class="order-img order-none">写真なし</span>`}
+    <span class="order-name"><strong>${esc(ja(c.name, c.id))}</strong><br><span class="hint">${esc(c.id)}${castHidden(c) ? " ／ 非掲載" : ""}</span></span>
+    <span class="order-btns">
+      <button class="btn sub small" data-move="-1" data-id="${esc(c.id)}" ${i === 0 ? "disabled" : ""}>↑</button>
+      <button class="btn sub small" data-move="1" data-id="${esc(c.id)}" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+    </span>
+  </div>`;
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">並び順変更</h3>
+    <p class="hint" style="margin:0 0 10px">店舗ページや出勤一覧でキャストが並ぶ順序です。↑↓ボタンで並び替えると即時に保存されます（このブラウザ内）。一括設定も利用できます。</p>
+    <div class="st-row" style="margin-bottom:12px">
+      <button class="btn sub" id="ord-time">出勤時間順に並べる</button>
+      <button class="btn sub" id="ord-name">名前順に並べる</button>
+      <button class="btn sub" id="ord-rate">評価順に並べる</button>
+      <button class="btn sub" id="ord-reset">並び順をリセット</button>
+    </div>
+    ${list.length ? list.map(rowHTML).join("") : `<p class="empty">キャストが登録されていません。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
+    const ids = list.map((c) => c.id);
+    const idx = ids.indexOf(b.dataset.id);
+    const to = idx + Number(b.dataset.move);
+    if (idx < 0 || to < 0 || to >= ids.length) return;
+    [ids[idx], ids[to]] = [ids[to], ids[idx]];
+    const byId = new Map(list.map((c) => [c.id, c]));
+    saveCastOrder(shop.id, ids.map((id) => byId.get(id)));
+    renderApp();
+  }));
+  const applySort = (fn) => { saveCastOrder(shop.id, [...list].sort(fn)); renderApp(); };
+  document.getElementById("ord-time").addEventListener("click", () => applySort((a, b) => {
+    const sa = effectiveShift(a, new Date()), sb = effectiveShift(b, new Date());
+    return String(sa ? sa.start : "99").localeCompare(String(sb ? sb.start : "99"));
+  }));
+  document.getElementById("ord-name").addEventListener("click", () => applySort((a, b) => ja(a.name, a.id).localeCompare(ja(b.name, b.id), "ja")));
+  document.getElementById("ord-rate").addEventListener("click", () => applySort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)));
+  document.getElementById("ord-reset").addEventListener("click", () => {
+    const all = loadJSON(LS_ORDER, {});
+    delete all[shop.id];
+    saveJSON(LS_ORDER, all);
+    renderApp();
+  });
+}
+function viewShiftConfirm(el, cur) {
+  const shop = cur.base;
+  const list = orderedCasts(shop.id, allCasts(shop.id));
+  const base = state.shiftBase ? new Date(state.shiftBase) : (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(base, i));
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">出勤確認（読み取り専用）</h3>
+    <div class="st-row" style="margin-bottom:10px">
+      <button class="btn sub" id="cf-prev">← 前の週</button>
+      <strong>${dateLabelJP(days[0])} 〜 ${dateLabelJP(days[6])}</strong>
+      <button class="btn sub" id="cf-next">次の週 →</button>
+      <button class="btn sub" id="cf-print">印刷用表示</button>
+    </div>
+    <div class="table-scroll"><table class="list confirm-table"><thead><tr><th>キャスト</th>${days.map((d) => `<th>${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）</th>`).join("")}</tr></thead><tbody>
+    ${list.map((c) => `<tr><td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong></span></span></td>${days.map((d) => { const s = effectiveShift(c, d); return `<td>${s ? esc(s.start) + "〜" + esc(s.end) + `<br><span class="badge ${s.status === "available" ? "ok" : "gray"}">${STATUS_LABELS[s.status] || s.status}</span>` : "—"}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <p class="hint">編集は「出勤登録」タブで行ってください。この画面は確認専用です。</p>
+  </div>`;
+  const move = (n) => { state.shiftBase = dateKeyOf(addDays(base, n * 7)); renderApp(); };
+  document.getElementById("cf-prev").addEventListener("click", () => move(-1));
+  document.getElementById("cf-next").addEventListener("click", () => move(1));
+  document.getElementById("cf-print").addEventListener("click", () => window.print());
+}
+function viewNowAvailable(el, cur) {
+  const shop = cur.base;
+  const today = new Date();
+  const list = orderedCasts(shop.id, allCasts(shop.id)).filter((c) => effectiveShift(c, today));
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">今すぐ案内可（本日出勤キャストの状態）</h3>
+    <p class="hint" style="margin:0 0 10px">本日出勤中のキャストの受付状態です。状態の変更は「出勤登録」タブのグリッドから行えます（この画面は確認用）。「受付中」のキャストが、今すぐ案内できるキャストとして店舗ページに表示されます。</p>
+    ${list.length ? `<div class="now-grid">${list.map((c) => { const s = effectiveShift(c, today); return `<div class="now-card">
+      ${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : `<div class="now-none">写真なし</div>`}
+      <div class="now-body"><strong>${esc(ja(c.name, c.id))}</strong>
+      <div class="now-time">${esc(s.start)}〜${esc(s.end)}</div>
+      <span class="badge ${s.status === "available" ? "ok" : ""}">${STATUS_LABELS[s.status] || s.status}</span>
+      ${s.availableFrom ? `<div class="hint">${esc(s.availableFrom)}〜 案内可</div>` : ""}
+      </div></div>`; }).join("")}</div>` : `<p class="empty">本日の出勤登録がありません。</p>`}
+  </div>`;
+}
+
+function shiftsRegister(el, cur) {
   const shop = cur.base;
   const castsAll = shopCasts(shop.id);
   if (!state.shiftBase) state.shiftBase = new Date();
   const hours = shopHours(shop);
-  el.innerHTML = `<h2>出勤管理</h2>
-  <p class="notice">週表示グリッドで出勤をまとめて確認・編集できます。セルを押すと、その日の出勤／休みと時間をその場で変更できます。基本パターンは公開データの曜日別シフトで、日付ごとに変更した内容は<strong>このブラウザ内（localStorage）にのみ</strong>上書き保存されます（公開サイトのデータは変更されません）。時間は深夜帯を 26:00 のような24時超表記で統一しています。</p>
+  el.innerHTML = `  <p class="notice">週表示グリッドで出勤をまとめて確認・編集できます。セルを押すと、その日の出勤／休みと時間をその場で変更できます。基本パターンは公開データの曜日別シフトで、日付ごとに変更した内容は<strong>このブラウザ内（localStorage）にのみ</strong>上書き保存されます（公開サイトのデータは変更されません）。時間は深夜帯を 26:00 のような24時超表記で統一しています。</p>
   <div class="panel shift-toolbar">
     <div class="st-row">
       <button class="btn sub" id="wk-prev">← 前の7日</button>
@@ -525,6 +942,876 @@ function openShiftEditor(cast, date, shop, onDone) {
     if (warn && !warned) { warned = true; warnEl.style.display = "block"; warnEl.textContent = "⚠ " + warn + "。このまま保存する場合は、もう一度「保存する」を押してください。"; return; }
     setShiftOverride(cast.id, key, value);
     close(); onDone();
+  });
+}
+
+/* ---------- 予約管理（v28） ---------- */
+const BOOK_KINDS = ["優良", "普通", "要注意", "NG"];
+const BOOK_ROUTES = ["電話", "サイト", "来店", "紹介", "その他"];
+function viewBookHome(el, cur) {
+  const shop = cur.base;
+  const casts = allCasts(shop.id);
+  const bookings = mergedBookings(shop.id);
+  const todayKey = dateKeyOf(new Date());
+  const todayB = bookings.filter((b) => b.date === todayKey && b.status !== "キャンセル");
+  const pending = bookings.filter((b) => b.status === "仮予約");
+  const { days } = analyticsSeries(shop, shopCasts(shop.id));
+  const todaySample = days[days.length - 1];
+  const actions = [
+    ["newbooking", "新規受付", "電話受付などを登録する"],
+    ["ledger", "受付台帳", "フロント表示／内部表示／一覧"],
+    ["customers", "顧客台帳", "お客様情報の管理"],
+    ["performance", "成績", "日別・週別・月別の実績"],
+  ];
+  el.innerHTML = `<h2>予約管理ホーム</h2>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">${todayB.length}<span class="unit">件</span></div><div class="lbl">本日の予約（登録分）</div></div>
+    <div class="stat-card"><div class="num">${pending.length}<span class="unit">件</span></div><div class="lbl">仮予約（要確認）</div></div>
+    <div class="stat-card"><div class="num">${casts.filter((c) => isWorkingToday(c)).length}<span class="unit">名</span></div><div class="lbl">本日の出勤</div></div>
+    <div class="stat-card"><div class="num">${yen(todaySample.sales)}</div><div class="lbl">本日の売上 <span class="badge gray">サンプル</span></div></div>
+  </div>
+  <div class="big-actions">
+    ${actions.map(([v, l, d]) => `<button type="button" class="big-action" data-goto="${v}"><strong>${l}</strong><span>${d}</span></button>`).join("")}
+  </div>
+  <div class="panel"><h3 style="margin-top:0">本日の予約（${esc(dateLabelJP(new Date()))}）</h3>
+  ${todayB.length ? todayB.slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).map((b) => { const c = casts.find((x) => x.id === b.castId); return `<div class="book-row"><span class="book-time">${esc(b.time || "—")}</span><span>${esc(c ? ja(c.name, c.id) : b.castId)}</span><span>${esc(b.customerName || "（お客様名未登録）")}</span><span class="badge ${b.status === "確定" ? "ok" : "gray"}">${esc(b.status)}</span><span class="badge gray">${esc(b.source)}</span></div>`; }).join("") : `<p class="empty">本日の予約はまだ登録されていません。「新規受付」から登録できます。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.goto; renderApp(); }));
+}
+function viewLedger(el, cur) {
+  const tab = tabOf("ledger", "front");
+  el.innerHTML = `<h2>受付台帳</h2>
+  ${tabsHTML("ledger", [["front", "フロント表示"], ["internal", "内部表示"], ["list", "一覧"]], tab)}
+  <div id="ledger-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("ledger-body");
+  if (tab === "internal") ledgerInternal(body, cur);
+  else if (tab === "list") ledgerList(body, cur);
+  else ledgerFront(body, cur);
+}
+function ledgerDays() {
+  return Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
+}
+function ledgerDayBar(el, cur) {
+  const days = ledgerDays();
+  const sel = state.ledgerDate || dateKeyOf(new Date());
+  el.innerHTML = `<div class="daybar">${days.map((d) => `<button type="button" data-day="${dateKeyOf(d)}" class="${dateKeyOf(d) === sel ? "active" : ""}">${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）</button>`).join("")}</div>`;
+  el.querySelectorAll("[data-day]").forEach((b) => b.addEventListener("click", () => { state.ledgerDate = b.dataset.day; renderApp(); }));
+}
+function toMin(t) { const m = String(t || "").match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
+function ledgerFront(el, cur) {
+  const shop = cur.base;
+  const dateKey = state.ledgerDate || dateKeyOf(new Date());
+  const date = new Date(dateKey + "T00:00:00");
+  const casts = orderedCasts(shop.id, allCasts(shop.id)).filter((c) => effectiveShift(c, date));
+  const bookings = mergedBookings(shop.id).filter((b) => b.date === dateKey && b.status !== "キャンセル");
+  const hours = shopHours(shop);
+  const startMin = timeToMin(hours.open) ?? 600, endMin = timeToMin(hours.close) ?? 1560;
+  const slots = [];
+  for (let m = startMin; m < endMin; m += 30) slots.push(m);
+  const fmt = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  el.innerHTML = `<div class="panel">
+    <div id="ledger-days"></div>
+    <p class="hint" style="margin:4px 0 10px">○＝受付可／予＝予約あり／―＝出勤時間外。サイト予約は60分として表示しています。</p>
+    ${casts.length ? `<div class="table-scroll"><table class="list ledger-table"><thead><tr><th>キャスト</th>${slots.map((m) => `<th>${fmt(m)}</th>`).join("")}</tr></thead><tbody>
+    ${casts.map((c) => {
+      const s = effectiveShift(c, date);
+      const sMin = toMin(s.start), eMin = toMin(s.end);
+      return `<tr><td class="ledger-cast"><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span class="hint">${esc(s.start)}〜${esc(s.end)}</span></span></span></td>${slots.map((m) => {
+        if (sMin === null || m < sMin || m >= eMin) return `<td class="slot off">―</td>`;
+        const hit = bookings.some((b) => b.castId === c.id && toMin(b.time) !== null && m >= toMin(b.time) && m < toMin(b.time) + (Number(b.minutes) || 60));
+        return hit ? `<td class="slot booked">予</td>` : `<td class="slot free">○</td>`;
+      }).join("")}</tr>`;
+    }).join("")}
+    </tbody></table></div>` : `<p class="empty">この日の出勤登録がありません。</p>`}
+  </div>`;
+  ledgerDayBar(document.getElementById("ledger-days"), cur);
+}
+function ledgerInternal(el, cur) {
+  const shop = cur.base;
+  const dateKey = state.ledgerDate || dateKeyOf(new Date());
+  const date = new Date(dateKey + "T00:00:00");
+  const casts = orderedCasts(shop.id, allCasts(shop.id));
+  const bookings = mergedBookings(shop.id).filter((b) => b.date === dateKey && b.status !== "キャンセル");
+  const hours = shopHours(shop);
+  const startMin = timeToMin(hours.open) ?? 600, endMin = timeToMin(hours.close) ?? 1560;
+  const span = Math.max(60, endMin - startMin);
+  el.innerHTML = `<div class="panel">
+    <div id="ledger-days"></div>
+    <p class="hint" style="margin:4px 0 10px">予約ブロックのタイムライン表示です。ブロックにマウスを乗せると詳細が表示されます。</p>
+    ${casts.map((c) => {
+      const mine = bookings.filter((b) => b.castId === c.id);
+      const s = effectiveShift(c, date);
+      return `<div class="tl-row">
+        <div class="tl-cast">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span class="hint">${s ? esc(s.start) + "〜" + esc(s.end) : "出勤なし"}</span></span></div>
+        <div class="tl-track">
+          ${mine.map((b) => { const bm = toMin(b.time); if (bm === null) return ""; const left = Math.max(0, (bm - startMin) / span * 100); const w = Math.max(4, (Number(b.minutes) || 60) / span * 100); return `<div class="tl-block" style="left:${left}%;width:${w}%" title="${esc(b.time)}〜 ${esc(b.customerName || "")} ${yen(b.price)}（${esc(b.source)}）">${esc(b.time)} ${esc(b.customerName || "")}</div>`; }).join("")}
+          ${mine.length ? "" : `<span class="tl-empty">予約なし</span>`}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+  ledgerDayBar(document.getElementById("ledger-days"), cur);
+}
+function ledgerList(el, cur) {
+  const shop = cur.base;
+  const casts = allCasts(shop.id);
+  const bookings = mergedBookings(shop.id).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  el.innerHTML = `<div class="panel">
+    <p class="hint" style="margin:0 0 10px">サイト予約（このブラウザで予約された分）と、手動受付（新規受付で登録した分）を合わせた一覧です。手動受付分は状態変更・削除ができます。</p>
+    ${bookings.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>日時</th><th>キャスト</th><th>お客様</th><th>種別</th><th>経路</th><th>料金</th><th>状態</th><th>区分</th><th></th></tr></thead><tbody>
+    ${bookings.map((b) => { const c = casts.find((x) => x.id === b.castId); return `<tr>
+      <td>${esc(b.date)} ${esc(b.time || "")}</td>
+      <td>${esc(c ? ja(c.name, c.id) : b.castId)}</td>
+      <td>${esc(b.customerName || "—")}</td>
+      <td>${esc(b.kind || "—")}</td>
+      <td>${esc(b.route || "—")}</td>
+      <td>${b.price ? yen(b.price) : "—"}</td>
+      <td><span class="badge ${b.status === "確定" ? "ok" : "gray"}">${esc(b.status)}</span></td>
+      <td>${esc(b.source)}</td>
+      <td>${b.source === "手動受付" ? `<button class="btn sub small" data-bdel="${esc(b.id)}">削除</button>` : ""}</td>
+    </tr>`; }).join("")}
+    </tbody></table></div>` : `<p class="empty">予約はまだ登録されていません。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-bdel]").forEach((b) => b.addEventListener("click", () => {
+    saveJSON(LS_MBOOK, loadJSON(LS_MBOOK, []).filter((x) => x.id !== b.dataset.bdel));
+    renderApp();
+  }));
+}
+function customerKey(c) { return (c.phone || c.name || "").trim(); }
+function allCustomers(shopId) {
+  const map = new Map();
+  loadJSON(LS_CUSTOMERS, []).filter((c) => c.shopId === shopId).forEach((c) => map.set(customerKey(c), { ...c }));
+  manualBookings(shopId).forEach((b) => {
+    const key = (b.phone || b.customerName || "").trim();
+    if (!key) return;
+    const cur = map.get(key) || { shopId, name: b.customerName || "", phone: b.phone || "", memberNo: b.memberNo || "", kind: b.kind || "普通", memo: "" };
+    cur.visits = (cur.visits || 0) + 1;
+    cur.total = (cur.total || 0) + (Number(b.price) || 0);
+    if (b.date && (!cur.lastDate || b.date > cur.lastDate)) cur.lastDate = b.date;
+    map.set(key, cur);
+  });
+  return [...map.values()];
+}
+function viewCustomers(el, cur) {
+  const shop = cur.base;
+  const customers = allCustomers(shop.id);
+  const selKey = state.tab.custSel || "";
+  const sel = customers.find((c) => customerKey(c) === selKey);
+  el.innerHTML = `<h2>顧客台帳</h2>
+  <p class="notice">店舗が受付時に登録したお客様情報の台帳です（このブラウザ内に保存）。公開サイトの会員情報とは連携していません。</p>
+  <div class="cust-layout">
+    <div class="panel">
+      <h3 style="margin-top:0">お客様一覧（${customers.length}名）</h3>
+      ${customers.length ? customers.map((c) => `<button type="button" class="cust-item ${customerKey(c) === selKey ? "active" : ""}" data-cust="${esc(customerKey(c))}">
+        <strong>${esc(c.name || "（名称未登録）")}</strong>
+        <span class="badge ${c.kind === "NG" ? "ng" : c.kind === "優良" ? "ok" : "gray"}">${esc(c.kind || "普通")}</span>
+        <span class="hint">${esc(c.phone || "")} ／ 来店 ${c.visits || 0} 回</span>
+      </button>`).join("") : `<p class="empty">まだ登録がありません。下のフォームから新規登録できます。</p>`}
+      <form id="cust-form" style="margin-top:14px">
+        <h3 style="margin:0 0 8px">新規登録</h3>
+        <div class="form-grid">
+          <div class="field"><label>お名前</label><input name="name" required></div>
+          <div class="field"><label>電話番号</label><input name="phone"></div>
+          <div class="field"><label>会員番号</label><input name="memberNo"></div>
+          <div class="field"><label>種別</label><select name="kind">${BOOK_KINDS.map((k) => `<option>${k}</option>`).join("")}</select></div>
+          <div class="field wide"><label>メモ</label><textarea name="memo"></textarea></div>
+        </div>
+        <button class="btn" type="submit">登録する</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">お客様詳細</h3>
+      ${sel ? `<dl class="kv">
+        <dt>お名前</dt><dd>${esc(sel.name || "—")}</dd>
+        <dt>電話番号</dt><dd>${esc(sel.phone || "—")}</dd>
+        <dt>会員番号</dt><dd>${esc(sel.memberNo || "—")}</dd>
+        <dt>種別</dt><dd>${esc(sel.kind || "普通")}</dd>
+        <dt>来店回数</dt><dd>${sel.visits || 0} 回</dd>
+        <dt>累計金額</dt><dd>${yen(sel.total || 0)}</dd>
+        <dt>最終来店</dt><dd>${esc(sel.lastDate || "—")}</dd>
+        <dt>メモ</dt><dd>${esc(sel.memo || "—")}</dd>
+      </dl>` : `<p class="empty">左の一覧からお客様を選ぶと詳細が表示されます。</p>`}
+    </div>
+  </div>`;
+  el.querySelectorAll("[data-cust]").forEach((b) => b.addEventListener("click", () => { state.tab.custSel = b.dataset.cust; renderApp(); }));
+  document.getElementById("cust-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadJSON(LS_CUSTOMERS, []);
+    all.push({ id: uid("CU"), shopId: shop.id, name: String(fd.get("name") || "").trim(), phone: String(fd.get("phone") || "").trim(), memberNo: String(fd.get("memberNo") || "").trim(), kind: String(fd.get("kind") || "普通"), memo: String(fd.get("memo") || "").trim() });
+    saveJSON(LS_CUSTOMERS, all);
+    renderApp();
+  });
+}
+function viewPerformance(el, cur) {
+  const shop = cur.base;
+  const range = state.perfRange || "day";
+  const casts = shopCasts(shop.id);
+  const { days, cardRatio } = analyticsSeries(shop, casts);
+  const now = new Date();
+  let periodDays, label;
+  if (range === "month") { periodDays = days.filter((d) => d.date.getMonth() === now.getMonth()); label = now.getFullYear() + "年" + (now.getMonth() + 1) + "月"; }
+  else if (range === "week") { periodDays = days.slice(-7); label = "直近7日間"; }
+  else { periodDays = days.slice(-1); label = "本日（" + dateLabelJP(now) + "）"; }
+  const sales = periodDays.reduce((a, d) => a + d.sales, 0);
+  const pv = periodDays.reduce((a, d) => a + d.pv, 0);
+  const bkSample = periodDays.reduce((a, d) => a + d.bookings, 0);
+  const cardSales = periodDays.reduce((a, d) => a + d.cardSales, 0);
+  const keys = new Set(periodDays.map((d) => dateKeyOf(d.date)));
+  const real = mergedBookings(shop.id).filter((b) => keys.has(b.date) && b.status !== "キャンセル");
+  const realTotal = real.reduce((a, b) => a + (Number(b.price) || 0), 0);
+  const rnd = mulberry32(seedHash("fuzox-perf:" + shop.id));
+  const siteRatio = 0.5 + rnd() * 0.2, phoneRatio = 0.25 + rnd() * 0.1;
+  const channels = [["サイト予約", siteRatio], ["電話", phoneRatio], ["その他", Math.max(0.02, 1 - siteRatio - phoneRatio)]];
+  const wSum = casts.reduce((a, c) => a + castAttention(c), 0) || 1;
+  const castBars = casts.map((c) => ({ c, bk: Math.round(bkSample * castAttention(c) / wSum), real: real.filter((b) => b.castId === c.id).length })).sort((a, b) => b.bk - a.bk).slice(0, 10);
+  const maxBk = Math.max(1, ...castBars.map((r) => r.bk));
+  const donut = (ratio) => { const r = 52, circ = 2 * Math.PI * r; return `<svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="${r}" fill="none" stroke="#eee3ec" stroke-width="16"/><circle cx="65" cy="65" r="${r}" fill="none" stroke="#d6336c" stroke-width="16" stroke-dasharray="${(circ * ratio).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 65 65)"/><text x="65" y="70" text-anchor="middle" font-size="17" font-weight="700" fill="#2b2430">${Math.round(ratio * 100)}%</text></svg>`; };
+  el.innerHTML = `<h2>成績</h2>
+  <p class="notice">売上・PV・予約件数（サンプル系列）と、決済・経路の内訳は<strong>サンプル表示</strong>です。登録済み予約の件数・金額は実データです。</p>
+  <div class="ana-toggle">
+    ${[["day", "日別"], ["week", "週別"], ["month", "月別"]].map(([k, l]) => `<button class="btn ${range === k ? "" : "sub"}" data-perf="${k}">${l}</button>`).join("")}
+    <strong>${esc(label)}</strong>
+    <button class="btn sub" id="perf-csv">CSVダウンロード</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="num">${yen(sales)}</div><div class="lbl">売上 <span class="badge gray">サンプル</span></div></div>
+    <div class="stat-card"><div class="num">${pv.toLocaleString("ja-JP")}</div><div class="lbl">店舗ページPV <span class="badge gray">サンプル</span></div></div>
+    <div class="stat-card"><div class="num">${bkSample}<span class="unit">件</span></div><div class="lbl">予約件数 <span class="badge gray">サンプル</span></div></div>
+    <div class="stat-card"><div class="num">${real.length}<span class="unit">件</span></div><div class="lbl">登録済み予約（実データ・${yen(realTotal)}）</div></div>
+  </div>
+  <div class="perf-grid">
+    <div class="panel"><h3 style="margin-top:0">決済内訳 <span class="badge gray">サンプル</span></h3>
+      <div class="donut-wrap">${donut(cardRatio)}<div><p>クレカ決済：${yen(cardSales)}（${Math.round(cardRatio * 100)}%）</p><p>現金：${yen(Math.max(0, sales - cardSales))}</p></div></div>
+    </div>
+    <div class="panel"><h3 style="margin-top:0">予約経路 <span class="badge gray">サンプル</span></h3>
+      ${channels.map(([l, r]) => `<div class="bar-row"><span>${l}</span><div class="bar"><i style="width:${Math.round(r * 100)}%"></i></div><strong>${Math.round(r * 100)}%</strong></div>`).join("")}
+    </div>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">キャスト別 予約（推定） <span class="badge gray">サンプル配分</span></h3>
+    ${castBars.map((r) => `<div class="bar-row"><span>${esc(ja(r.c.name, r.c.id))}</span><div class="bar"><i style="width:${Math.round(r.bk / maxBk * 100)}%"></i></div><strong>${r.bk}件</strong><span class="hint">登録分 ${r.real}件</span></div>`).join("")}
+  </div>`;
+  el.querySelectorAll("[data-perf]").forEach((b) => b.addEventListener("click", () => { state.perfRange = b.dataset.perf; renderApp(); }));
+  document.getElementById("perf-csv").addEventListener("click", () => {
+    const lines = [["period", "label", "sales_sample", "pv_sample", "bookings_sample", "bookings_registered", "registered_total"].join(",")];
+    lines.push([range, '"' + label + '"', sales, pv, bkSample, real.length, realTotal].join(","));
+    downloadText("fuzox-performance-" + shop.id + "-" + range + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv");
+  });
+}
+function viewNewBooking(el, cur) {
+  const shop = cur.base;
+  const casts = orderedCasts(shop.id, allCasts(shop.id));
+  const todayKey = dateKeyOf(new Date());
+  el.innerHTML = `<h2>新規受付</h2>
+  <p class="notice">電話受付など、サイト外で受けた予約を登録します。登録した予約は受付台帳・顧客台帳・成績に反映されます（このブラウザ内）。</p>
+  <form class="panel" id="nb-form">
+    <h3 style="margin-top:0">1. お客様情報</h3>
+    <div class="form-grid">
+      <div class="field"><label>お名前</label><input name="customerName" required placeholder="お客様のお名前"></div>
+      <div class="field"><label>電話番号</label><input name="phone" placeholder="090-0000-0000"></div>
+      <div class="field"><label>会員番号</label><input name="memberNo"></div>
+      <div class="field"><label>お客様種別</label><select name="kind">${BOOK_KINDS.map((k) => `<option ${k === "普通" ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+      <div class="field"><label>予約経路</label><select name="route">${BOOK_ROUTES.map((r) => `<option>${r}</option>`).join("")}</select></div>
+    </div>
+    <h3>2. 日時とキャスト</h3>
+    <div class="form-grid">
+      <div class="field"><label>キャスト</label><select name="castId" id="nb-cast">${casts.map((c) => `<option value="${esc(c.id)}">${esc(ja(c.name, c.id))}</option>`).join("")}</select></div>
+      <div class="field"><label>日付</label><input name="date" type="date" value="${todayKey}" required></div>
+      <div class="field"><label>開始時刻</label><input name="time" type="time" value="19:00" required></div>
+      <div class="field"><label>コース（分）</label><select name="minutes" id="nb-minutes">${[30, 45, 60, 75, 90, 105, 120].map((m) => `<option value="${m}" ${m === 60 ? "selected" : ""}>${m}分</option>`).join("")}</select></div>
+    </div>
+    <h3>3. 料金</h3>
+    <div class="form-grid">
+      <div class="field"><label>料金（円）</label><input name="price" id="nb-price" type="number" min="0" step="500"></div>
+      <div class="field"><label>状態</label><select name="status"><option>確定</option><option>仮予約</option></select></div>
+    </div>
+    <h3>4. メモ</h3>
+    <div class="form-grid"><div class="field wide"><label>受付メモ</label><textarea name="memo" placeholder="待ち合わせ場所の希望など"></textarea></div></div>
+    <button class="btn" type="submit">この内容で受付する</button><span class="saved-flash" id="nb-flash"></span>
+  </form>`;
+  const priceInput = document.getElementById("nb-price");
+  const castSel = document.getElementById("nb-cast");
+  const setDefaultPrice = () => { const c = casts.find((x) => x.id === castSel.value); priceInput.value = (c && c.prices && c.prices.course) || (shop.prices && shop.prices.course) || ""; };
+  castSel.addEventListener("change", setDefaultPrice);
+  setDefaultPrice();
+  document.getElementById("nb-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadJSON(LS_MBOOK, []);
+    all.push({
+      id: uid("MB"), shopId: shop.id,
+      customerName: String(fd.get("customerName") || "").trim(),
+      phone: String(fd.get("phone") || "").trim(),
+      memberNo: String(fd.get("memberNo") || "").trim(),
+      kind: String(fd.get("kind") || "普通"),
+      route: String(fd.get("route") || "電話"),
+      castId: String(fd.get("castId") || ""),
+      date: String(fd.get("date") || todayKey),
+      time: String(fd.get("time") || ""),
+      minutes: Number(fd.get("minutes")) || 60,
+      price: Number(fd.get("price")) || 0,
+      status: String(fd.get("status") || "確定"),
+      memo: String(fd.get("memo") || "").trim(),
+      createdAt: new Date().toISOString(),
+    });
+    saveJSON(LS_MBOOK, all);
+    state.view = "ledger";
+    state.tab.ledger = "list";
+    renderApp();
+  });
+}
+
+/* ---------- お店情報（v28：タブ群） ---------- */
+function viewShopInfo(el, cur) {
+  const tab = tabOf("shopinfo", "topics");
+  el.innerHTML = `<h2>お店情報</h2>
+  ${tabsHTML("shopinfo", [["topics", "トピックス"], ["intro", "お店紹介"], ["free", "フリースペース"], ["qa", "はじめてQ&A"], ["basic", "基本情報"], ["cat", "カテゴリー"]], tab)}
+  <div id="shopinfo-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("shopinfo-body");
+  if (tab === "basic") viewShop(body, cur);
+  else if (tab === "cat") shopInfoCategories(body, cur);
+  else shopInfoText(body, cur, tab);
+}
+function shopInfoText(el, cur, tab) {
+  const shop = cur.base;
+  const content = shopContent(shop.id);
+  if (tab === "topics" || tab === "intro") {
+    const tk = tab === "topics" ? "topicsTitle" : "introTitle";
+    const bk = tab === "topics" ? "topicsBody" : "introBody";
+    el.innerHTML = `<form class="panel" id="si-form">
+      <h3 style="margin-top:0">${tab === "topics" ? "トピックス" : "お店紹介"}</h3>
+      <p class="hint" style="margin:0 0 10px">店舗ページに表示する文章です。保存はこのブラウザ内のみで、公開データは変更されません。</p>
+      <div class="form-grid">
+        <div class="field wide"><label>タイトル</label><input name="title" value="${esc(content[tk] || "")}" placeholder="タイトルを入力"></div>
+        <div class="field wide"><label>本文</label><textarea name="body" rows="8" placeholder="本文を入力">${esc(content[bk] || "")}</textarea></div>
+      </div>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="si-flash"></span>
+    </form>`;
+    document.getElementById("si-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const c = shopContent(shop.id);
+      c[tk] = String(fd.get("title") || "").trim();
+      c[bk] = String(fd.get("body") || "").trim();
+      saveShopContent(shop.id, c);
+      document.getElementById("si-flash").textContent = "保存しました";
+    });
+    return;
+  }
+  if (tab === "free") {
+    el.innerHTML = `<div class="panel">
+      <h3 style="margin-top:0">フリースペース</h3>
+      <p class="hint" style="margin:0 0 10px">店舗ページの自由記述ブロックです。見出し＋本文のブロックを複数追加できます（このブラウザ内に保存）。</p>
+      ${(content.freeBlocks || []).map((b, i) => `<div class="free-block"><strong>${esc(b.title || "（無題）")}</strong><p>${esc(b.body || "")}</p><button class="btn sub small" data-freedel="${i}">削除</button></div>`).join("")}
+      <form id="free-form"><div class="form-grid">
+        <div class="field wide"><label>見出し</label><input name="title" required></div>
+        <div class="field wide"><label>本文</label><textarea name="body" required></textarea></div>
+      </div><button class="btn" type="submit">ブロックを追加</button></form>
+    </div>`;
+    el.querySelectorAll("[data-freedel]").forEach((b) => b.addEventListener("click", () => {
+      const c = shopContent(shop.id);
+      c.freeBlocks = (c.freeBlocks || []).filter((_, i) => i !== Number(b.dataset.freedel));
+      saveShopContent(shop.id, c);
+      renderApp();
+    }));
+    document.getElementById("free-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const c = shopContent(shop.id);
+      c.freeBlocks = [...(c.freeBlocks || []), { title: String(fd.get("title") || "").trim(), body: String(fd.get("body") || "").trim() }];
+      saveShopContent(shop.id, c);
+      renderApp();
+    });
+    return;
+  }
+  /* qa */
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">はじめてQ&A</h3>
+    <p class="hint" style="margin:0 0 10px">初めてのお客様向けの質問と回答のペアです（このブラウザ内に保存）。</p>
+    ${(content.qa || []).map((p, i) => `<div class="free-block"><strong>Q. ${esc(p.q || "")}</strong><p>A. ${esc(p.a || "")}</p><button class="btn sub small" data-qadel="${i}">削除</button></div>`).join("")}
+    <form id="qa-form"><div class="form-grid">
+      <div class="field wide"><label>質問</label><input name="q" required></div>
+      <div class="field wide"><label>回答</label><textarea name="a" required></textarea></div>
+    </div><button class="btn" type="submit">Q&Aを追加</button></form>
+  </div>`;
+  el.querySelectorAll("[data-qadel]").forEach((b) => b.addEventListener("click", () => {
+    const c = shopContent(shop.id);
+    c.qa = (c.qa || []).filter((_, i) => i !== Number(b.dataset.qadel));
+    saveShopContent(shop.id, c);
+    renderApp();
+  }));
+  document.getElementById("qa-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const c = shopContent(shop.id);
+    c.qa = [...(c.qa || []), { q: String(fd.get("q") || "").trim(), a: String(fd.get("a") || "").trim() }];
+    saveShopContent(shop.id, c);
+    renderApp();
+  });
+}
+function shopInfoCategories(el, cur) {
+  const shop = cur.base;
+  const cats = (shop.categories && shop.categories.ja) || [];
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">検索カテゴリー（公開データ）</h3>
+    <p class="hint" style="margin:0 0 10px">公開サイトでこの店舗に設定されているカテゴリーです。変更は運営側のデータ更新で行います。</p>
+    <div class="tag-cloud">${cats.length ? cats.map((c) => `<span class="tag">${esc(c)}</span>`).join("") : `<p class="empty">カテゴリーが設定されていません。</p>`}</div>
+  </div>`;
+}
+
+/* ---------- 料金表（v28） ---------- */
+function priceTablesOf(shop) {
+  const saved = loadJSON(LS_PRICETABLES, {})[shop.id];
+  if (Array.isArray(saved)) return saved;
+  const rows = Array.isArray(shop.priceTable) && shop.priceTable.length
+    ? shop.priceTable.map((r) => ({ name: ja(r.label, ""), price: Number(r.price) || 0, visible: true, period: "" }))
+    : [{ name: "基本コース", price: Number(shop.prices && shop.prices.course) || 0, visible: true, period: "" }];
+  return rows;
+}
+function savePriceTables(shopId, rows) {
+  const all = loadJSON(LS_PRICETABLES, {});
+  all[shopId] = rows;
+  saveJSON(LS_PRICETABLES, all);
+}
+function viewPrices(el, cur) {
+  const shop = cur.base;
+  const rows = priceTablesOf(shop);
+  el.innerHTML = `<h2>料金表</h2>
+  <p class="notice">料金表の編集内容は<strong>このブラウザ内（localStorage）にのみ</strong>保存され、公開サイトの料金表示は変更されません。初期値は公開データの料金体系です。</p>
+  <div class="panel">
+    <div class="st-row" style="margin-bottom:10px">
+      <button class="btn sub" id="pt-copy">料金表ページのURLをコピー</button>
+      <span class="hint" id="pt-flash"></span>
+    </div>
+    <div class="table-scroll"><table class="list"><thead><tr><th>並び</th><th>名称</th><th>料金（円）</th><th>表示</th><th>表示期間メモ</th><th></th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr>
+      <td><button class="btn sub small" data-ptmove="-1" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button> <button class="btn sub small" data-ptmove="1" data-i="${i}" ${i === rows.length - 1 ? "disabled" : ""}>↓</button></td>
+      <td><input data-pt="name" data-i="${i}" value="${esc(r.name)}" style="min-width:180px;padding:6px 8px;border:1px solid var(--adm-line);border-radius:6px"></td>
+      <td><input data-pt="price" data-i="${i}" type="number" min="0" step="100" value="${r.price}" style="width:110px;padding:6px 8px;border:1px solid var(--adm-line);border-radius:6px"></td>
+      <td><label class="switch"><input type="checkbox" data-pt="visible" data-i="${i}" ${r.visible ? "checked" : ""}><span class="track"></span></label></td>
+      <td><input data-pt="period" data-i="${i}" value="${esc(r.period || "")}" placeholder="例：平日のみ" style="width:120px;padding:6px 8px;border:1px solid var(--adm-line);border-radius:6px"></td>
+      <td><button class="btn sub small" data-ptdel="${i}">削除</button></td>
+    </tr>`).join("")}
+    </tbody></table></div>
+    <form id="pt-form" style="margin-top:12px"><div class="form-grid">
+      <div class="field"><label>名称</label><input name="name" required placeholder="例：基本コース 90分"></div>
+      <div class="field"><label>料金（円）</label><input name="price" type="number" min="0" step="100" required></div>
+    </div><button class="btn" type="submit">行を追加</button></form>
+  </div>`;
+  const commit = (rowsNow) => { savePriceTables(shop.id, rowsNow); };
+  el.querySelectorAll("[data-pt]").forEach((input) => input.addEventListener("change", () => {
+    const rowsNow = priceTablesOf(shop);
+    const i = Number(input.dataset.i), k = input.dataset.pt;
+    if (k === "visible") rowsNow[i].visible = input.checked;
+    else if (k === "price") rowsNow[i].price = Number(input.value) || 0;
+    else rowsNow[i][k] = input.value;
+    commit(rowsNow);
+  }));
+  el.querySelectorAll("[data-ptmove]").forEach((b) => b.addEventListener("click", () => {
+    const rowsNow = priceTablesOf(shop);
+    const i = Number(b.dataset.i), to = i + Number(b.dataset.ptmove);
+    if (to < 0 || to >= rowsNow.length) return;
+    [rowsNow[i], rowsNow[to]] = [rowsNow[to], rowsNow[i]];
+    commit(rowsNow);
+    renderApp();
+  }));
+  el.querySelectorAll("[data-ptdel]").forEach((b) => b.addEventListener("click", () => {
+    const rowsNow = priceTablesOf(shop);
+    rowsNow.splice(Number(b.dataset.ptdel), 1);
+    commit(rowsNow);
+    renderApp();
+  }));
+  document.getElementById("pt-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const rowsNow = priceTablesOf(shop);
+    rowsNow.push({ name: String(fd.get("name") || "").trim(), price: Number(fd.get("price")) || 0, visible: true, period: "" });
+    commit(rowsNow);
+    renderApp();
+  });
+  document.getElementById("pt-copy").addEventListener("click", async () => {
+    const url = location.origin + location.pathname.replace(/admin\/?$/, "") + "#shop/" + shop.id;
+    try { await navigator.clipboard.writeText(url); document.getElementById("pt-flash").textContent = "コピーしました：" + url; }
+    catch { document.getElementById("pt-flash").textContent = url; }
+  });
+}
+
+/* ---------- クーポン／イベント／PR投稿（v28：汎用CRUD） ---------- */
+function crudList(key, shopId) { return loadJSON(key, {})[shopId] || []; }
+function crudSave(key, shopId, list) { const all = loadJSON(key, {}); all[shopId] = list; saveJSON(key, all); }
+function periodStatus(item) {
+  const today = dateKeyOf(new Date());
+  if (item.end && item.end < today) return ["終了", "gray"];
+  if (item.start && item.start > today) return ["開始前", "gray"];
+  if (item.enabled === false) return ["停止中", "gray"];
+  return ["掲載中", "ok"];
+}
+function crudView(el, cur, cfg) {
+  const shop = cur.base;
+  const list = crudList(cfg.key, shop.id);
+  el.innerHTML = `<h2>${cfg.title}</h2>
+  <p class="notice">${cfg.notice}</p>
+  <form class="panel" id="crud-form">
+    <h3 style="margin-top:0">新規作成</h3>
+    <div class="form-grid">
+      <div class="field wide"><label>タイトル</label><input name="title" required placeholder="タイトルを入力"></div>
+      ${cfg.extraFields || ""}
+      <div class="field"><label>開始日</label><input name="start" type="date"></div>
+      <div class="field"><label>終了日</label><input name="end" type="date"></div>
+      <div class="field wide"><label>本文</label><textarea name="body" placeholder="内容を入力"></textarea></div>
+    </div>
+    <button class="btn" type="submit">作成する</button>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">一覧（${list.length}件）</h3>
+  ${list.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>並び</th>${cfg.priority ? "<th>最優先</th>" : ""}<th>タイトル</th><th>状態</th><th>期間</th><th></th></tr></thead><tbody>
+  ${list.map((it, i) => { const [st, cls] = periodStatus(it); return `<tr>
+    <td><button class="btn sub small" data-cmove="-1" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button> <button class="btn sub small" data-cmove="1" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""}>↓</button></td>
+    ${cfg.priority ? `<td><input type="radio" name="crud-pri" data-cpri="${i}" ${it.priority ? "checked" : ""}></td>` : ""}
+    <td><strong>${esc(it.title)}</strong>${it.note ? `<br><span class="hint">${esc(it.note)}</span>` : ""}<br><span class="hint">${esc(String(it.body || "").slice(0, 80))}</span></td>
+    <td><span class="badge ${cls}">${st}</span></td>
+    <td>${esc(it.start || "—")} 〜 ${esc(it.end || "—")}</td>
+    <td><button class="btn sub small" data-ctoggle="${i}">${it.enabled === false ? "掲載する" : "停止する"}</button> <button class="btn sub small" data-cdel="${i}">削除</button></td>
+  </tr>`; }).join("")}
+  </tbody></table></div>` : `<p class="empty">まだ作成されていません。</p>`}
+  </div>`;
+  document.getElementById("crud-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const item = { id: uid(cfg.prefix), title: String(fd.get("title") || "").trim(), body: String(fd.get("body") || "").trim(), start: String(fd.get("start") || ""), end: String(fd.get("end") || ""), enabled: true, priority: false, createdAt: new Date().toISOString() };
+    if (cfg.noteField) item.note = String(fd.get(cfg.noteField) || "").trim();
+    const now = crudList(cfg.key, shop.id);
+    now.unshift(item);
+    crudSave(cfg.key, shop.id, now);
+    renderApp();
+  });
+  el.querySelectorAll("[data-cmove]").forEach((b) => b.addEventListener("click", () => {
+    const now = crudList(cfg.key, shop.id);
+    const i = Number(b.dataset.i), to = i + Number(b.dataset.cmove);
+    if (to < 0 || to >= now.length) return;
+    [now[i], now[to]] = [now[to], now[i]];
+    crudSave(cfg.key, shop.id, now);
+    renderApp();
+  }));
+  el.querySelectorAll("[data-cpri]").forEach((r) => r.addEventListener("change", () => {
+    const now = crudList(cfg.key, shop.id);
+    now.forEach((it, i) => { it.priority = i === Number(r.dataset.cpri); });
+    crudSave(cfg.key, shop.id, now);
+    renderApp();
+  }));
+  el.querySelectorAll("[data-ctoggle]").forEach((b) => b.addEventListener("click", () => {
+    const now = crudList(cfg.key, shop.id);
+    const it = now[Number(b.dataset.ctoggle)];
+    it.enabled = it.enabled === false ? true : false;
+    crudSave(cfg.key, shop.id, now);
+    renderApp();
+  }));
+  el.querySelectorAll("[data-cdel]").forEach((b) => b.addEventListener("click", () => {
+    const now = crudList(cfg.key, shop.id);
+    now.splice(Number(b.dataset.cdel), 1);
+    crudSave(cfg.key, shop.id, now);
+    renderApp();
+  }));
+}
+function viewCoupons(el, cur) {
+  crudView(el, cur, { key: LS_COUPONS, prefix: "CP", title: "クーポン", priority: true,
+    notice: "クーポンの作成・編集は<strong>このブラウザ内（localStorage）にのみ</strong>保存されます。公開サイトへの掲載反映は運営側のデータ更新で行います。",
+    noteField: "note", extraFields: `<div class="field wide"><label>割引・特典内容</label><input name="note" placeholder="例：初回限定 1,000円OFF"></div>` });
+}
+function viewEvents(el, cur) {
+  crudView(el, cur, { key: LS_EVENTS, prefix: "EV", title: "イベント", priority: false,
+    notice: "イベントの作成・編集は<strong>このブラウザ内（localStorage）にのみ</strong>保存されます。公開サイトへの掲載反映は運営側のデータ更新で行います。状態は期間から自動判定されます。" });
+}
+function viewPr(el, cur) {
+  crudView(el, cur, { key: LS_PRPOSTS, prefix: "PR", title: "PR投稿", priority: false,
+    notice: "期間限定のスポットPR投稿です。作成・編集は<strong>このブラウザ内（localStorage）にのみ</strong>保存され、公開サイトへの掲載は運営側のデータ更新で行います。",
+    noteField: "note", extraFields: `<div class="field wide"><label>注目枠（割引メモ）</label><input name="note" placeholder="例：本日限り 全コース2,000円OFF"></div>` });
+}
+
+/* ---------- メール配信（v28） ---------- */
+function viewMail(el, cur) {
+  const tab = tabOf("mail", "list");
+  el.innerHTML = `<h2>メール配信</h2>
+  <p class="notice"><strong>メール配信は疑似実行です。</strong>実際のメール送信は行われず、投稿内容はこのブラウザ内（localStorage）にのみ保存されます（送信先は端末内のみ）。</p>
+  ${tabsHTML("mail", [["list", "投稿一覧"], ["new", "新規投稿"], ["tpl", "テンプレート"], ["benefit", "メール特典内容"]], tab)}
+  <div id="mail-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("mail-body");
+  if (tab === "new") mailNew(body, cur);
+  else if (tab === "tpl") mailTemplates(body, cur);
+  else if (tab === "benefit") mailBenefit(body, cur);
+  else mailList(body, cur);
+}
+function mailList(el, cur) {
+  const shop = cur.base;
+  const list = loadJSON(LS_MAILPOSTS, {})[shop.id] || [];
+  el.innerHTML = `<div class="panel"><h3 style="margin-top:0">投稿一覧（${list.length}件）</h3>
+  ${list.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>配信日時</th><th>タイトル</th><th>状態</th><th>送信件数</th><th></th></tr></thead><tbody>
+  ${list.map((m, i) => `<tr><td>${esc(m.at || "")}</td><td><strong>${esc(m.title)}</strong><br><span class="hint">${esc(String(m.body || "").slice(0, 80))}</span></td><td><span class="badge ok">配信済み（疑似）</span></td><td>${m.sentCount ?? 0}件（端末内）</td><td><button class="btn sub small" data-maildel="${i}">削除</button></td></tr>`).join("")}
+  </tbody></table></div>` : `<p class="empty">まだ投稿がありません。「新規投稿」から作成できます。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-maildel]").forEach((b) => b.addEventListener("click", () => {
+    const all = loadJSON(LS_MAILPOSTS, {});
+    (all[shop.id] || []).splice(Number(b.dataset.maildel), 1);
+    saveJSON(LS_MAILPOSTS, all);
+    renderApp();
+  }));
+}
+function mailNew(el, cur) {
+  const shop = cur.base;
+  const tpls = loadJSON(LS_MAILTPL, {})[shop.id] || [];
+  el.innerHTML = `<form class="panel" id="mail-form">
+    <h3 style="margin-top:0">新規投稿</h3>
+    <div class="form-grid">
+      <div class="field"><label>配信日時</label><input name="at" type="datetime-local"></div>
+      <div class="field"><label>テンプレート読込</label><select id="mail-tplsel"><option value="">選択しない</option>${tpls.map((t, i) => t && t.title ? `<option value="${i}">No.${i + 1}：${esc(t.title)}</option>` : "").join("")}</select></div>
+      <div class="field wide"><label>タイトル</label><input name="title" id="mail-title" required></div>
+      <div class="field wide"><label>本文</label><textarea name="body" id="mail-body-in" rows="8" required></textarea></div>
+    </div>
+    <button class="btn" type="submit">配信する（疑似実行）</button><span class="saved-flash" id="mail-flash"></span>
+    <p class="hint">送信は疑似実行です。実際のメールは送信されません。</p>
+  </form>`;
+  document.getElementById("mail-tplsel").addEventListener("change", (e) => {
+    const t = tpls[Number(e.target.value)];
+    if (!t) return;
+    document.getElementById("mail-title").value = t.title || "";
+    document.getElementById("mail-body-in").value = t.body || "";
+  });
+  document.getElementById("mail-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadJSON(LS_MAILPOSTS, {});
+    const list = all[shop.id] || [];
+    const customers = allCustomers(shop.id).length;
+    list.unshift({ id: uid("ML"), title: String(fd.get("title") || "").trim(), body: String(fd.get("body") || "").trim(), at: String(fd.get("at") || "").replace("T", " ") || new Date().toLocaleString("ja-JP"), sentCount: customers, createdAt: new Date().toISOString() });
+    all[shop.id] = list;
+    saveJSON(LS_MAILPOSTS, all);
+    state.tab.mail = "list";
+    renderApp();
+  });
+}
+function mailTemplates(el, cur) {
+  const shop = cur.base;
+  const tpls = loadJSON(LS_MAILTPL, {})[shop.id] || [];
+  el.innerHTML = `<div class="panel"><h3 style="margin-top:0">テンプレート（番号スロット）</h3>
+  <p class="hint" style="margin:0 0 10px">よく使う文面を番号付きで保存しておけます。新規投稿で読み込めます。</p>
+  ${Array.from({ length: 5 }, (_, i) => { const t = tpls[i] || {}; return `<form class="tpl-form" data-tpl="${i}">
+    <div class="form-grid">
+      <div class="field"><label>No.${i + 1} タイトル</label><input name="title" value="${esc(t.title || "")}"></div>
+      <div class="field wide"><label>本文</label><textarea name="body" rows="3">${esc(t.body || "")}</textarea></div>
+    </div>
+    <button class="btn sub small" type="submit">No.${i + 1} を保存</button>
+  </form>`; }).join("")}
+  <span class="saved-flash" id="tpl-flash"></span></div>`;
+  el.querySelectorAll(".tpl-form").forEach((f) => f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(f);
+    const all = loadJSON(LS_MAILTPL, {});
+    const arr = all[shop.id] || [];
+    arr[Number(f.dataset.tpl)] = { title: String(fd.get("title") || "").trim(), body: String(fd.get("body") || "").trim() };
+    all[shop.id] = arr;
+    saveJSON(LS_MAILTPL, all);
+    document.getElementById("tpl-flash").textContent = "保存しました";
+  }));
+}
+function mailBenefit(el, cur) {
+  const shop = cur.base;
+  const b = loadJSON(LS_MAILBENEFIT, {})[shop.id] || { before: "", after: "" };
+  el.innerHTML = `<form class="panel" id="benefit-form">
+    <h3 style="margin-top:0">メール特典内容</h3>
+    <p class="hint" style="margin:0 0 10px">メール登録の前後でお客様に表示する特典文面です（このブラウザ内に保存）。</p>
+    <div class="form-grid">
+      <div class="field wide"><label>登録前の文面</label><textarea name="before" rows="4">${esc(b.before || "")}</textarea></div>
+      <div class="field wide"><label>登録後の文面</label><textarea name="after" rows="4">${esc(b.after || "")}</textarea></div>
+    </div>
+    <button class="btn" type="submit">保存する</button><span class="saved-flash" id="benefit-flash"></span>
+  </form>`;
+  document.getElementById("benefit-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadJSON(LS_MAILBENEFIT, {});
+    all[shop.id] = { before: String(fd.get("before") || "").trim(), after: String(fd.get("after") || "").trim() };
+    saveJSON(LS_MAILBENEFIT, all);
+    document.getElementById("benefit-flash").textContent = "保存しました";
+  });
+}
+
+/* ---------- 予約・料金設定（v28） ---------- */
+function feeSettingsOf(shop) {
+  const saved = loadJSON(LS_FEESET, {})[shop.id];
+  if (saved) return saved;
+  const fees = {};
+  (shop.fees || []).forEach((f) => { fees[ja(f.label, "")] = ja(f.value, ""); });
+  return {
+    courseNote: shop.priceNote ? ja(shop.priceNote, "") : "",
+    options: (shop.options || []).map((o) => ({ price: o.price, items: (o.items || []).join("、") })),
+    optionsNote: shop.optionsNote ? ja(shop.optionsNote, "") : "",
+    travel: shop.prices && shop.prices.travel != null ? String(shop.prices.travel) : "",
+    travelNote: "",
+    membership: fees["入会金"] || "",
+    nomination: fees["指名料"] || "",
+    meeting: "", service: "",
+    notify: { newBooking: true, cancel: true, review: false },
+    managerPwSet: false,
+  };
+}
+function saveFeeSettings(shopId, s) {
+  const all = loadJSON(LS_FEESET, {});
+  all[shopId] = s;
+  saveJSON(LS_FEESET, all);
+}
+function viewSettings(el, cur) {
+  const tab = tabOf("feeset", "fees");
+  el.innerHTML = `<h2>予約・料金設定</h2>
+  <p class="notice">設定の保存先は<strong>このブラウザ内（localStorage）のみ</strong>です。公開サイトの料金・店舗情報は変更されません（初期値は公開データ）。</p>
+  ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["pw", "マネージャパスワード"]], tab)}
+  <div id="feeset-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("feeset-body");
+  const shop = cur.base;
+  const s = feeSettingsOf(shop);
+  if (tab === "fees") {
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <div class="form-grid">
+        <div class="field"><label>入会金</label><input name="membership" value="${esc(s.membership || "")}" placeholder="例：1,000円"></div>
+        <div class="field"><label>指名料</label><input name="nomination" value="${esc(s.nomination || "")}" placeholder="例：1,000円〜"></div>
+        <div class="field wide"><label>料金に関する注記</label><textarea name="courseNote">${esc(s.courseNote || "")}</textarea></div>
+      </div>
+      <p class="hint">コース料金そのものは「料金表」画面で編集します。</p>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const now = feeSettingsOf(shop);
+      now.membership = String(fd.get("membership") || "").trim();
+      now.nomination = String(fd.get("nomination") || "").trim();
+      now.courseNote = String(fd.get("courseNote") || "").trim();
+      saveFeeSettings(shop.id, now);
+      document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else if (tab === "options") {
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <h3 style="margin-top:0">オプション（価格帯ごと）</h3>
+      ${(s.options || []).map((o, i) => `<div class="form-grid" style="margin-bottom:8px">
+        <div class="field"><label>価格（円）</label><input name="oprice${i}" type="number" min="0" step="100" value="${o.price}"></div>
+        <div class="field"><label>項目（読点区切り）</label><input name="oitems${i}" value="${esc(o.items || "")}"></div>
+      </div>`).join("")}
+      <div class="form-grid">
+        <div class="field"><label>交通費（円・目安）</label><input name="travel" value="${esc(s.travel || "")}" placeholder="例：0〜3,000"></div>
+        <div class="field wide"><label>交通費・オプションの注記</label><textarea name="travelNote">${esc(s.travelNote || s.optionsNote || "")}</textarea></div>
+      </div>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const now = feeSettingsOf(shop);
+      now.options = (now.options || []).map((o, i) => ({ price: Number(fd.get("oprice" + i)) || 0, items: String(fd.get("oitems" + i) || "").trim() }));
+      now.travel = String(fd.get("travel") || "").trim();
+      now.travelNote = String(fd.get("travelNote") || "").trim();
+      saveFeeSettings(shop.id, now);
+      document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else if (tab === "places") {
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <div class="form-grid">
+        <div class="field wide"><label>待ち合わせ場所</label><textarea name="meeting" placeholder="例：最寄り駅の改札前など">${esc(s.meeting || "")}</textarea></div>
+        <div class="field wide"><label>サービス場所</label><textarea name="service" placeholder="例：店舗／ホテル／自宅など">${esc(s.service || "")}</textarea></div>
+      </div>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const now = feeSettingsOf(shop);
+      now.meeting = String(fd.get("meeting") || "").trim();
+      now.service = String(fd.get("service") || "").trim();
+      saveFeeSettings(shop.id, now);
+      document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else if (tab === "notify") {
+    const n = s.notify || {};
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <h3 style="margin-top:0">通知設定</h3>
+      ${[["newBooking", "新しい予約が入ったら通知する"], ["cancel", "キャンセルがあったら通知する"], ["review", "新しい口コミが投稿されたら通知する"]].map(([k, l]) => `<p><label class="switch"><input type="checkbox" name="${k}" ${n[k] ? "checked" : ""}><span class="track"></span></label> ${l}</p>`).join("")}
+      <p class="hint">通知は現在、この管理画面内でのお知らせ表示のみです（外部へのメール送信は行いません）。</p>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const now = feeSettingsOf(shop);
+      now.notify = { newBooking: !!fd.get("newBooking"), cancel: !!fd.get("cancel"), review: !!fd.get("review") };
+      saveFeeSettings(shop.id, now);
+      document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else {
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <h3 style="margin-top:0">マネージャパスワード</h3>
+      <p class="hint" style="margin:0 0 10px">予約管理の重要な操作を保護するためのパスワードです（ダミー実装：このブラウザ内に設定有無のみを保存し、実際の認証には使用しません）。現在の状態：<strong>${s.managerPwSet ? "設定済み" : "未設定"}</strong></p>
+      <div class="form-grid">
+        <div class="field"><label>新しいパスワード</label><input name="pw" type="password" autocomplete="new-password"></div>
+        <div class="field"><label>確認のため再入力</label><input name="pw2" type="password" autocomplete="new-password"></div>
+      </div>
+      <button class="btn" type="submit">パスワードを設定する</button>
+      ${s.managerPwSet ? `<button class="btn sub" type="button" id="pw-clear">設定を解除する</button>` : ""}
+      <span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const pw = String(fd.get("pw") || ""), pw2 = String(fd.get("pw2") || "");
+      const flash = document.getElementById("fs-flash");
+      if (pw.length < 4) { flash.textContent = "4文字以上で入力してください"; return; }
+      if (pw !== pw2) { flash.textContent = "パスワードが一致しません"; return; }
+      const now = feeSettingsOf(shop);
+      now.managerPwSet = true;
+      saveFeeSettings(shop.id, now);
+      renderApp();
+    });
+    const clr = document.getElementById("pw-clear");
+    if (clr) clr.addEventListener("click", () => {
+      const now = feeSettingsOf(shop);
+      now.managerPwSet = false;
+      saveFeeSettings(shop.id, now);
+      renderApp();
+    });
+  }
+}
+
+/* ---------- サポート問い合わせ（v28） ---------- */
+const INQUIRY_CATS = ["掲載内容の修正", "料金・出勤について", "予約・システムについて", "その他"];
+function viewInquiry(el, cur) {
+  const shop = cur.base;
+  const list = (loadJSON(LS_INQUIRIES, {})[shop.id] || []);
+  el.innerHTML = `<h2>サポート問い合わせ</h2>
+  <p class="notice"><strong>送信は疑似実行です。</strong>実際の送信は行われず、内容はこのブラウザ内（localStorage）に保存されます。緊急のご用件は「運営への相談」もご利用ください。</p>
+  <form class="panel" id="inq-form">
+    <div class="form-grid">
+      <div class="field"><label>店舗名</label><input value="${esc(ja(shop.name, shop.id))}" disabled></div>
+      <div class="field"><label>担当者名</label><input name="person" required></div>
+      <div class="field"><label>問い合わせ項目</label><select name="cat">${INQUIRY_CATS.map((c) => `<option>${c}</option>`).join("")}</select></div>
+      <div class="field"><label>連絡方法</label><select name="via"><option>メール</option><option>電話</option><option>どちらでも</option></select></div>
+      <div class="field"><label>連絡先</label><input name="contact" placeholder="メールアドレスまたは電話番号"></div>
+      <div class="field wide"><label>件名</label><input name="subject" required></div>
+      <div class="field wide"><label>お問い合わせ内容</label><textarea name="body" rows="6" required></textarea></div>
+    </div>
+    <button class="btn" type="submit">送信する（疑似実行）</button><span class="saved-flash" id="inq-flash"></span>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">問い合わせ履歴（${list.length}件）</h3>
+  ${list.length ? list.map((q) => `<div class="review-item"><span class="badge gray">受付済み（疑似）</span> <strong>${esc(q.subject)}</strong><div class="meta">${esc(fmtDateTime(q.createdAt))} ／ ${esc(q.cat)} ／ 担当：${esc(q.person)}</div><p style="margin:6px 0 0">${esc(q.body)}</p></div>`).join("") : `<p class="empty">まだ問い合わせはありません。</p>`}
+  </div>`;
+  document.getElementById("inq-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const all = loadJSON(LS_INQUIRIES, {});
+    const arr = all[shop.id] || [];
+    arr.unshift({ id: uid("IQ"), person: String(fd.get("person") || "").trim(), cat: String(fd.get("cat") || ""), via: String(fd.get("via") || ""), contact: String(fd.get("contact") || "").trim(), subject: String(fd.get("subject") || "").trim(), body: String(fd.get("body") || "").trim(), createdAt: new Date().toISOString() });
+    all[shop.id] = arr;
+    saveJSON(LS_INQUIRIES, all);
+    renderApp();
   });
 }
 
@@ -734,7 +2021,67 @@ function buildHints(cur, casts) {
   if (workingNoPhoto.length) hints.push({ title: "本日出勤なのに写真が無いキャストが " + workingNoPhoto.length + " 名います", body: "対象：" + names(workingNoPhoto) + "。本日出勤の一覧で写真が無いと選ばれにくくなります。優先して写真を用意してください。" });
   return hints;
 }
+/* ---------- アクセス統計（v28：v23アナリティクスを再配置＋月次・キャスト別表） ---------- */
 function viewAnalytics(el, cur) {
+  const tab = tabOf("analytics", "summary");
+  el.innerHTML = `<h2>アクセス統計</h2>
+  <p class="notice">売上・PV・決済は実測データがないため<strong>サンプル表示</strong>です（店舗データから生成した決定的なサンプル系列。同じ店舗では常に同じ値）。口コミ・日記・お気に入り・予約（このブラウザ内）は実データの集計です。</p>
+  ${tabsHTML("analytics", [["summary", "サマリー"], ["shop", "お店（月次）"], ["cast", "女の子"]], tab)}
+  <div id="ana-body"></div>`;
+  wireTabs(el, renderApp);
+  const body = document.getElementById("ana-body");
+  if (tab === "shop") analyticsShopMonth(body, cur);
+  else if (tab === "cast") analyticsCastTable(body, cur);
+  else analyticsSummary(body, cur);
+}
+function analyticsShopMonth(el, cur) {
+  const shop = cur.base;
+  const casts = shopCasts(shop.id);
+  const { days } = analyticsSeries(shop, casts);
+  const now = new Date();
+  const monthDays = days.filter((d) => d.date.getMonth() === now.getMonth() && d.date.getFullYear() === now.getFullYear());
+  const tot = monthDays.reduce((a, d) => ({ pv: a.pv + d.pv, bk: a.bk + d.bookings, sales: a.sales + d.sales }), { pv: 0, bk: 0, sales: 0 });
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">${now.getFullYear()}年${now.getMonth() + 1}月の日別推移 <span class="badge gray">サンプル</span></h3>
+    <div class="st-row" style="margin-bottom:10px"><button class="btn sub" id="ana-csv">CSVダウンロード</button><span class="hint">当月合計：PV ${tot.pv.toLocaleString("ja-JP")} ／ 予約 ${tot.bk}件 ／ 売上 ${yen(tot.sales)}（すべてサンプル）</span></div>
+    <div class="table-scroll"><table class="list"><thead><tr><th>日付</th><th>曜日</th><th>PV</th><th>予約</th><th>売上</th><th>クレカ決済</th></tr></thead><tbody>
+    ${monthDays.map((d) => `<tr><td>${d.date.getMonth() + 1}/${d.date.getDate()}</td><td>${WEEKDAY_JA[d.date.getDay()]}</td><td>${d.pv.toLocaleString("ja-JP")}</td><td>${d.bookings}件</td><td>${yen(d.sales)}</td><td>${d.cardCount}件（${yen(d.cardSales)}）</td></tr>`).join("")}
+    </tbody></table></div>
+  </div>`;
+  document.getElementById("ana-csv").addEventListener("click", () => {
+    const lines = [["date", "weekday", "pv", "bookings", "sales", "card_count", "card_sales"].join(",")];
+    monthDays.forEach((d) => lines.push([dateKeyOf(d.date), WEEKDAY_JA[d.date.getDay()], d.pv, d.bookings, d.sales, d.cardCount, d.cardSales].join(",")));
+    downloadText("fuzox-access-" + shop.id + "-" + dateKeyOf(now).slice(0, 7) + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv");
+  });
+}
+function analyticsCastTable(el, cur) {
+  const shop = cur.base;
+  const casts = shopCasts(shop.id);
+  const { days } = analyticsSeries(shop, casts);
+  const pv30 = days.reduce((a, d) => a + d.pv, 0);
+  const bk30 = days.reduce((a, d) => a + d.bookings, 0);
+  const wSum = casts.reduce((a, c) => a + castAttention(c), 0) || 1;
+  const rows = casts.map((c) => ({
+    c,
+    pv: Math.round(pv30 * castAttention(c) / wSum),
+    bk: Math.round(bk30 * castAttention(c) / wSum),
+  })).sort((a, b) => b.pv - a.pv);
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">キャスト別アクセス（直近30日） <span class="badge gray">サンプル配分</span></h3>
+    <p class="hint" style="margin:0 0 10px">PV・予約はサンプル系列の30日合計を、公開データの人気指標でキャスト別に配分した推定値です。評価・口コミ数は実データです。</p>
+    <div class="st-row" style="margin-bottom:10px"><button class="btn sub" id="ana-cast-csv">CSVダウンロード</button></div>
+    <div class="table-scroll"><table class="list"><thead><tr><th>#</th><th>キャスト</th><th>PV（推定）</th><th>予約（推定）</th><th>評価</th><th>口コミ</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td><strong>${i + 1}</strong></td><td><span class="cast-cell">${castPhoto(r.c) ? `<img src="${esc(castPhoto(r.c))}" alt="">` : ""}<span><strong>${esc(ja(r.c.name, r.c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(r.c.id)}</span></span></span></td><td>${r.pv.toLocaleString("ja-JP")}</td><td>${r.bk}件</td><td>★ ${r.c.rating ?? "—"}</td><td>${r.c.reviewCount ?? 0}件</td></tr>`).join("")}
+    </tbody></table></div>
+  </div>`;
+  document.getElementById("ana-cast-csv").addEventListener("click", () => {
+    const lines = [["rank", "cast_id", "cast_name", "pv_est", "bookings_est", "rating", "reviews"].join(",")];
+    rows.forEach((r, i) => lines.push([i + 1, r.c.id, '"' + ja(r.c.name, r.c.id).replace(/"/g, '""') + '"', r.pv, r.bk, r.c.rating ?? "", r.c.reviewCount ?? 0].join(",")));
+    downloadText("fuzox-access-cast-" + shop.id + ".csv", "\uFEFF" + lines.join("\r\n"), "text/csv");
+  });
+}
+
+function analyticsSummary(el, cur) {
   const shop = cur.base;
   const casts = shopCasts(shop.id);
   const { days } = analyticsSeries(shop, casts);
@@ -764,8 +2111,7 @@ function viewAnalytics(el, cur) {
   const hints = buildHints(cur, casts);
   const sampleBadge = `<span class="badge gray">サンプル</span>`;
   const realBadge = `<span class="badge ok">実データ</span>`;
-  el.innerHTML = `<h2>売上・アナリティクス</h2>
-  <p class="notice"><strong>アナリティクスはサンプル表示です（実測連携後に実データへ切替）。</strong>売上・PV・クレカ決済・推移グラフ・キャスト別PV/予約は、実測データがまだ無いため、店舗データから生成したサンプル系列で表示しています（同じ店舗では常に同じ値になります）。口コミ・日記・お気に入り・予約（このブラウザ内）は実データの集計です。</p>
+  el.innerHTML = `  <p class="notice"><strong>アナリティクスはサンプル表示です（実測連携後に実データへ切替）。</strong>売上・PV・クレカ決済・推移グラフ・キャスト別PV/予約は、実測データがまだ無いため、店舗データから生成したサンプル系列で表示しています（同じ店舗では常に同じ値になります）。口コミ・日記・お気に入り・予約（このブラウザ内）は実データの集計です。</p>
   <div class="stat-grid">
     <div class="stat-card"><div class="num">${yen(today.sales)}</div><div class="lbl">本日の売上 ${sampleBadge}</div></div>
     <div class="stat-card"><div class="num">${yen(monthSales)}</div><div class="lbl">今月の売上（当月分） ${sampleBadge}</div></div>
