@@ -1,4 +1,4 @@
-import { assetURL, buttonLink, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, avatar, buttonLink, dateLabel, escape, icon, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { japanTime, shiftForDate } from "./schedule.js";
 import { trField } from "./i18n.js";
 import { diaryVotesKey, followButton, readFollows, readVotes, shareLink, svgIcons, syncFollowButtons, toggleFollow, toggleVote } from "./social.js";
@@ -102,13 +102,28 @@ function diaryVoteButtons(post, context, votes) {
   </span>`;
 }
 
-function diaryFollowCompact(member, context, follows) {
-  const { t } = context;
-  const active = follows.has(member.id);
-  return `<button type="button" class="diary-follow${active ? " is-on" : ""}" data-action="diaryFollow" data-cast="${escape(member.id)}"
-    aria-pressed="${active}" aria-label="${escape(t(active ? "following" : "follow"))} · ${escape(personName(member, context.lang))}">
-    <span class="follow-state-icon" aria-hidden="true">${active ? svgIcons.check : svgIcons.plus}</span><span class="follow-button-text">${escape(t(active ? "following" : "follow"))}</span>
-  </button>`;
+/* v29: TikTok-style right rail for diary photos (viewer slides and the
+   post page photo). Avatar (tap = cast detail) carries the follow toggle
+   as a small round badge under it — plus when not following, check when
+   following — mirroring the reel rail. Like / bad / share are icon-only
+   circles; votes never show counts, only the viewer's own state. */
+function diaryRail(post, member, context, votes, follows) {
+  const { t, url, lang } = context;
+  const vote = votes[post.id] ?? null;
+  const name = member ? authorName(post, member, lang) : "";
+  const active = member ? follows.has(member.id) : false;
+  return `<div class="diary-rail">
+    ${member ? `<div class="diary-rail-follow">
+      <a class="diary-rail-avatar" href="${escape(url("detail", { cast: member.id }))}" data-route aria-label="${escape(name)}">${avatar(member, lang)}</a>
+      <button type="button" class="diary-rail-badge${active ? " is-on" : ""}" data-action="diaryFollow" data-cast="${escape(member.id)}"
+        aria-pressed="${active}" aria-label="${escape(t(active ? "following" : "follow"))} · ${escape(name)}">
+        <span class="follow-state-icon" aria-hidden="true">${active ? svgIcons.check : svgIcons.plus}</span>
+      </button>
+    </div>` : ""}
+    <button type="button" class="diary-rail-action diary-rail-vote${vote === "like" ? " is-on" : ""}" data-action="diaryVote" data-vote="like" data-post="${escape(post.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))}">${svgIcons.thumbUp}</button>
+    <button type="button" class="diary-rail-action diary-rail-vote${vote === "bad" ? " is-on" : ""}" data-action="diaryVote" data-vote="bad" data-post="${escape(post.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))}">${svgIcons.thumbDown}</button>
+    <button type="button" class="diary-rail-action" data-action="diaryShare" data-post="${escape(post.id)}" aria-label="${escape(t("share"))}">${svgIcons.share}</button>
+  </div>`;
 }
 
 export function diaryPostPage(context) {
@@ -140,11 +155,12 @@ export function diaryPostPage(context) {
         ${shop && !member ? `<a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(shopName)}</a>` : ""}
       </div>
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
-        alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="eager" decoding="async"></div>` : ""}
-      <div class="diary-social">
+        alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="eager" decoding="async">
+        ${diaryRail(post, member, context, readVotes(diaryVotesKey), readFollows())}
+      </div>` : `<div class="diary-social">
         ${member ? followButton(member, context) : ""}
         ${diaryVoteButtons(post, context, readVotes(diaryVotesKey))}
-      </div>
+      </div>`}
       <p class="diary-post-body">${escape(trField(post, "body", lang))}</p>
       ${shift ? `<section class="panel diary-shift"><h2>${t(shift.nearest ? "diaryShiftNearest" : "diaryShiftDay")}</h2>
         <p><time datetime="${shift.iso}">${escape(dateLabel(shift.iso, lang, { weekday: "short", month: "short", day: "numeric" }))}</time>
@@ -187,12 +203,9 @@ function viewerMarkup(context) {
         <span class="diary-viewer-author">${member
           ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(authorName(post, member, lang))}</a>${shopBracket(member, context)}`
           : `<span>${escape(authorName(post, member, lang))}</span>`}</span>
-        <span class="diary-viewer-actions">
-          ${member ? diaryFollowCompact(member, context, follows) : ""}
-          ${diaryVoteButtons(post, context, votes)}
-          <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
-        </span>
+        <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
       </span>
+      ${diaryRail(post, member, context, votes, follows)}
     </section>`;
     }).join("")}</div>
     <div class="diary-viewer-controls">
