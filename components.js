@@ -73,8 +73,16 @@ export function photoSource(src) {
   return folder ? assetURL(`assets/${folder}/${src}`) : null;
 }
 
-export function photo({ src, alt, label, shape = "portrait", loading = "lazy" }) {
-  const path = photoSource(src);
+/* v30: grid/avatar-sized renditions of cast photos live in
+   assets/cast-thumbs/<name>.webp (width 480, generated from the originals).
+   Detail galleries keep using the original files via photoSource. */
+export function photoThumbSource(src) {
+  if (!/^(?:NOPHOTO-\d{2}|FX-\d{3}-\d{2})\.(webp|jpg|png)$/.test(src ?? "")) return null;
+  return assetURL(`assets/cast-thumbs/${src.replace(/\.(webp|jpg|png)$/, ".webp")}`);
+}
+
+export function photo({ src, alt, label, shape = "portrait", loading = "lazy", thumb = false }) {
+  const path = (thumb ? photoThumbSource(src) : null) ?? photoSource(src);
   const image = path
     ? `<img class="photo-image" src="${path}" alt="${escape(alt ?? label)}" loading="${loading}">`
     : "";
@@ -85,7 +93,7 @@ export function photo({ src, alt, label, shape = "portrait", loading = "lazy" })
 }
 
 export function avatar(member, lang, small = false) {
-  const path = photoSource(member.media.photos[0]);
+  const path = photoThumbSource(member.media.photos[0]) ?? photoSource(member.media.photos[0]);
   const initial = Array.from(personName(member, lang).trim())[0] ?? "F";
   return `<span class="chat-avatar ${small ? "chat-avatar--small" : ""}" aria-hidden="true">
     <span>${escape(initial)}</span>${path ? `<img class="photo-image" src="${path}" alt="">` : ""}

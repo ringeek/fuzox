@@ -124,6 +124,18 @@ function locate() {
   ui.locating = true;
   ui.geoStatus = "";
   render('[data-action="locate"]');
+  /* v30: coordinates are lazy data; load them before resolving the area. */
+  if (!loadedSets.has("coordinates")) {
+    ensureData(["prefecture-coordinates"]).then((ok) => {
+      ui.locating = false;
+      if (ok) locate();
+      else {
+        ui.geoStatus = "nearbyFallback";
+        render('[data-action="locate"]');
+      }
+    });
+    return;
+  }
   const finish = (detected) => {
     const supported = areas.includes(detected) && data.members.some((member) => member.area === detected)
       && data.shops.some((shop) => shop.prefecture === detected);
@@ -150,13 +162,15 @@ function context() {
     .replace(/\{(\w+)\}/g, (part, name) => values[name] ?? part);
   return {
     ...route, ...data, copy, t, url, loadError, wallet, ui,
-    member: data?.members.find(({ id }) => id === route.cast),
+    member: data?.members?.find(({ id }) => id === route.cast),
     day: japanTime(),
     render, go, transact,
   };
 }
 
 function go(address, focus = "#page-title") {
+  failedNeeds.clear();
+  lazyError = false;
   cancelDraw(ui);
   const scroll = window.scrollY;
   const strip = root.querySelector(".filter-chips, .area-filters")?.scrollLeft;
@@ -275,10 +289,11 @@ function innerPage(context) {
       ${buttonLink(url("today"), t("backToToday"), "dark")}
     </main>`;
   }
-  if (!data) {
+  if (!data || !needsMet()) {
+    const failed = loadError || lazyError;
     return `<main id="main" class="container content-page"><div class="empty-state" role="status">
-      <p id="page-title" tabindex="-1">${t(loadError ? "loadError" : "loading")}</p>
-      ${loadError ? `<button type="button" class="button button--dark" data-action="retry">${t("retry")}</button>` : ""}
+      <p id="page-title" tabindex="-1">${t(failed ? "loadError" : "loading")}</p>
+      ${failed ? `<button type="button" class="button button--dark" data-action="retry">${t("retry")}</button>` : ""}
     </div></main>`;
   }
   if (view === "roster") return rosterPage(context);
@@ -292,6 +307,7 @@ function innerPage(context) {
 
 function render(focus) {
   const current = context();
+  if (stage === "admitted" && data && !needsMet()) ensureCurrent();
   document.documentElement.lang = current.lang;
   document.body.className = stage === "admitted" ? "is-admitted" : "is-gate";
   root.innerHTML = `<a class="skip-link" href="#main">${current.t("skip")}</a>${header(current)}
@@ -302,7 +318,7 @@ function render(focus) {
       : gate(current)}`;
   document.body.classList.toggle("has-cta", Boolean(root.querySelector(".fixed-cta")));
   updateSEO(current, root);
-  lastHomeList = data && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
+  lastHomeList = coreState === "done" && current.view === "today" ? homeCards(current, homeDate(current).selectedDay) : "";
   installMedia(root);
   if (diaryAutoPending && stage === "admitted" && current.view === "diary") {
     const opener = root.querySelector('[data-action="diaryViewerOpen"]');
@@ -316,19 +332,113 @@ function render(focus) {
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
 }
 
+/* v30: data loads in two tiers. The core tier (lite cast, feed, prefectures,
+   curations, shops, cast-stats) is what the top page and most views need and
+   is fetched up front (index.html starts these fetches before app.js runs).
+   Heavy datasets (reviews, diary, columns, coordinates) and per-cast profile
+   files load on demand when a view that needs them is opened. */
+const dataKeys = { cast: "members", feed: "feed", prefectures: "regionGroups", curations: "curations",
+  shops: "shops", "prefecture-coordinates": "coordinates", "cast-stats": "castStats",
+  columns: "columns", diary: "diary", reviews: "reviews" };
+const coreDataFiles = ["cast", "feed", "prefectures", "curations", "shops", "cast-stats"];
+const loadedSets = new Set();
+const loadedProfiles = new Set();
+const failedNeeds = new Set();
+const inflight = new Map();
+let lazyError = false;
+let coreState = "idle";
+
+function fetchDataFile(name) {
+  const key = dataKeys[name];
+  if (loadedSets.has(key)) return Promise.resolve(data[key]);
+  if (inflight.has(name)) return inflight.get(name);
+  const boot = window.__fuzoxBoot?.[name];
+  const attempt = boot ?? fetch(assetURL(`data/${name}.json`)).then((response) => {
+    if (!response.ok) throw new Error(`Unavailable data: ${name}`);
+    return response.json();
+  });
+  const promise = attempt
+    .catch(() => fetch(assetURL(`data/${name}.json`)).then((response) => {
+      if (!response.ok) throw new Error(`Unavailable data: ${name}`);
+      return response.json();
+    }))
+    .then((json) => {
+      if (!data) data = {};
+      data[key] = json;
+      loadedSets.add(key);
+      return json;
+    })
+    .finally(() => inflight.delete(name));
+  inflight.set(name, promise);
+  return promise;
+}
+
+function ensureData(names) {
+  const missing = names.filter((name) => !loadedSets.has(dataKeys[name]) && !failedNeeds.has(name));
+  if (!missing.length) return Promise.resolve(names.every((name) => loadedSets.has(dataKeys[name])));
+  return Promise.all(missing.map((name) => fetchDataFile(name).catch(() => { failedNeeds.add(name); })))
+    .then(() => names.every((name) => loadedSets.has(dataKeys[name])));
+}
+
+function ensureProfile(id) {
+  if (loadedProfiles.has(id)) return Promise.resolve(true);
+  const tag = `profile:${id}`;
+  if (inflight.has(tag)) return inflight.get(tag);
+  const promise = fetch(assetURL(`data/profiles/${id}.json`))
+    .then((response) => (response.ok ? response.json() : {}))
+    .catch(() => ({}))
+    .then((json) => {
+      const member = data?.members?.find(({ id: memberId }) => memberId === id);
+      if (member) Object.assign(member, json);
+      loadedProfiles.add(id);
+      return true;
+    })
+    .finally(() => inflight.delete(tag));
+  inflight.set(tag, promise);
+  return promise;
+}
+
+function viewDataNeeds(view = route.view) {
+  const needs = [];
+  if (view === "shop" || view === "detail") needs.push("reviews", "diary");
+  if (view === "diary" || view === "diarypost") needs.push("diary");
+  if (view === "columns" || view === "column") needs.push("columns");
+  return needs;
+}
+
+function needsMet() {
+  if (!data) return false;
+  if (!viewDataNeeds().every((name) => loadedSets.has(dataKeys[name]))) return false;
+  if (route.view === "detail" && route.cast && !loadedProfiles.has(route.cast)) return false;
+  return true;
+}
+
+let ensuring = false;
+function ensureCurrent() {
+  if (ensuring || !data) return;
+  const jobs = viewDataNeeds()
+    .filter((name) => !loadedSets.has(dataKeys[name]) && !failedNeeds.has(name))
+    .map((name) => fetchDataFile(name).catch(() => { failedNeeds.add(name); }));
+  if (route.view === "detail" && route.cast && !loadedProfiles.has(route.cast)) jobs.push(ensureProfile(route.cast));
+  if (!jobs.length) return;
+  ensuring = true;
+  Promise.all(jobs).then(() => {
+    ensuring = false;
+    lazyError = !needsMet();
+    if (stage === "admitted") render();
+  });
+}
+
 async function loadData(focus = false) {
-  if (loading || data) return;
+  if (coreState === "loading" || coreState === "done") return;
+  coreState = "loading";
   loading = true;
   loadError = false;
   try {
-    const [members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary, reviews] = await Promise.all(
-      ["cast", "feed", "prefectures", "curations", "shops", "prefecture-coordinates", "cast-stats", "columns", "diary", "reviews"].map(async (name) => {
-        const response = await fetch(assetURL(`data/${name}.json`));
-        if (!response.ok) throw new Error(`Unavailable data: ${name}`);
-        return response.json();
-      }));
-    data = { members, feed, regionGroups, curations, shops, coordinates, castStats, columns, diary, reviews };
+    await Promise.all(coreDataFiles.map((name) => fetchDataFile(name)));
+    coreState = "done";
   } catch {
+    coreState = "idle";
     loadError = true;
   } finally {
     loading = false;
@@ -377,7 +487,10 @@ root.addEventListener("click", (event) => {
     stage = action === "gateReject" ? "denied" : "gate";
     render("#page-title");
   } else if (action === "retry") {
+    failedNeeds.clear();
+    lazyError = false;
     loadData(true);
+    ensureCurrent();
   } else if (action === "locate") {
     locate();
   } else if (action === "editProfile" || action === "followToggle") {
@@ -477,6 +590,8 @@ root.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("popstate", () => {
+  failedNeeds.clear();
+  lazyError = false;
   cancelDraw(ui);
   const previous = route;
   route = readRoute();
@@ -499,7 +614,7 @@ window.addEventListener("storage", (event) => {
 
 function refreshHomeList(force = false) {
   const list = root.querySelector("#home-list");
-  if (!list || (!force && (list.contains(document.activeElement) || root.querySelector(".reel-dialog[open], .diary-viewer[open]")))) return;
+  if (!list || coreState !== "done" || (!force && (list.contains(document.activeElement) || root.querySelector(".reel-dialog[open], .diary-viewer[open]")))) return;
   const current = context();
   const content = homeCards(current, homeDate(current).selectedDay);
   if (content === lastHomeList && !force) return;

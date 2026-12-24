@@ -11,26 +11,20 @@
     <meta property="og:url" content="https://ringeek.github.io/fuzox/">
     <meta name="twitter:card" content="summary_large_image">
     <title>FUZOX（風族）</title>
-    <link rel="stylesheet" href="./styles.css">
-    <link rel="stylesheet" href="./feed.css">
-    <link rel="stylesheet" href="./v4.css">
-    <link rel="stylesheet" href="./v5.css">
-    <link rel="stylesheet" href="./v6.css">
-    <link rel="stylesheet" href="./gacha.css">
-    <link rel="stylesheet" href="./v7.css">
-    <link rel="stylesheet" href="./v8.css">
-    <link rel="stylesheet" href="./v9.css">
-    <link rel="stylesheet" href="./v10.css">
-    <link rel="stylesheet" href="./v11.css">
-    <link rel="stylesheet" href="./v13.css">
-    <link rel="stylesheet" href="./v14.css">
-    <link rel="stylesheet" href="./v16.css">
-    <link rel="stylesheet" href="./v17.css">
-    <link rel="stylesheet" href="./v18.css">
-    <link rel="stylesheet" href="./v24.css">
-    <link rel="stylesheet" href="./v26.css">
-    <link rel="stylesheet" href="./v27.css">
-    <link rel="stylesheet" href="./v29.css">
+    <link rel="stylesheet" href="./bundle.css">
+    <script>
+      /* v30: start fetching the core data tier immediately, in parallel with
+         the JS module graph; app.js picks these promises up via __fuzoxBoot. */
+      window.__fuzoxBoot = {};
+      ["cast", "feed", "prefectures", "curations", "shops", "cast-stats"].forEach((name) => {
+        const promise = fetch(`./data/${name}.json`).then((response) => {
+          if (!response.ok) throw new Error(`Unavailable data: ${name}`);
+          return response.json();
+        });
+        promise.catch(() => {});
+        window.__fuzoxBoot[name] = promise;
+      });
+    </script>
     <script type="module" src="./app.js"></script>
   </head>
   <body>

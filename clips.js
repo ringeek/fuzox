@@ -1,4 +1,4 @@
-import { assetURL, avatar, escape, fromPrice, icon, personName, photoSource, rating, shopBracket } from "./components.js";
+import { assetURL, avatar, escape, fromPrice, icon, personName, photoSource, photoThumbSource, rating, shopBracket } from "./components.js";
 import { clipVotesKey, readFollows, readVotes, shareLink, svgIcons, syncFollowButtons, toggleFollow, toggleVote } from "./social.js";
 import { shiftForDate } from "./schedule.js";
 
@@ -32,7 +32,7 @@ function clipVisual(clip, member, { original = false } = {}) {
   const video = hasVideo(clip)
     ? `<video data-src="${assetURL(`assets/shorts/${original ? clip.video : videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
-  const photoPath = !video && member ? photoSource(member.media?.photos?.[0]) : null;
+  const photoPath = !video && member ? photoThumbSource(member.media?.photos?.[0]) ?? photoSource(member.media?.photos?.[0]) : null;
   const photoImg = photoPath
     ? `<img class="clip-photo" src="${photoPath}" alt="" loading="lazy" aria-hidden="true">`
     : "";
@@ -178,6 +178,10 @@ function formatClock(seconds) {
 }
 
 function clipCaption(member, lang) {
+  /* v30: lite cast data carries a precomputed caption (first profile
+     sentence) for casts in the shorts feed; full profiles load on demand. */
+  const stored = member?.caption;
+  if (stored) return stored[lang] ?? stored.en ?? "";
   const profile = member?.profile;
   if (!profile) return "";
   const text = profile[lang] ?? profile.en ?? "";

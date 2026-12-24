@@ -51,7 +51,7 @@ export function castCard(member, shift, context) {
   const range = shift ? `${shift.start}–${shift.end}` : t("off");
   return `<li class="cast-card feed-card${source ? "" : " feed-card--text"}" data-cast-id="${escape(member.id)}"><article aria-label="${escape(name)}">
     <a href="${escape(url("detail", { cast: member.id }))}" data-route class="cast-link">
-      ${source ? photo({ src: source, alt: t("photoAlt", { name }), label: t("photo") }) : ""}
+      ${source ? photo({ src: source, alt: t("photoAlt", { name }), label: t("photo"), thumb: true }) : ""}
       <div class="card-badges">${statusBadge}${member.isNew ? `<span class="badge badge--new">${t("new")}</span>` : ""}
         ${context.showDuty && shift ? `<span class="badge badge--duty">${t("onDutyBadge")}</span>` : ""}</div>
       ${earliest ? `<span class="card-earliest">${t("availableFrom", { time: earliest })}</span>` : ""}
