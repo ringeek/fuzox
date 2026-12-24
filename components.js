@@ -316,3 +316,28 @@ export function categoryPair(shops, slug) {
 export function pageTitle(text, inside = "") {
   return `<div class="page-title"><h1 id="page-title" tabindex="-1">${escape(text)}</h1>${inside}</div>`;
 }
+
+/* v39: shop-admin shortcut. Only rendered when this browser/tab holds an
+   admin session for the member's own shop (the admin login lives in
+   sessionStorage on the same origin). Regular visitors never see it.
+   The links leave the SPA and open /admin/ with a deep link to that
+   cast's bookings / shifts / profile / reviews. */
+export function adminSession() {
+  try {
+    const raw = sessionStorage.getItem("fuzox.admin.session");
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.shop) return { shopId: parsed.shop, role: parsed.role || "owner" };
+    } catch { /* legacy plain-string session */ }
+    return { shopId: raw, role: "owner" };
+  } catch { return null; }
+}
+
+export function adminCastLinks(member, { detail = false } = {}) {
+  const session = adminSession();
+  if (!session || !member || session.shopId !== member.shopId) return "";
+  const href = (view) => escape(`${assetURL("admin/")}?cast=${encodeURIComponent(member.id)}&view=${view}`);
+  return `<div class="admin-shortcut"><span class="admin-shortcut-label">店舗管理</span>
+    <a href="${href("ledger")}">予約一覧</a><a href="${href("shifts")}">出勤</a><a href="${href("casts")}">キャスト情報</a>${detail ? `<a href="${href("reviews")}">口コミ</a>` : ""}</div>`;
+}

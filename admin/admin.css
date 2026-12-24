@@ -577,3 +577,46 @@ html.fs-xlarge .login-wrap { min-height: calc(100vh / 1.36); }
   }
   .driver-mode .map-stage--track { height: 38vh; min-height: 240px; }
 }
+
+/* ===== v39: 口コミ管理・キャスト追加拡充・出勤便利機能・CMS・検索 ===== */
+.badge.warn { background: #fff1d6; color: #9a6206; }
+.btn.danger { background: #fbe3e3; color: #a12626; border: 1px solid #e5b8b8; }
+.rev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rev-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.reply-box { background: #f6f2fa; border: 1px solid var(--adm-line); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.reply-box p { margin: 6px 0 2px; white-space: pre-wrap; }
+.reply-form { margin-top: 10px; }
+.reply-form textarea { width: 100%; }
+.focus-banner { background: #fdf0f5; border: 1px solid #f3c3d8; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+tr.focus-row td { background: #fdf0f5; }
+.pattern-alert { border-color: #f0dfa0; background: #fffdf4; }
+.scell.today-edit { box-shadow: inset 0 0 0 3px var(--adm-accent); }
+.photo-preview { margin-top: 6px; }
+.photo-preview img { max-width: 180px; max-height: 180px; border-radius: 8px; border: 1px solid var(--adm-line); object-fit: cover; }
+.search-hit { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--adm-line); }
+.search-hit:last-child { border-bottom: 0; }
+.search-hit img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.search-nophoto { font-size: 11px; color: var(--adm-muted); border: 1px solid var(--adm-line); border-radius: 8px; padding: 10px 6px; }
+.search-name { flex: 1; display: flex; flex-direction: column; }
+.search-jumps { display: flex; gap: 4px; flex-wrap: wrap; }
+.cms-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--adm-line); }
+.cms-item:last-child { border-bottom: 0; }
+.cms-thumb { width: 72px; height: 72px; border-radius: 8px; object-fit: cover; border: 1px solid var(--adm-line); }
+.cms-main { flex: 1; min-width: 0; }
+.cms-main p { margin: 4px 0 0; white-space: pre-wrap; }
+.cms-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cms-btns { display: flex; flex-direction: column; gap: 6px; }
+.blog-preview { border-bottom: 1px dashed var(--adm-line); padding: 10px 0; }
+.blog-preview:last-child { border-bottom: 0; }
+.blog-preview h4 { margin: 0 0 4px; }
+.blog-preview img { max-width: 100%; border-radius: 8px; margin: 6px 0; }
+.blog-preview p { white-space: pre-wrap; margin: 4px 0 0; }
+.notice-list { list-style: none; margin: 0; padding: 0; }
+.notice-list li { padding: 6px 0; border-bottom: 1px dashed var(--adm-line); font-size: 13px; }
+.notice-list li:last-child { border-bottom: 0; }
+.notice-list time { color: var(--adm-muted); margin-right: 8px; font-size: 12px; }
+@media (max-width: 760px) {
+  .cms-item { flex-wrap: wrap; }
+  .cms-btns { flex-direction: row; flex-wrap: wrap; }
+  .search-hit { flex-wrap: wrap; }
+}

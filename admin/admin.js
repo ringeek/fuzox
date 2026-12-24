@@ -1,4 +1,16 @@
 /* FUZOX 店舗管理画面（店舗側・フロントのみ・実バックエンドなし）
+   - v39: 実務機能の追加。(1) 口コミ管理の本格化：削除（記録つき）、店舗からの返信、
+     承認フロー（承認待ち／承認済み／却下。既存の掲載分は承認済み扱い）、手動登録は承認待ちで入る。
+     (2) キャスト追加フォームの拡充（フリガナ・サイズ・タグ・紹介文・写真アップロード）と編集。
+     追加キャストは出勤グリッド・新規受付にも即時反映。(3) 出勤管理：前週コピー、基本パターンの
+     一括適用、今日の変更の強調、基本パターン未設定キャストの検出。(4) 一般サイトからの管理導線：
+     管理ログイン中（同一ブラウザ・同一タブ）だけ、本日の出勤カードとキャスト詳細に管理
+     ショートカットを表示し、/admin/?cast=ID&view=... のディープリンクで該当キャストの
+     予約一覧・出勤・キャスト情報・口コミを直接開く。(5) キャスト横断検索、要対応の拡充。
+     (6) 店舗ブログと店舗ニュース（お知らせ）のCMS：投稿・編集・削除・下書き・公開期間・
+     ピン留め・並び替え。いずれも保存はブラウザ内（localStorage）で管理画面内は即時反映。
+     公開サイトへの反映は「公開反映用エクスポート」（API連携設定画面＋各画面のボタン）で
+     書き出す JSON を公開データへ適用する方式（画面内に注記）。
    - v32: 5点改修。(1) スマホ専用の直感UI（TOPに大きなタイルの「今日やること」ホーム、
      出勤登録はカード式ステップ編集に読み替え）。(2) ドライバービュー新設（予約と紐づく
      送迎案件の地図追跡。位置は店舗起点のシミュレーションで、実GPSではない旨を明記。
@@ -48,6 +60,11 @@ const LS_FEESET = "fuzox.admin.feeSettings.v1";
 const LS_INQUIRIES = "fuzox.admin.inquiries.v1";
 const LS_FONT = "fuzox.admin.fontSize.v1";
 const LS_DRIVER = "fuzox.admin.driverJobs.v1";
+const LS_REVIEW_ADMIN = "fuzox.admin.reviewAdmin.v1";
+const LS_REVIEW_ADD = "fuzox.admin.reviewAdd.v1";
+const LS_BLOG = "fuzox.admin.blogPosts.v1";
+const LS_NEWS = "fuzox.admin.newsPosts.v1";
+const SS_DEEPLINK = "fuzox.admin.deepLink.v1";
 const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
 const SS_SESSION = "fuzox.admin.session";
@@ -56,7 +73,7 @@ const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const root = document.getElementById("admin-root");
-const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, role: "owner", view: "top", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review", tab: {}, ledgerDate: null, perfRange: "day", reviewQuery: "", reviewCast: "", driverJob: null, driverTimer: null, spShiftEdit: null };
+const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, role: "owner", view: "top", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review", tab: {}, ledgerDate: null, perfRange: "day", reviewQuery: "", reviewCast: "", driverJob: null, driverTimer: null, spShiftEdit: null, focusCast: null, ledgerCast: "", castEdit: null, blogEdit: null, newsEdit: null, topSearch: "" };
 const STATUS_LABELS = { available: "受付中", withGuest: "接客中", booked: "予約優先" };
 const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -82,6 +99,7 @@ function currentShop() {
 }
 function shopCasts(shopId) { return state.casts.filter((c) => c.shopId === shopId); }
 function castPhoto(c) {
+  if (c && c.photoData) return c.photoData;
   const p = c && c.media && Array.isArray(c.media.photos) && c.media.photos[0];
   return p ? ASSETS + "cast/" + p : "";
 }
@@ -115,6 +133,51 @@ function setShiftOverride(castId, key, value) {
   if (value === null) delete all[castId][key]; else all[castId][key] = value;
   if (!Object.keys(all[castId]).length) delete all[castId];
   saveJSON(LS_SHIFTS, all);
+}
+/* v39: 表示週の各日について「前週の同じ曜日」の実効シフトをコピーして上書き保存する
+   （上書きはメモリ上でまとめて1回だけ保存する。対象日と参照日は7日離れていて重ならない） */
+function copyPrevWeek(casts, baseDate) {
+  const all = loadJSON(LS_SHIFTS, {});
+  let n = 0;
+  casts.forEach((c) => {
+    for (let i = 0; i < 7; i++) {
+      const target = addDays(baseDate, i);
+      const key = dateKeyOf(target);
+      const source = effectiveShift(c, addDays(target, -7));
+      if (source) {
+        if (!all[c.id]) all[c.id] = {};
+        all[c.id][key] = { start: source.start, end: source.end, status: source.status, ...(source.availableFrom ? { availableFrom: source.availableFrom } : {}) };
+        n++;
+      } else if (all[c.id] && all[c.id][key]) {
+        delete all[c.id][key];
+        if (!Object.keys(all[c.id]).length) delete all[c.id];
+      }
+    }
+  });
+  saveJSON(LS_SHIFTS, all);
+  return n;
+}
+/* v39: 各キャスト自身の基本パターン（曜日別シフト）を表示週の日付へ展開して上書き保存する */
+function applyOwnPattern(casts, baseDate) {
+  const all = loadJSON(LS_SHIFTS, {});
+  let n = 0;
+  casts.forEach((c) => {
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(baseDate, i);
+      const key = dateKeyOf(d);
+      const w = c.schedule && c.schedule.weekly && c.schedule.weekly[DAY_KEYS[d.getDay()]];
+      if (w && w.start) {
+        if (!all[c.id]) all[c.id] = {};
+        all[c.id][key] = { start: w.start, end: w.end, status: w.status || "available", ...(w.availableFrom ? { availableFrom: w.availableFrom } : {}) };
+        n++;
+      } else if (all[c.id] && all[c.id][key]) {
+        delete all[c.id][key];
+        if (!Object.keys(all[c.id]).length) delete all[c.id];
+      }
+    }
+  });
+  saveJSON(LS_SHIFTS, all);
+  return n;
 }
 /* 店舗の営業時間：管理画面の設定 → 店舗情報テキストから推定 → 既定値 */
 function shopHours(shop) {
@@ -206,7 +269,7 @@ function manualBookings(shopId) {
 }
 /* 受付台帳・成績で使う正規化済み予約（サイト予約＋手動受付） */
 function mergedBookings(shopId) {
-  const castsById = new Map(state.casts.map((c) => [c.id, c]));
+  const castsById = new Map([...state.casts, ...loadJSON(LS_CASTADD, [])].map((c) => [c.id, c]));
   const site = shopReservations(shopId).map((r) => {
     const cast = castsById.get(r.cast || r.castId || r.member);
     const price = Number(r.price || r.total) || Number(cast && cast.prices && cast.prices.course) || Number(r.prices && r.prices.course) || 0;
@@ -226,6 +289,132 @@ function saveShopContent(shopId, content) {
 }
 function uid(prefix) { return prefix + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
 
+/* ---------- v39: 口コミ管理（削除・返信・承認フロー） ----------
+   公開データ（reviews.json）は読み取り専用のまま。管理操作は LS_REVIEW_ADMIN に
+   「実データの何番目（index）に対する操作か」で記録する。手動登録した口コミは
+   LS_REVIEW_ADD に入り、状態は「承認待ち」から始まる。既存の掲載分は承認済み扱い。 */
+function reviewAdmin(shopId) {
+  const all = loadJSON(LS_REVIEW_ADMIN, {});
+  const s = all[shopId] || {};
+  return { deleted: s.deleted || {}, states: s.states || {} };
+}
+function saveReviewAdmin(shopId, data) {
+  const all = loadJSON(LS_REVIEW_ADMIN, {});
+  all[shopId] = data;
+  saveJSON(LS_REVIEW_ADMIN, all);
+}
+function addedReviews(shopId) {
+  return loadJSON(LS_REVIEW_ADD, []).filter((r) => r.shopId === shopId);
+}
+function saveAddedReviews(shopId, list) {
+  const rest = loadJSON(LS_REVIEW_ADD, []).filter((r) => r.shopId !== shopId);
+  saveJSON(LS_REVIEW_ADD, [...list, ...rest]);
+}
+/* 管理対象の口コミ一覧：手動登録（新しい順）＋実データ（元の並び）。削除済みは含まない */
+function managedReviews(shopId) {
+  const adm = reviewAdmin(shopId);
+  const out = [];
+  addedReviews(shopId).forEach((r) => {
+    if (adm.deleted[r.id]) return;
+    const st = adm.states[r.id] || {};
+    out.push({ key: r.id, added: true, reviewer: r.reviewer || "", reviewerAge: "", date: r.date || "", usage: "", score: r.score, title: r.title || "", body: r.body || "", castName: r.castName || "", castId: r.castId || "", status: st.status || "pending", reply: st.reply || null });
+  });
+  shopReviews(shopId).items.forEach((r, idx) => {
+    const key = String(idx);
+    if (adm.deleted[key]) return;
+    const st = adm.states[key] || {};
+    out.push({ key, added: false, idx, reviewer: r.reviewer || "", reviewerAge: r.reviewerAge || "", date: r.date || "", usage: r.usage || "", score: r.score, title: r.title || "", body: r.body || "", castName: r.castName || "", castId: r.castId || r.cast || "", status: st.status || "approved", reply: st.reply || null });
+  });
+  return out;
+}
+function pendingReviewCount(shopId) {
+  return managedReviews(shopId).filter((r) => r.status === "pending").length;
+}
+function setReviewState(shopId, key, patch) {
+  const adm = reviewAdmin(shopId);
+  adm.states[key] = { ...(adm.states[key] || {}), ...patch };
+  saveReviewAdmin(shopId, adm);
+}
+function deleteReview(shopId, entry, reason) {
+  const adm = reviewAdmin(shopId);
+  adm.deleted[entry.key] = {
+    at: new Date().toISOString(), reason: reason || "",
+    snapshot: { reviewer: entry.reviewer, date: entry.date, title: entry.title, castName: entry.castName, index: entry.added ? null : entry.idx, addedId: entry.added ? entry.key : null },
+  };
+  saveReviewAdmin(shopId, adm);
+}
+/* ---------- v39: 店舗ブログ／店舗ニュース（CMS） ---------- */
+function blogPosts(shopId) { return loadJSON(LS_BLOG, {})[shopId] || []; }
+function saveBlogPosts(shopId, list) { const all = loadJSON(LS_BLOG, {}); all[shopId] = list; saveJSON(LS_BLOG, all); }
+function newsPosts(shopId) { return loadJSON(LS_NEWS, {})[shopId] || []; }
+function saveNewsPosts(shopId, list) { const all = loadJSON(LS_NEWS, {}); all[shopId] = list; saveJSON(LS_NEWS, all); }
+/* 公開期間内の公開ニュースを表示順（ピン留め→手動の並び順）で返す */
+function activeNews(shopId, now = new Date()) {
+  const t = now.getTime();
+  return newsPosts(shopId)
+    .filter((p) => p.status === "published" && (!p.startAt || new Date(p.startAt).getTime() <= t) && (!p.endAt || new Date(p.endAt.length <= 10 ? p.endAt + "T23:59:59" : p.endAt).getTime() >= t))
+    .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
+}
+/* ---------- v39: データ不足の検出 ---------- */
+function castPatternMissing(c) {
+  const w = c && c.schedule && c.schedule.weekly;
+  return !w || !Object.values(w).some((d) => d && d.start);
+}
+function castInfoMissing(c) {
+  return (!c.tags || !c.tags.length) && !c.caption;
+}
+/* ---------- v39: 画像ファイル → 縮小 dataURL（ブラウザ内保存用） ---------- */
+function fileToDataURL(input, maxSize, done) {
+  const file = input && input.files && input.files[0];
+  if (!file) { done(""); return; }
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = () => {
+    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.width * scale));
+    canvas.height = Math.max(1, Math.round(img.height * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    done(canvas.toDataURL("image/jpeg", 0.82));
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); done(""); };
+  img.src = url;
+}
+/* ---------- v39: 公開反映用エクスポート ----------
+   管理画面の変更（口コミの削除・状態・返信、追加キャスト、ブログ、ニュース）を
+   公開データへ適用するための JSON。公開側のデータ形式に合わせて整形する。 */
+function buildPublishExport(shop) {
+  const adm = reviewAdmin(shop.id);
+  const deleted = Object.entries(adm.deleted).map(([key, d]) => ({ key, ...d }));
+  const states = Object.entries(adm.states).map(([key, s]) => ({ key, status: s.status || "approved", reply: s.reply || null })).filter((s) => s.status !== "approved" || s.reply);
+  const added = addedCasts(shop.id).map((c) => ({
+    id: c.id, shopId: c.shopId, name: c.name, kana: c.kana || "", age: c.age ?? null,
+    size: c.size || {}, tags: c.tags || [], profile: c.profile || { ja: "" },
+    photo: c.photoData ? "(アップロード画像：公開データ登録時に画像ファイルとして配置してください)" : null,
+    isNew: true, rating: null, reviewCount: 0,
+  }));
+  const hidden = allCasts(shop.id).filter((c) => castHidden(c)).map((c) => c.id);
+  const blog = blogPosts(shop.id).map((p) => ({ id: p.id, title: p.title, body: p.body, image: p.image ? "(アップロード画像)" : "", date: (p.updatedAt || p.createdAt || "").slice(0, 10), status: p.status }));
+  const news = newsPosts(shop.id).map((p) => ({ id: p.id, date: (p.startAt || p.createdAt || "").slice(0, 10), title: p.title, body: p.body, pin: !!p.pin, startAt: p.startAt || "", endAt: p.endAt || "", status: p.status }));
+  return {
+    format: "fuzox-publish-changes/v1",
+    generated_at: new Date().toISOString(),
+    shop: { id: shop.id, name: ja(shop.name, shop.id) },
+    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。",
+    reviews: { deleted, states, added: addedReviews(shop.id) },
+    casts: { added, hidden },
+    blog: { published: blog.filter((p) => p.status === "published"), drafts: blog.filter((p) => p.status !== "published") },
+    news,
+    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, addedCasts: added.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
+  };
+}
+function downloadPublishExport(shop) {
+  const data = buildPublishExport(shop);
+  downloadText("fuzox-publish-" + shop.id + ".json", JSON.stringify(data, null, 2), "application/json");
+  return data;
+}
+
 /* ---------- v32: 権限（3段階）・文字サイズ・セッション ---------- */
 /* ロールごとに到達できる画面。オーナーは全画面。スタッフは日々の運用、
    リーダーはスタッフ分＋販促・分析・台帳系、という割り当て。 */
@@ -233,7 +422,7 @@ const ROLE_LABELS = { staff: "スタッフ", leader: "リーダー", owner: "オ
 const ROLE_VIEWS = {
   staff: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report"],
   leader: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report",
-    "casts", "customers", "performance", "analytics", "prices", "coupons", "events", "pr", "mail", "inquiry"],
+    "casts", "customers", "performance", "analytics", "prices", "coupons", "events", "pr", "mail", "inquiry", "blog", "news"],
   owner: null, /* null = 全画面 */
 };
 function canView(key) {
@@ -305,6 +494,14 @@ function renderLogin(error = "") {
     state.shopId = shopId;
     state.role = role;
     state.view = "top";
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(SS_DEEPLINK) || "null");
+      sessionStorage.removeItem(SS_DEEPLINK);
+      if (pending && pending.link) {
+        const castShop = pending.link.cast ? (([...state.casts, ...loadJSON(LS_CASTADD, [])].find((x) => x.id === pending.link.cast) || {}).shopId || null) : null;
+        if (!castShop || castShop === shopId) applyDeepLink(pending.link);
+      }
+    } catch { /* 保留リンクなし */ }
     renderApp();
   });
 }
@@ -321,7 +518,7 @@ const NAV = [
   ] },
   { sec: "アクセス", items: [["analytics", "アクセス統計"]] },
   { sec: "お店情報", items: [
-    ["shopinfo", "お店情報"], ["prices", "料金表"], ["coupons", "クーポン"], ["events", "イベント"], ["pr", "PR投稿"], ["mail", "メール配信"],
+    ["shopinfo", "お店情報"], ["news", "お知らせ"], ["blog", "店舗ブログ"], ["prices", "料金表"], ["coupons", "クーポン"], ["events", "イベント"], ["pr", "PR投稿"], ["mail", "メール配信"],
   ] },
   { sec: "サポート", items: [
     ["report", "違反通報"], ["support", "運営への相談"], ["inquiry", "サポート問い合わせ"],
@@ -426,7 +623,7 @@ function renderApp() {
   const VIEWS = {
     top: viewTop, analytics: viewAnalytics, shifts: viewShifts, casts: viewCastInfo, diary: viewDiary, reviews: viewReviews,
     bookhome: viewBookHome, ledger: viewLedger, customers: viewCustomers, performance: viewPerformance, newbooking: viewNewBooking, driver: viewDriver,
-    shopinfo: viewShopInfo, prices: viewPrices, coupons: viewCoupons, events: viewEvents, pr: viewPr, mail: viewMail,
+    shopinfo: viewShopInfo, news: viewNews, blog: viewBlog, prices: viewPrices, coupons: viewCoupons, events: viewEvents, pr: viewPr, mail: viewMail,
     report: viewReport, support: viewSupport, inquiry: viewInquiry, feeset: viewSettings, api: viewApi,
   };
   if (VIEWS[state.view] && !canView(state.view)) {
@@ -463,9 +660,18 @@ function viewTop(el, cur) {
   const todos = [];
   if (pendingReports) todos.push({ label: "運営の確認待ちの通報が " + pendingReports + " 件あります", view: "report" });
   if (ownerWaiting) todos.push({ label: "運営から相談への返信が届いています", view: "support" });
+  /* v39: 承認待ち口コミ・データ不足も要対応に出す */
+  const pendingReviews = pendingReviewCount(shop.id);
+  if (pendingReviews) todos.push({ label: "承認待ちの口コミが " + pendingReviews + " 件あります（口コミで承認／却下してください）", view: "reviews" });
   if (!working.length) todos.push({ label: "本日の出勤が未登録です（出勤情報で登録してください）", view: "shifts" });
-  const noPhoto = casts.filter((c) => ((c.media && c.media.photos) || []).length === 0);
+  const noPhoto = casts.filter((c) => ((c.media && c.media.photos) || []).length === 0 && !c.photoData);
   if (noPhoto.length) todos.push({ label: "写真が登録されていないキャストが " + noPhoto.length + " 名います", view: "casts" });
+  const workingNoPhoto = working.filter((c) => ((c.media && c.media.photos) || []).length === 0 && !c.photoData);
+  if (workingNoPhoto.length) todos.push({ label: "本日出勤なのに写真がないキャストが " + workingNoPhoto.length + " 名います", view: "casts" });
+  const noPattern = casts.filter((c) => castPatternMissing(c));
+  if (noPattern.length) todos.push({ label: "基本パターン（曜日別シフト）が未設定のキャストが " + noPattern.length + " 名います", view: "shifts" });
+  const noInfo = casts.filter((c) => castInfoMissing(c));
+  if (noInfo.length) todos.push({ label: "タグ・紹介キャプションが未設定のキャストが " + noInfo.length + " 名います", view: "casts" });
   const tiles = [
     ["shifts", "出勤情報", "出勤の登録・並び順"],
     ["newbooking", "新規受付", "電話受付などを登録"],
@@ -492,8 +698,15 @@ function viewTop(el, cur) {
     <div class="sp-home-head"><strong>今日やること</strong><span>${esc(dateLabelJP(new Date()))}</span></div>
     <div class="sp-tiles">${spTiles.map(([v, ic, col, l, sub]) => `<button type="button" class="sp-tile" data-goto="${v}"><span class="sp-ic" style="background:${col}">${ic}</span><span class="sp-tx"><strong>${l}</strong><span>${esc(sub)}</span></span><span class="sp-arrow">›</span></button>`).join("")}</div>
   </div>`;
+  const searchPanel = `<div class="panel cast-search-panel">
+    <h3 style="margin-top:0">キャスト検索</h3>
+    <p class="hint" style="margin:0 0 8px">名前（またはID）で検索すると、そのキャストの出勤・予約・口コミ・キャスト情報へそのまま移動できます。</p>
+    <input id="top-search" type="search" value="${esc(state.topSearch || "")}" placeholder="キャスト名・IDで検索" style="width:100%;padding:10px 12px;border:1px solid var(--adm-line);border-radius:8px">
+    <div id="top-search-results"></div>
+  </div>`;
   el.innerHTML = `<h2>管理画面TOP</h2>
   ${spHome}
+  ${searchPanel}
   ${OPS_NOTICES.filter((n) => n.important).map((n) => `<div class="alert-box"><strong>重要なお知らせ</strong> ${esc(n.date)}：${esc(n.title)}<br><span>${esc(n.body)}</span></div>`).join("")}
   <div class="top-grid">
     <div>
@@ -538,6 +751,58 @@ function viewTop(el, cur) {
     </div>
   </div>`;
   el.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.goto; renderApp(); }));
+  /* v39: キャスト横断検索 */
+  const searchInput = document.getElementById("top-search");
+  const searchResults = document.getElementById("top-search-results");
+  const renderSearchResults = () => {
+    if (!searchResults) return;
+    const q = (state.topSearch || "").trim().toLowerCase();
+    if (!q) { searchResults.innerHTML = ""; return; }
+    const hits = casts.filter((c) => ja(c.name, c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q)).slice(0, 12);
+    searchResults.innerHTML = hits.length ? hits.map((c) => `<div class="search-hit">
+      ${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : `<span class="search-nophoto">写真なし</span>`}
+      <span class="search-name"><strong>${esc(ja(c.name, c.id))}</strong><span class="hint">${esc(c.id)}</span></span>
+      <span class="search-jumps">
+        <button type="button" class="btn sub small" data-jump="shifts" data-cast="${esc(c.id)}">出勤</button>
+        <button type="button" class="btn sub small" data-jump="ledger" data-cast="${esc(c.id)}">予約</button>
+        <button type="button" class="btn sub small" data-jump="reviews" data-cast="${esc(c.id)}">口コミ</button>
+        <button type="button" class="btn sub small" data-jump="casts" data-cast="${esc(c.id)}">情報</button>
+      </span>
+    </div>`).join("") : `<p class="empty">該当するキャストがいません。</p>`;
+    searchResults.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => jumpToCast(b.dataset.cast, b.dataset.jump)));
+  };
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => { state.topSearch = e.target.value; renderSearchResults(); });
+    renderSearchResults();
+  }
+}
+
+/* v39: 指定キャストの各画面へフォーカスして遷移する（検索・ディープリンク共通） */
+function jumpToCast(castId, view) {
+  const c = [...state.casts, ...loadJSON(LS_CASTADD, [])].find((x) => x.id === castId);
+  state.focusCast = castId;
+  if (view === "ledger") { state.ledgerCast = castId; state.tab.ledger = "list"; }
+  if (view === "reviews") { state.reviewCast = castId; state.reviewQuery = ""; }
+  if (view === "shifts" && c) { state.shiftQuery = ja(c.name, c.id); state.shiftBase = new Date(); }
+  state.view = view;
+  renderApp();
+}
+
+/* v39: 一般サイトの管理ショートカット（/admin/?cast=ID&view=ledger 等）を受ける */
+function applyDeepLink(dl) {
+  if (!dl || typeof dl !== "object") return;
+  const view = String(dl.view || "");
+  if (dl.cast) {
+    state.focusCast = String(dl.cast);
+    if (view === "ledger") { state.ledgerCast = String(dl.cast); state.tab.ledger = "list"; }
+    if (view === "reviews") { state.reviewCast = String(dl.cast); state.reviewQuery = ""; }
+    if (view === "shifts") {
+      const c = [...state.casts, ...loadJSON(LS_CASTADD, [])].find((x) => x.id === dl.cast);
+      if (c) state.shiftQuery = ja(c.name, c.id);
+      state.shiftBase = new Date();
+    }
+  }
+  if (view && canView(view) && VIEW_TITLES[view]) state.view = view;
 }
 
 function reviewHTML(r) {
@@ -606,37 +871,90 @@ function viewCastInfo(el, cur) {
 function viewCastAdd(el, cur) {
   const shop = cur.base;
   const added = addedCasts(shop.id);
+  const editing = state.castEdit ? added.find((c) => c.id === state.castEdit) : null;
+  const v = (key, fallback = "") => (editing ? (editing[key] ?? fallback) : fallback);
+  const size = editing ? (editing.size || {}) : {};
   el.innerHTML = `<form class="panel" id="castadd-form">
-    <h3 style="margin-top:0">キャスト追加（仮登録）</h3>
-    <p class="notice">ここで追加したキャストは<strong>この管理画面内のみ</strong>の仮登録です。公開サイトのキャスト一覧には追加されません（公開するには運営側でのデータ登録が必要です）。</p>
+    <h3 style="margin-top:0">${editing ? "キャストを編集（管理画面で追加したキャスト）" : "キャスト追加"}</h3>
+    <p class="notice">ここで追加したキャストは<strong>この管理画面内では即時に</strong>、キャスト一覧・出勤グリッド・新規受付の選択肢へ反映されます。所属店舗はログイン中の店舗（${esc(ja(shop.name, shop.id))}）で固定です。<strong>公開サイトへの掲載は、「公開反映用エクスポート」のJSONを公開データへ適用した時点</strong>で行われます。</p>
     <div class="form-grid">
-      <div class="field"><label>名前</label><input name="name" required placeholder="キャスト名"></div>
-      <div class="field"><label>年齢</label><input name="age" type="number" min="18" max="99" placeholder="例：24"></div>
-      <div class="field wide"><label>プロフィール（任意）</label><textarea name="profile" placeholder="自己紹介など"></textarea></div>
+      <div class="field"><label>名前</label><input name="name" required placeholder="キャスト名" value="${esc(editing ? ja(editing.name, "") : "")}"></div>
+      <div class="field"><label>フリガナ</label><input name="kana" placeholder="例：さくら" value="${esc(v("kana"))}"></div>
+      <div class="field"><label>年齢</label><input name="age" type="number" min="18" max="99" placeholder="例：24" value="${esc(v("age"))}"></div>
+      <div class="field"><label>身長（cm）</label><input name="height" type="number" min="100" max="220" placeholder="例：158" value="${esc(size.height ?? "")}"></div>
+      <div class="field"><label>バスト（cm）</label><input name="bust" type="number" min="50" max="200" placeholder="例：88" value="${esc(size.bust ?? "")}"></div>
+      <div class="field"><label>カップ</label><input name="cup" placeholder="例：F" value="${esc(size.cup ?? "")}"></div>
+      <div class="field"><label>ウエスト（cm）</label><input name="waist" type="number" min="30" max="200" placeholder="例：57" value="${esc(size.waist ?? "")}"></div>
+      <div class="field"><label>ヒップ（cm）</label><input name="hip" type="number" min="30" max="200" placeholder="例：86" value="${esc(size.hip ?? "")}"></div>
+      <div class="field wide"><label>タグ（カンマ区切り）</label><input name="tags" placeholder="例：明るい, 人懐っこい" value="${esc(editing ? (editing.tags || []).join(", ") : "")}"></div>
+      <div class="field wide"><label>紹介文</label><textarea name="profile" placeholder="自己紹介など">${esc(editing ? ja(editing.profile, "") : "")}</textarea></div>
+      <div class="field wide"><label>写真（端末から選択）</label>
+        <input type="file" id="castadd-photo" accept="image/*">
+        <div class="photo-preview">${editing && editing.photoData ? `<img src="${esc(editing.photoData)}" alt="">` : `<span class="hint">未選択</span>`}</div>
+        ${editing && editing.photoData ? `<label class="hint"><input type="checkbox" id="castadd-photodel"> 写真を削除する</label>` : ""}
+        <p class="hint">写真は自動で縮小され、このブラウザ内に保存されます。公開データへは画像ファイルとして別途配置が必要です（エクスポートにその旨が記録されます）。</p>
+      </div>
     </div>
-    <button class="btn" type="submit">追加する</button><span class="saved-flash" id="castadd-flash"></span>
+    <button class="btn" type="submit">${editing ? "更新する" : "追加する"}</button>
+    ${editing ? `<button class="btn sub" type="button" id="castadd-cancel">編集をやめる</button>` : ""}
+    <span class="saved-flash" id="castadd-flash"></span>
   </form>
-  <div class="panel"><h3 style="margin-top:0">仮登録中のキャスト（${added.length}名）</h3>
-  ${added.length ? added.map((c) => `<div class="book-row"><span><strong>${esc(ja(c.name, c.id))}</strong>（${esc(c.id)}）</span><button class="btn sub small" data-deladd="${esc(c.id)}">削除</button></div>`).join("") : `<p class="empty">仮登録中のキャストはいません。</p>`}
+  <div class="panel"><h3 style="margin-top:0">管理画面で追加したキャスト（${added.length}名）</h3>
+  ${added.length ? added.map((c) => `<div class="book-row"><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong>（${esc(c.id)}）</span></span><span><button class="btn sub small" data-editadd="${esc(c.id)}">編集</button> <button class="btn sub small" data-deladd="${esc(c.id)}">削除</button></span></div>`).join("") : `<p class="empty">管理画面で追加したキャストはいません。</p>`}
+  <p class="hint">掲載を止めたい場合は「掲載一覧」タブの「非掲載にする」でも切り替えられます（削除とは別に記録が残ります）。</p>
   </div>`;
+  const photoInput = document.getElementById("castadd-photo");
+  if (photoInput) photoInput.addEventListener("change", () => {
+    fileToDataURL(photoInput, 480, (dataUrl) => {
+      const prev = el.querySelector(".photo-preview");
+      if (prev) prev.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="">` : `<span class="hint">読み込めませんでした</span>`;
+    });
+  });
+  const cancel = document.getElementById("castadd-cancel");
+  if (cancel) cancel.addEventListener("click", () => { state.castEdit = null; renderApp(); });
   document.getElementById("castadd-form").addEventListener("submit", (e) => {
     e.preventDefault();
-    const fd = new FormData(e.target);
+    const form = e.target;
+    const fd = new FormData(form);
     const name = String(fd.get("name") || "").trim();
     if (!name) return;
-    const all = loadJSON(LS_CASTADD, []);
-    all.push({
-      id: uid("ADM"), shopId: shop.id, adminAdded: true,
-      name: { ja: name }, age: Number(fd.get("age")) || null,
-      profile: { ja: String(fd.get("profile") || "") },
-      rating: null, reviewCount: 0, isNew: true,
-      media: { photos: [], posts: [] }, prices: {},
-      schedule: { weekly: {} },
-    });
-    saveJSON(LS_CASTADD, all);
-    renderApp();
+    const numOr = (key) => { const n = Number(fd.get(key)); return Number.isFinite(n) && n > 0 ? n : undefined; };
+    const sizeObj = {};
+    [["height", numOr("height")], ["bust", numOr("bust")], ["waist", numOr("waist")], ["hip", numOr("hip")]].forEach(([k, n]) => { if (n !== undefined) sizeObj[k] = n; });
+    const cup = String(fd.get("cup") || "").trim();
+    if (cup) sizeObj.cup = cup;
+    const tags = String(fd.get("tags") || "").split(/[,、]/).map((s) => s.trim()).filter(Boolean);
+    const finish = (photoData) => {
+      const all = loadJSON(LS_CASTADD, []);
+      if (editing) {
+        const idx = all.findIndex((c) => c.id === editing.id);
+        if (idx >= 0) {
+          all[idx] = { ...all[idx], name: { ja: name }, kana: String(fd.get("kana") || "").trim(), age: numOr("age") ?? null, size: sizeObj, tags, profile: { ja: String(fd.get("profile") || "") }, photoData: photoData !== undefined ? photoData : all[idx].photoData };
+        }
+        state.castEdit = null;
+      } else {
+        all.push({
+          id: uid("ADM"), shopId: shop.id, adminAdded: true,
+          name: { ja: name }, kana: String(fd.get("kana") || "").trim(), age: numOr("age") ?? null,
+          size: sizeObj, tags,
+          profile: { ja: String(fd.get("profile") || "") },
+          photoData: photoData || "",
+          rating: null, reviewCount: 0, isNew: true,
+          media: { photos: [], posts: [] }, prices: {},
+          schedule: { weekly: {} },
+        });
+      }
+      saveJSON(LS_CASTADD, all);
+      renderApp();
+    };
+    const photoDel = document.getElementById("castadd-photodel");
+    if (photoDel && photoDel.checked) { finish(""); return; }
+    if (photoInput && photoInput.files && photoInput.files[0]) fileToDataURL(photoInput, 480, finish);
+    else finish(undefined);
   });
+  el.querySelectorAll("[data-editadd]").forEach((b) => b.addEventListener("click", () => { state.castEdit = b.dataset.editadd; renderApp(); }));
   el.querySelectorAll("[data-deladd]").forEach((b) => b.addEventListener("click", () => {
+    if (state.castEdit === b.dataset.deladd) state.castEdit = null;
     saveJSON(LS_CASTADD, loadJSON(LS_CASTADD, []).filter((c) => c.id !== b.dataset.deladd));
     renderApp();
   }));
@@ -701,17 +1019,19 @@ function castsList(el, cur, mode) {
   const hidden = all.filter((c) => castHidden(c));
   const casts = mode === "hidden" ? hidden : listed;
   const overrides = loadJSON(LS_CAST, {});
+  const focusCast = state.focusCast ? all.find((c) => c.id === state.focusCast) : null;
   el.innerHTML = `<div class="panel">
+  ${focusCast ? `<p class="focus-banner">「${esc(ja(focusCast.name, focusCast.id))}」を表示しています（検索・一般サイトからの移動）。</p>` : ""}
   <p class="hint" style="margin:0 0 10px">掲載中 ${listed.length} 名 ／ 非掲載 ${hidden.length} 名。「本日出勤」の切替とシフトメモ、掲載状態は<strong>このブラウザ内（localStorage）にのみ</strong>保存され、公開サイトのデータは変更されません。</p>
   <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>本日出勤</th><th>シフトメモ</th><th>掲載</th></tr></thead>
-  <tbody>${casts.map((c) => { const ov = overrides[c.id] || {}; return `<tr>
+  <tbody>${casts.map((c) => { const ov = overrides[c.id] || {}; return `<tr${state.focusCast === c.id ? ' class="focus-row"' : ""}>
     <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}${c.adminAdded ? " ／ 管理画面で追加" : ""}</span></span></span></td>
     <td>${c.age ?? "—"}</td>
     <td>★ ${c.rating ?? "—"}（${c.reviewCount ?? 0}）</td>
     <td>${esc(castShiftToday(c) || "—")}</td>
     <td><label class="switch"><input type="checkbox" data-today="${esc(c.id)}" ${isWorkingToday(c) ? "checked" : ""}><span class="track"></span></label></td>
     <td><input data-memo="${esc(c.id)}" value="${esc(ov.memo || "")}" placeholder="メモ" style="width:130px;padding:6px 8px;border:1px solid var(--adm-line);border-radius:6px"></td>
-    <td><button class="btn sub small" data-hide="${esc(c.id)}">${mode === "hidden" ? "掲載に戻す" : "非掲載にする"}</button></td>
+    <td><button class="btn sub small" data-hide="${esc(c.id)}">${mode === "hidden" ? "掲載に戻す" : "非掲載にする"}</button>${c.adminAdded ? ` <button class="btn sub small" data-editcast="${esc(c.id)}">編集</button>` : ""}</td>
   </tr>`; }).join("")}</tbody></table></div>
   ${casts.length ? "" : `<p class="empty">${mode === "hidden" ? "非掲載のキャストはいません。" : "掲載中のキャストがいません。"}</p>`}</div>`;
   el.querySelectorAll("[data-today]").forEach((input) => input.addEventListener("change", () => {
@@ -728,11 +1048,16 @@ function castsList(el, cur, mode) {
     setCastOv(b.dataset.hide, { hidden: mode !== "hidden" });
     renderApp();
   }));
+  el.querySelectorAll("[data-editcast]").forEach((b) => b.addEventListener("click", () => {
+    state.castEdit = b.dataset.editcast;
+    state.tab.casts = "add";
+    renderApp();
+  }));
 }
 
 /* ---------- 写メ日記 ---------- */
 function viewDiary(el, cur) {
-  const casts = shopCasts(cur.base.id);
+  const casts = allCasts(cur.base.id);
   const diary = shopDiary(cur.base.id);
   el.innerHTML = `<h2>写メ日記</h2>
   <form class="panel" id="diary-form">
@@ -780,20 +1105,64 @@ function viewDiary(el, cur) {
   });
 }
 
-/* ---------- 口コミ ---------- */
+/* ---------- 口コミ（v39：削除・返信・承認フローの本格管理） ----------
+   状態は 承認待ち（pending）／承認済み（approved）／却下（rejected）。
+   公開対象になるのは「承認済み」だけ。既存の掲載分は承認済みとして扱い、
+   手動登録した口コミは承認待ちで入る。削除は記録（日時・理由・対象の控え）を残す。
+   返信・承認・却下・削除はすべてこのブラウザ内に保存され、管理画面内では即時反映。
+   公開サイトへの反映は「公開反映用エクスポート」のJSONを公開データへ適用した時点で行われる。 */
+const REVIEW_STATUS = { pending: ["承認待ち", "warn"], approved: ["承認済み", "ok"], rejected: ["却下", "ng"] };
 function viewReviews(el, cur) {
   const shop = cur.base;
-  const rev = shopReviews(shop.id);
-  const casts = shopCasts(shop.id);
+  const casts = allCasts(shop.id);
+  const canModerate = state.role !== "staff";
   const q = state.reviewQuery || "";
   const cf = state.reviewCast || "";
-  let items = rev.items;
-  if (cf) items = items.filter((r) => String(r.castId || r.cast || "") === cf);
-  if (q) { const s = q.toLowerCase(); items = items.filter((r) => [r.title, r.body, r.text, r.reviewer].some((v) => String(v || "").toLowerCase().includes(s))); }
+  const tab = tabOf("reviews", "all");
+  const all = managedReviews(shop.id);
+  const counts = { all: all.length, pending: all.filter((r) => r.status === "pending").length, approved: all.filter((r) => r.status === "approved").length, rejected: all.filter((r) => r.status === "rejected").length, replied: all.filter((r) => r.reply).length };
+  const castNameOf = (r) => r.castName || (casts.find((c) => c.id === r.castId) ? ja(casts.find((c) => c.id === r.castId).name, "") : "");
+  let items = all;
+  if (tab === "pending" || tab === "approved" || tab === "rejected") items = items.filter((r) => r.status === tab);
+  if (tab === "replied") items = items.filter((r) => r.reply);
+  if (cf) items = items.filter((r) => r.castId === cf || castNameOf(r) === (casts.find((c) => c.id === cf) ? ja(casts.find((c) => c.id === cf).name, "") : cf));
+  if (q) { const s = q.toLowerCase(); items = items.filter((r) => [r.title, r.body, r.reviewer, castNameOf(r)].some((v) => String(v || "").toLowerCase().includes(s))); }
+  const approvedScores = all.filter((r) => r.status === "approved" && Number(r.score)).map((r) => Number(r.score));
+  const avg = approvedScores.length ? (approvedScores.reduce((a, b) => a + b, 0) / approvedScores.length).toFixed(1) : "—";
+  const adm = reviewAdmin(shop.id);
+  const deletedList = Object.entries(adm.deleted).map(([key, d]) => ({ key, ...d }));
+  const itemHTML = (r) => {
+    const [stLabel, stClass] = REVIEW_STATUS[r.status] || REVIEW_STATUS.approved;
+    return `<div class="review-item rev-managed" data-rev="${esc(r.key)}">
+      <div class="rev-head">
+        <span class="score">★ ${r.score ? Number(r.score).toFixed(1) : "—"}</span>
+        <strong>${esc(r.title || "（タイトルなし）")}</strong>
+        <span class="badge ${stClass}">${stLabel}</span>
+        ${r.reply ? `<span class="badge ok">返信済み</span>` : ""}
+        ${r.added ? `<span class="badge gray">手動登録</span>` : ""}
+      </div>
+      <div class="meta">${esc(r.reviewer || "")}${r.reviewerAge ? "（" + esc(r.reviewerAge) + "）" : ""} ・ ${esc(r.date || "")}${r.usage ? " ・ " + esc(r.usage) : ""}${castNameOf(r) ? " ・ 対象：" + esc(castNameOf(r)) : ""}</div>
+      <p style="margin:6px 0 0">${esc(r.body || "")}</p>
+      ${r.reply ? `<div class="reply-box"><span class="badge">店舗からの返信</span><p>${esc(r.reply.text)}</p><span class="hint">${esc((r.reply.at || "").slice(0, 10))}</span></div>` : ""}
+      <div class="rev-actions">
+        <button type="button" class="btn sub small" data-reply="${esc(r.key)}">${r.reply ? "返信を編集" : "返信する"}</button>
+        ${r.reply ? `<button type="button" class="btn sub small" data-replydel="${esc(r.key)}">返信を削除</button>` : ""}
+        ${canModerate && r.status !== "approved" ? `<button type="button" class="btn small" data-approve="${esc(r.key)}">承認する</button>` : ""}
+        ${canModerate && r.status !== "rejected" ? `<button type="button" class="btn sub small" data-reject="${esc(r.key)}">却下する</button>` : ""}
+        ${canModerate ? `<button type="button" class="btn sub small danger" data-del="${esc(r.key)}">削除</button>` : ""}
+      </div>
+      <div class="rev-sub" data-sub="${esc(r.key)}"></div>
+    </div>`;
+  };
   el.innerHTML = `<h2>口コミ</h2>
+  <p class="notice">公開対象になるのは<strong>「承認済み」</strong>の口コミだけです。返信・承認・却下・削除はこのブラウザ内に保存され、管理画面内では即時に反映されます。<strong>公開サイトへの反映は、「公開反映用エクスポート」（設定＞API連携設定、または下のボタン）で書き出したJSONを公開データへ適用した時点</strong>で行われます。${canModerate ? "" : "<br>※ 承認・却下・削除はリーダー以上の権限で行えます（返信はスタッフでも可能です）。"}</p>
+  ${tabsHTML("reviews", [["all", "すべて（" + counts.all + "）"], ["pending", "承認待ち（" + counts.pending + "）"], ["approved", "承認済み（" + counts.approved + "）"], ["rejected", "却下（" + counts.rejected + "）"], ["replied", "返信済み（" + counts.replied + "）"]], tab)}
   <div class="panel">
     <div class="st-row" style="margin-bottom:10px">
-      <strong>全 ${rev.count || rev.items.length} 件</strong><span class="hint">平均評価 ★ ${rev.rating ? Number(rev.rating).toFixed(1) : "—"}</span>
+      <strong>公開対象 ${counts.approved} 件</strong><span class="hint">承認済みの平均評価 ★ ${avg}</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn sub small" id="rev-export">公開反映用エクスポート（JSON）</button>
+      <span class="saved-flash" id="rev-export-flash"></span>
     </div>
     <div class="form-grid" style="margin-bottom:6px">
       <div class="field"><label>キーワードで絞り込み</label><input id="rev-q" value="${esc(q)}" placeholder="タイトル・本文・投稿者"></div>
@@ -803,11 +1172,107 @@ function viewReviews(el, cur) {
       </select></div>
     </div>
     <p class="hint">絞り込み結果：${items.length} 件</p>
-    ${items.length ? items.slice(0, 60).map(reviewHTML).join("") : `<p class="empty">条件に合う口コミがありません。</p>`}
-  </div>`;
+    ${items.length ? items.slice(0, 60).map(itemHTML).join("") : `<p class="empty">条件に合う口コミがありません。</p>`}
+  </div>
+  <form class="panel" id="revadd-form">
+    <h3 style="margin-top:0">口コミの手動登録（承認待ちで入ります）</h3>
+    <p class="hint" style="margin:0 0 10px">電話や店頭で受けた口コミを登録します。登録直後は「承認待ち」で、承認したものだけが公開対象になります。</p>
+    <div class="form-grid">
+      <div class="field"><label>投稿者名</label><input name="reviewer" required placeholder="例：常連のAさん"></div>
+      <div class="field"><label>評価（1〜5）</label><input name="score" type="number" min="1" max="5" step="0.5" value="5" required></div>
+      <div class="field"><label>対象キャスト</label><select name="castId"><option value="">（店舗全体）</option>${casts.map((c) => `<option value="${esc(c.id)}">${esc(ja(c.name, c.id))}</option>`).join("")}</select></div>
+      <div class="field"><label>タイトル</label><input name="title" placeholder="タイトル"></div>
+      <div class="field wide"><label>本文</label><textarea name="body" required placeholder="口コミ本文"></textarea></div>
+    </div>
+    <button class="btn" type="submit">承認待ちとして登録する</button>
+  </form>
+  ${deletedList.length ? `<div class="panel"><h3 style="margin-top:0">削除の記録（${deletedList.length}件）</h3>
+    ${deletedList.map((d) => `<div class="book-row"><span>${esc((d.at || "").slice(0, 10))} ／ ${esc(d.snapshot?.title || "（タイトルなし）")}（${esc(d.snapshot?.reviewer || "")}）${d.reason ? " ／ 理由：" + esc(d.reason) : ""}</span><button type="button" class="btn sub small" data-undel="${esc(d.key)}">削除を取り消す</button></div>`).join("")}
+  </div>` : ""}`;
+  wireTabs(el, renderApp);
+  document.getElementById("rev-export").addEventListener("click", () => {
+    const data = downloadPublishExport(shop);
+    const f = document.getElementById("rev-export-flash");
+    if (f) f.textContent = "書き出しました（削除 " + data.counts.deletedReviews + " 件など）";
+  });
   let t = null;
   document.getElementById("rev-q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.reviewQuery = e.target.value; renderApp(); const inp = document.getElementById("rev-q"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }, 350); });
   document.getElementById("rev-cast").addEventListener("change", (e) => { state.reviewCast = e.target.value; renderApp(); });
+  document.getElementById("revadd-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const cast = casts.find((c) => c.id === fd.get("castId"));
+    const now = new Date();
+    const rec = {
+      id: uid("ADR"), shopId: shop.id,
+      reviewer: String(fd.get("reviewer") || "").trim(),
+      score: Number(fd.get("score")) || 5,
+      title: String(fd.get("title") || "").trim(),
+      body: String(fd.get("body") || "").trim(),
+      castId: cast ? cast.id : "", castName: cast ? ja(cast.name, "") : "",
+      date: now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0"),
+      addedAt: now.toISOString(),
+    };
+    if (!rec.reviewer || !rec.body) return;
+    saveAddedReviews(shop.id, [rec, ...addedReviews(shop.id)]);
+    state.tab.reviews = "pending";
+    renderApp();
+  });
+  const sub = (key) => el.querySelector(`[data-sub="${CSS.escape(key)}"]`);
+  el.querySelectorAll("[data-reply]").forEach((b) => b.addEventListener("click", () => {
+    const entry = all.find((r) => r.key === b.dataset.reply);
+    const box = sub(b.dataset.reply);
+    if (!entry || !box) return;
+    box.innerHTML = `<form class="reply-form" data-replyform="${esc(entry.key)}">
+      <div class="field"><label>店舗からの返信</label><textarea name="text" required placeholder="ご来店ありがとうございました…">${esc(entry.reply ? entry.reply.text : "")}</textarea></div>
+      <button class="btn small" type="submit">${entry.reply ? "返信を更新する" : "返信を投稿する"}</button>
+      <button class="btn sub small" type="button" data-cancel>やめる</button>
+    </form>`;
+    box.querySelector("[data-cancel]").addEventListener("click", () => { box.innerHTML = ""; });
+    box.querySelector("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = String(new FormData(e.target).get("text") || "").trim();
+      if (!text) return;
+      setReviewState(shop.id, entry.key, { reply: { text, at: new Date().toISOString() } });
+      renderApp();
+    });
+  }));
+  el.querySelectorAll("[data-replydel]").forEach((b) => b.addEventListener("click", () => {
+    setReviewState(shop.id, b.dataset.replydel, { reply: null });
+    renderApp();
+  }));
+  el.querySelectorAll("[data-approve]").forEach((b) => b.addEventListener("click", () => {
+    setReviewState(shop.id, b.dataset.approve, { status: "approved" });
+    renderApp();
+  }));
+  el.querySelectorAll("[data-reject]").forEach((b) => b.addEventListener("click", () => {
+    setReviewState(shop.id, b.dataset.reject, { status: "rejected" });
+    renderApp();
+  }));
+  el.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+    const entry = all.find((r) => r.key === b.dataset.del);
+    const box = sub(b.dataset.del);
+    if (!entry || !box) return;
+    box.innerHTML = `<form class="reply-form danger-zone" data-delform="${esc(entry.key)}">
+      <p class="notice" style="margin:0 0 8px">この口コミを削除しますか？削除の記録（日時・対象・理由）は残ります。公開サイトへの反映はエクスポート適用後です。</p>
+      <div class="field"><label>削除理由（任意）</label><input name="reason" placeholder="例：不適切な表現のため"></div>
+      <button class="btn small danger" type="submit">削除する</button>
+      <button class="btn sub small" type="button" data-cancel>やめる</button>
+    </form>`;
+    box.querySelector("[data-cancel]").addEventListener("click", () => { box.innerHTML = ""; });
+    box.querySelector("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const reason = String(new FormData(e.target).get("reason") || "").trim();
+      deleteReview(shop.id, entry, reason);
+      renderApp();
+    });
+  }));
+  el.querySelectorAll("[data-undel]").forEach((b) => b.addEventListener("click", () => {
+    const admNow = reviewAdmin(shop.id);
+    delete admNow.deleted[b.dataset.undel];
+    saveReviewAdmin(shop.id, admNow);
+    renderApp();
+  }));
 }
 
 /* ---------- 予約一覧 ---------- */
@@ -931,7 +1396,7 @@ function viewNowAvailable(el, cur) {
 /* v32: スマホ専用の出勤登録（カード式・ステップ編集）。保存先・解決順はPCグリッドと同じ */
 function shiftsRegisterSP(el, cur) {
   const shop = cur.base;
-  const castsAll = shopCasts(shop.id);
+  const castsAll = allCasts(shop.id);
   if (!state.shiftBase) state.shiftBase = new Date();
   const hours = shopHours(shop);
   el.innerHTML = `<p class="notice">出勤の変更はボタンを押すだけです。<strong>押した時点で保存されます</strong>（このブラウザ内のみ）。まとめての設定はPC画面で行えます。</p>
@@ -942,6 +1407,7 @@ function shiftsRegisterSP(el, cur) {
       <button type="button" class="btn sub" id="sp-wk-next">次の週 →</button>
     </div>
     <div class="sp-week-range" id="sp-wk-range"></div>
+    <button type="button" class="btn sub" id="sp-wk-copy" style="width:100%;margin-top:8px">前週の出勤をこの週にコピー</button>
     <input id="sp-shift-q" type="search" value="${esc(state.shiftQuery)}" placeholder="名前で探す">
     <span class="saved-flash" id="sp-shift-flash"></span>
   </div>
@@ -976,7 +1442,7 @@ function shiftsRegisterSP(el, cur) {
         const isToday = key === todayK;
         const editing = state.spShiftEdit === c.id + "|" + key;
         let row = `<div class="sp-day${isToday ? " is-today" : ""}">
-          <span class="sp-day-d">${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）${isToday ? "・今日" : ""}</span>
+          <span class="sp-day-d">${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）${isToday ? "・今日" : ""}${isToday && shiftOverride(c.id, key) ? ` <span class="badge demo">変更済み</span>` : ""}</span>
           ${s ? `<span class="sp-day-t">${esc(s.start)}〜${esc(s.end || "")}</span><span class="sbadge st-${esc(s.status)}">${esc(STATUS_LABELS[s.status] || s.status)}</span>`
               : `<span class="sp-day-off">お休み</span>`}
           <button type="button" class="btn ${s ? "sub" : ""} sp-edit-btn" data-edit="${esc(c.id)}|${key}">${s ? "変更" : "出勤にする"}</button>
@@ -1028,13 +1494,18 @@ function shiftsRegisterSP(el, cur) {
   document.getElementById("sp-wk-prev").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, -7); renderCards(); });
   document.getElementById("sp-wk-next").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, 7); renderCards(); });
   document.getElementById("sp-wk-today").addEventListener("click", () => { state.shiftBase = new Date(); renderCards(); });
+  document.getElementById("sp-wk-copy").addEventListener("click", () => {
+    const n = copyPrevWeek(castsAll, state.shiftBase);
+    flash("前週から " + n + " 件の出勤をコピーしました");
+    renderCards();
+  });
   document.getElementById("sp-shift-q").addEventListener("change", (e) => { state.shiftQuery = e.target.value; renderCards(); });
   renderCards();
 }
 
 function shiftsRegister(el, cur) {
   const shop = cur.base;
-  const castsAll = shopCasts(shop.id);
+  const castsAll = allCasts(shop.id);
   if (!state.shiftBase) state.shiftBase = new Date();
   const hours = shopHours(shop);
   el.innerHTML = `  <p class="notice">週表示グリッドで出勤をまとめて確認・編集できます。セルを押すと、その日の出勤／休みと時間をその場で変更できます。基本パターンは公開データの曜日別シフトで、日付ごとに変更した内容は<strong>このブラウザ内（localStorage）にのみ</strong>上書き保存されます（公開サイトのデータは変更されません）。時間は深夜帯を 26:00 のような24時超表記で統一しています。</p>
@@ -1060,9 +1531,14 @@ function shiftsRegister(el, cur) {
         </select></label>
       <button class="btn" id="bulk-apply">選択キャストの表示週に適用</button>
       <button class="btn sub" id="bulk-clear">選択キャストの上書きを解除</button>
+      <span class="st-sep"></span>
+      <button class="btn sub" id="wk-copy">前週をコピー</button>
+      <button class="btn sub" id="bulk-pattern">基本パターンを表示週に適用</button>
       <span class="saved-flash" id="shift-flash"></span>
     </div>
+    <p class="hint" style="margin:8px 0 0">「前週をコピー」「基本パターンを表示週に適用」は、キャストを選択していれば選択分だけ、未選択なら表示中の全キャストが対象です。今日の列で基本パターンから変更したセルは枠で目立つように表示されます。</p>
   </div>
+  ${(() => { const missing = castsAll.filter((c) => castPatternMissing(c)); return missing.length ? `<div class="panel pattern-alert"><h3 style="margin-top:0">基本パターン未設定のキャスト（${missing.length}名）</h3><p class="hint" style="margin:0 0 6px">曜日別の基本パターンがないため、出勤は日付ごとの登録だけが頼りです。日付別に登録するか、基本パターンの登録を運営に依頼してください。</p><p style="margin:0">${missing.slice(0, 12).map((c) => esc(ja(c.name, c.id))).join("、")}${missing.length > 12 ? " ほか " + (missing.length - 12) + " 名" : ""}</p></div>` : ""; })()}
   <div class="panel shift-panel"><div id="shift-grid-wrap"></div></div>
   <datalist id="shift-time-list">${timePresetList().map((t) => `<option value="${t}">`).join("")}</datalist>`;
 
@@ -1084,9 +1560,9 @@ function shiftsRegister(el, cur) {
       const cells = ds.map((d) => {
         const s = effectiveShift(c, d);
         const key = dateKeyOf(d);
-        if (!s) return `<td><button class="scell off" data-cast="${esc(c.id)}" data-date="${key}">休み${shiftOverride(c.id, key) ? `<span class="edot" title="基本パターンから変更済み"></span>` : ""}</button></td>`;
+        if (!s) return `<td><button class="scell off${key === todayK && shiftOverride(c.id, key) ? " today-edit" : ""}" data-cast="${esc(c.id)}" data-date="${key}">休み${shiftOverride(c.id, key) ? `<span class="edot" title="基本パターンから変更済み"></span>` : ""}</button></td>`;
         const warn = shiftHoursWarning(s, shopHours(shop));
-        return `<td><button class="scell work" data-cast="${esc(c.id)}" data-date="${key}">
+        return `<td><button class="scell work${key === todayK && s.edited ? " today-edit" : ""}" data-cast="${esc(c.id)}" data-date="${key}">
           <span class="stime">${esc(s.start)}〜${esc(s.end || "")}</span>
           <span class="sbadge st-${esc(s.status)}">${esc(STATUS_LABELS[s.status] || s.status)}</span>
           ${s.availableFrom ? `<span class="sfrom">${esc(s.availableFrom)}から案内可</span>` : ""}
@@ -1138,6 +1614,24 @@ function shiftsRegister(el, cur) {
     if (!ids.length) { flash("先にキャストを選択してください"); return; }
     dates().forEach((d) => ids.forEach((id) => setShiftOverride(id, dateKeyOf(d), null)));
     flash(ids.length + "名の表示週の上書きを解除しました");
+    renderGrid();
+  });
+  const bulkTargets = () => {
+    const ids = Object.keys(state.shiftSelected).filter((id) => state.shiftSelected[id]);
+    return ids.length ? castsAll.filter((c) => ids.includes(c.id)) : filtered();
+  };
+  document.getElementById("wk-copy").addEventListener("click", () => {
+    const targets = bulkTargets();
+    if (!targets.length) { flash("対象キャストがいません"); return; }
+    const n = copyPrevWeek(targets, state.shiftBase);
+    flash(targets.length + "名の表示週へ前週をコピーしました（出勤 " + n + " 件）");
+    renderGrid();
+  });
+  document.getElementById("bulk-pattern").addEventListener("click", () => {
+    const targets = bulkTargets();
+    if (!targets.length) { flash("対象キャストがいません"); return; }
+    const n = applyOwnPattern(targets, state.shiftBase);
+    flash(targets.length + "名の基本パターンを表示週に適用しました（出勤 " + n + " 件）");
     renderGrid();
   });
   renderGrid();
@@ -1229,10 +1723,14 @@ function viewBookHome(el, cur) {
 }
 function viewLedger(el, cur) {
   const tab = tabOf("ledger", "front");
+  const focusCast = state.ledgerCast ? allCasts(cur.base.id).find((c) => c.id === state.ledgerCast) : null;
   el.innerHTML = `<h2>受付台帳</h2>
+  ${focusCast ? `<p class="focus-banner">「${esc(ja(focusCast.name, focusCast.id))}」の予約一覧を表示しています（一覧タブ）。<button type="button" class="btn sub small" id="ledger-cast-clear">絞り込みを解除</button></p>` : ""}
   ${tabsHTML("ledger", [["front", "フロント表示"], ["internal", "内部表示"], ["list", "一覧"]], tab)}
   <div id="ledger-body"></div>`;
   wireTabs(el, renderApp);
+  const clearBtn = document.getElementById("ledger-cast-clear");
+  if (clearBtn) clearBtn.addEventListener("click", () => { state.ledgerCast = ""; renderApp(); });
   const body = document.getElementById("ledger-body");
   if (tab === "internal") ledgerInternal(body, cur);
   else if (tab === "list") ledgerList(body, cur);
@@ -1305,9 +1803,10 @@ function ledgerInternal(el, cur) {
 function ledgerList(el, cur) {
   const shop = cur.base;
   const casts = allCasts(shop.id);
-  const bookings = mergedBookings(shop.id).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  let bookings = mergedBookings(shop.id).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  if (state.ledgerCast) bookings = bookings.filter((b) => b.castId === state.ledgerCast);
   el.innerHTML = `<div class="panel">
-    <p class="hint" style="margin:0 0 10px">サイト予約（このブラウザで予約された分）と、手動受付（新規受付で登録した分）を合わせた一覧です。手動受付分は状態変更・削除ができます。</p>
+    <p class="hint" style="margin:0 0 10px">サイト予約（このブラウザで予約された分）と、手動受付（新規受付で登録した分）を合わせた一覧です。手動受付分は状態変更・削除ができます。${state.ledgerCast ? "現在は1名のキャストで絞り込んでいます。" : ""}</p>
     ${bookings.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>日時</th><th>キャスト</th><th>お客様</th><th>種別</th><th>経路</th><th>料金</th><th>状態</th><th>区分</th><th></th></tr></thead><tbody>
     ${bookings.map((b) => { const c = casts.find((x) => x.id === b.castId); return `<tr>
       <td>${esc(b.date)} ${esc(b.time || "")}</td>
@@ -2420,6 +2919,7 @@ function viewApi(el, cur) {
   const all = loadJSON(LS_API, {});
   const saved = all[shop.id] || null;
   const exp = buildShiftExport(shop);
+  const pub = buildPublishExport(shop);
   const masked = saved ? "••••••••（末尾4桁：" + esc(String(saved.code).slice(-4)) + "）" : "";
   el.innerHTML = `<h2>API連携設定</h2>
   <div class="panel">
@@ -2435,6 +2935,12 @@ function viewApi(el, cur) {
       <span class="saved-flash" id="api-flash"></span>
     </form>
     <p class="notice" style="margin-top:14px">現時点では、コードの登録と下記の送信形式の整備までが有効で、<strong>外部への自動送信は行っていません</strong>。提携先APIの送信仕様（送信先・認証方式）が正式に確認でき次第、送信連携を有効化します。</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0">公開データへの反映用エクスポート（v39）</h3>
+    <p style="margin-top:0">口コミの削除・承認状態・返信、キャスト追加、店舗ブログ、店舗ニュース（お知らせ）など、この管理画面で行った変更をまとめたJSONです。<strong>公開サイトへの反映は、このJSONを公開データへ適用した時点</strong>で行われます（この画面の操作だけでは公開データは変わりません）。</p>
+    <p class="hint">現在の変更内容：口コミ削除 ${pub.counts.deletedReviews} 件 ／ 口コミの状態・返信 ${pub.counts.reviewStates} 件 ／ 手動登録の口コミ ${pub.counts.addedReviews} 件 ／ 追加キャスト ${pub.counts.addedCasts} 名 ／ ブログ公開 ${pub.counts.blogPublished} 件 ／ ニュース ${pub.counts.news} 件</p>
+    <div class="st-row"><button class="btn" type="button" id="pub-export">反映用JSONをダウンロード</button><span class="saved-flash" id="pub-flash"></span></div>
   </div>
   <div class="panel">
     <h3 style="margin-top:0">出勤データの送信形式プレビュー（今後14日分）</h3>
@@ -2478,6 +2984,7 @@ function viewApi(el, cur) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
+  document.getElementById("pub-export").addEventListener("click", () => { downloadPublishExport(shop); flash("pub-flash", "ダウンロードしました"); });
   document.getElementById("exp-copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(exp.data, null, 2)); flash("exp-flash", "コピーしました"); }
     catch { flash("exp-flash", "コピーできませんでした（ダウンロードをご利用ください）"); }
@@ -2493,6 +3000,187 @@ function viewApi(el, cur) {
 /* ---------- 通報・相談の共有ストレージ（v23） ----------
    /owner/ と同じキーを使うことで、同一ブラウザ内では店舗側の送信が運営側の受信箱に表示される。
    実サーバーは無いため、別端末・別ブラウザとは共有されない（画面内に注記）。 */
+/* ---------- 店舗ブログ（v39：CMS） ----------
+   店舗が自分で投稿するブログ。タイトル・本文・画像・公開／下書きを管理し、
+   一覧で編集・削除できる。保存はブラウザ内で、管理画面内は即時反映。
+   公開サイトの店舗ページには「店舗ブログ」欄があり、公開データ側に
+   data/shop-content.json の blog[shopId] が入ると表示される（器は公開側に実装済み）。
+   公開への反映は公開反映用エクスポートのJSON適用時点。 */
+function viewBlog(el, cur) {
+  const shop = cur.base;
+  const posts = blogPosts(shop.id);
+  const editing = state.blogEdit ? posts.find((p) => p.id === state.blogEdit) : null;
+  let pendingImage = editing ? (editing.image || "") : "";
+  const published = posts.filter((p) => p.status === "published");
+  el.innerHTML = `<h2>店舗ブログ</h2>
+  <p class="notice">店舗ブログの投稿画面です。保存はこのブラウザ内で、管理画面内では即時に反映されます。<strong>公開サイトの店舗ページへの掲載は、「公開反映用エクスポート」のJSONを公開データへ適用した時点</strong>で行われます（店舗ページ側のブログ表示欄は用意済みです）。</p>
+  <form class="panel" id="blog-form">
+    <h3 style="margin-top:0">${editing ? "記事を編集" : "新規投稿"}</h3>
+    <div class="form-grid">
+      <div class="field wide"><label>タイトル</label><input name="title" required placeholder="記事のタイトル" value="${esc(editing ? editing.title : "")}"></div>
+      <div class="field wide"><label>本文</label><textarea name="body" rows="8" required placeholder="本文を入力">${esc(editing ? editing.body : "")}</textarea></div>
+      <div class="field wide"><label>画像（任意・端末から選択）</label>
+        <input type="file" id="blog-image" accept="image/*">
+        <div class="photo-preview">${pendingImage ? `<img src="${esc(pendingImage)}" alt="">` : `<span class="hint">未選択</span>`}</div>
+      </div>
+      <div class="field"><label>状態</label><select name="status"><option value="published" ${editing && editing.status === "published" ? "selected" : ""}>公開</option><option value="draft" ${editing && editing.status === "draft" ? "selected" : ""}>下書き</option></select></div>
+    </div>
+    <button class="btn" type="submit">${editing ? "更新する" : "投稿する"}</button>
+    ${editing ? `<button class="btn sub" type="button" id="blog-cancel">編集をやめる</button>` : ""}
+    <span class="saved-flash" id="blog-flash"></span>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">投稿一覧（${posts.length}件／公開 ${published.length}件）</h3>
+  ${posts.length ? posts.map((p) => `<div class="cms-item">
+      ${p.image ? `<img class="cms-thumb" src="${esc(p.image)}" alt="">` : ""}
+      <div class="cms-main"><div class="cms-head"><strong>${esc(p.title)}</strong> <span class="badge ${p.status === "published" ? "ok" : "gray"}">${p.status === "published" ? "公開" : "下書き"}</span></div>
+      <div class="meta">${esc((p.updatedAt || p.createdAt || "").slice(0, 10))}</div>
+      <p>${esc(String(p.body || "").slice(0, 140))}${String(p.body || "").length > 140 ? "…" : ""}</p></div>
+      <div class="cms-btns">
+        <button type="button" class="btn sub small" data-blogedit="${esc(p.id)}">編集</button>
+        <button type="button" class="btn sub small" data-blogtoggle="${esc(p.id)}">${p.status === "published" ? "下書きに戻す" : "公開する"}</button>
+        <button type="button" class="btn sub small danger" data-blogdel="${esc(p.id)}">削除</button>
+      </div>
+    </div>`).join("") : `<p class="empty">まだ投稿がありません。</p>`}
+  </div>
+  ${published.length ? `<div class="panel"><h3 style="margin-top:0">公開ページでの見え方（イメージ）</h3>
+    ${published.map((p) => `<article class="blog-preview"><h4>${esc(p.title)}</h4><div class="meta">${esc((p.updatedAt || p.createdAt || "").slice(0, 10))}</div>${p.image ? `<img src="${esc(p.image)}" alt="">` : ""}<p>${esc(p.body || "")}</p></article>`).join("")}
+  </div>` : ""}`;
+  const imgInput = document.getElementById("blog-image");
+  if (imgInput) imgInput.addEventListener("change", () => {
+    fileToDataURL(imgInput, 720, (dataUrl) => {
+      pendingImage = dataUrl;
+      const prev = el.querySelector(".photo-preview");
+      if (prev) prev.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="">` : `<span class="hint">読み込めませんでした</span>`;
+    });
+  });
+  const cancel = document.getElementById("blog-cancel");
+  if (cancel) cancel.addEventListener("click", () => { state.blogEdit = null; renderApp(); });
+  document.getElementById("blog-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const title = String(fd.get("title") || "").trim();
+    const body = String(fd.get("body") || "").trim();
+    if (!title || !body) return;
+    const now = new Date().toISOString();
+    if (editing) {
+      saveBlogPosts(shop.id, posts.map((p) => p.id === editing.id ? { ...p, title, body, image: pendingImage, status: String(fd.get("status") || "published"), updatedAt: now } : p));
+      state.blogEdit = null;
+    } else {
+      saveBlogPosts(shop.id, [{ id: uid("BLG"), title, body, image: pendingImage, status: String(fd.get("status") || "published"), createdAt: now, updatedAt: now }, ...posts]);
+    }
+    renderApp();
+  });
+  el.querySelectorAll("[data-blogedit]").forEach((b) => b.addEventListener("click", () => { state.blogEdit = b.dataset.blogedit; renderApp(); window.scrollTo(0, 0); }));
+  el.querySelectorAll("[data-blogtoggle]").forEach((b) => b.addEventListener("click", () => {
+    saveBlogPosts(shop.id, blogPosts(shop.id).map((p) => p.id === b.dataset.blogtoggle ? { ...p, status: p.status === "published" ? "draft" : "published", updatedAt: new Date().toISOString() } : p));
+    renderApp();
+  }));
+  el.querySelectorAll("[data-blogdel]").forEach((b) => b.addEventListener("click", () => {
+    if (state.blogEdit === b.dataset.blogdel) state.blogEdit = null;
+    saveBlogPosts(shop.id, blogPosts(shop.id).filter((p) => p.id !== b.dataset.blogdel));
+    renderApp();
+  }));
+}
+
+/* ---------- 店舗ニュース／お知らせ（v39：CMS化） ----------
+   店舗ページのヘッダー付近のお知らせ欄に出る内容を、CMS感覚で管理する。
+   タイトル・本文・画像（任意）・公開期間・ピン留め・下書き・並び替えに対応。
+   保存はブラウザ内で、管理画面内は即時反映。公開側のお知らせ欄は shops.json の
+   notices が元データで、本画面の内容は公開反映用エクスポートで notices 形式に
+   書き出され、適用された時点で公開へ反映される。 */
+function viewNews(el, cur) {
+  const shop = cur.base;
+  const posts = newsPosts(shop.id);
+  const editing = state.newsEdit ? posts.find((p) => p.id === state.newsEdit) : null;
+  let pendingImage = editing ? (editing.image || "") : "";
+  const active = activeNews(shop.id);
+  const publicNotices = Array.isArray(shop.notices) ? shop.notices : [];
+  el.innerHTML = `<h2>お知らせ（店舗ニュース）</h2>
+  <p class="notice">店舗ページのヘッダー付近にある「お知らせ」欄の管理画面です。保存はこのブラウザ内で、下のプレビューに即時反映されます。<strong>公開サイトへの反映は、「公開反映用エクスポート」のJSONを公開データ（shops.json の notices）へ適用した時点</strong>で行われます。</p>
+  <form class="panel" id="news-form">
+    <h3 style="margin-top:0">${editing ? "お知らせを編集" : "お知らせを投稿"}</h3>
+    <div class="form-grid">
+      <div class="field wide"><label>タイトル</label><input name="title" required placeholder="お知らせのタイトル" value="${esc(editing ? editing.title : "")}"></div>
+      <div class="field wide"><label>本文</label><textarea name="body" rows="5" placeholder="本文（任意）">${esc(editing ? editing.body : "")}</textarea></div>
+      <div class="field wide"><label>画像（任意・端末から選択）</label>
+        <input type="file" id="news-image" accept="image/*">
+        <div class="photo-preview">${pendingImage ? `<img src="${esc(pendingImage)}" alt="">` : `<span class="hint">未選択</span>`}</div>
+      </div>
+      <div class="field"><label>公開開始日（任意）</label><input name="startAt" type="date" value="${esc(editing ? (editing.startAt || "").slice(0, 10) : "")}"></div>
+      <div class="field"><label>公開終了日（任意）</label><input name="endAt" type="date" value="${esc(editing ? (editing.endAt || "").slice(0, 10) : "")}"></div>
+      <div class="field"><label>状態</label><select name="status"><option value="published" ${editing && editing.status === "published" ? "selected" : ""}>公開</option><option value="draft" ${editing && editing.status === "draft" ? "selected" : ""}>下書き</option></select></div>
+      <div class="field"><label>ピン留め</label><label class="switch"><input type="checkbox" name="pin" ${editing && editing.pin ? "checked" : ""}><span class="track"></span></label> <span class="hint">一覧の先頭に固定します</span></div>
+    </div>
+    <button class="btn" type="submit">${editing ? "更新する" : "投稿する"}</button>
+    ${editing ? `<button class="btn sub" type="button" id="news-cancel">編集をやめる</button>` : ""}
+  </form>
+  <div class="panel"><h3 style="margin-top:0">お知らせ一覧（${posts.length}件）</h3>
+  <p class="hint" style="margin:0 0 10px">↑↓で並び替えできます（公開側の表示順の元になります）。ピン留めは並び順より優先して先頭に出ます。</p>
+  ${posts.length ? posts.map((p, i) => `<div class="cms-item">
+      ${p.image ? `<img class="cms-thumb" src="${esc(p.image)}" alt="">` : ""}
+      <div class="cms-main"><div class="cms-head"><strong>${esc(p.title)}</strong>
+        <span class="badge ${p.status === "published" ? "ok" : "gray"}">${p.status === "published" ? "公開" : "下書き"}</span>
+        ${p.pin ? `<span class="badge demo">ピン留め</span>` : ""}</div>
+      <div class="meta">${p.startAt ? esc(p.startAt.slice(0, 10)) + "〜" : ""}${p.endAt ? "〜" + esc(p.endAt.slice(0, 10)) : ""}</div>
+      <p>${esc(String(p.body || "").slice(0, 120))}${String(p.body || "").length > 120 ? "…" : ""}</p></div>
+      <div class="cms-btns">
+        <button type="button" class="btn sub small" data-newsmove="-1" data-id="${esc(p.id)}" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button type="button" class="btn sub small" data-newsmove="1" data-id="${esc(p.id)}" ${i === posts.length - 1 ? "disabled" : ""}>↓</button>
+        <button type="button" class="btn sub small" data-newsedit="${esc(p.id)}">編集</button>
+        <button type="button" class="btn sub small danger" data-newsdel="${esc(p.id)}">削除</button>
+      </div>
+    </div>`).join("") : `<p class="empty">まだお知らせがありません。</p>`}
+  </div>
+  <div class="panel"><h3 style="margin-top:0">店舗ページのお知らせ欄プレビュー（管理画面の投稿分）</h3>
+  ${active.length ? `<ul class="notice-list">${active.map((p) => `<li><time>${esc((p.startAt || p.createdAt || "").slice(0, 10))}</time> <span>${p.pin ? "📌 " : ""}${esc(p.title)}</span></li>`).join("")}</ul>` : `<p class="empty">現在、公開期間中のお知らせはありません。</p>`}
+  ${publicNotices.length ? `<h3>現在の公開データのお知らせ（参考）</h3><ul class="notice-list">${publicNotices.slice(0, 5).map((n) => `<li><time>${esc(n.date || "")}</time> <span>${esc(ja(n.title, ""))}</span></li>`).join("")}</ul>` : ""}
+  </div>`;
+  const imgInput = document.getElementById("news-image");
+  if (imgInput) imgInput.addEventListener("change", () => {
+    fileToDataURL(imgInput, 720, (dataUrl) => {
+      pendingImage = dataUrl;
+      const prev = el.querySelector(".photo-preview");
+      if (prev) prev.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="">` : `<span class="hint">読み込めませんでした</span>`;
+    });
+  });
+  const cancel = document.getElementById("news-cancel");
+  if (cancel) cancel.addEventListener("click", () => { state.newsEdit = null; renderApp(); });
+  document.getElementById("news-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const title = String(fd.get("title") || "").trim();
+    if (!title) return;
+    const now = new Date().toISOString();
+    const rec = {
+      title, body: String(fd.get("body") || "").trim(), image: pendingImage,
+      startAt: String(fd.get("startAt") || ""), endAt: String(fd.get("endAt") || ""),
+      pin: fd.get("pin") === "on", status: String(fd.get("status") || "published"), updatedAt: now,
+    };
+    if (editing) {
+      saveNewsPosts(shop.id, posts.map((p) => p.id === editing.id ? { ...p, ...rec } : p));
+      state.newsEdit = null;
+    } else {
+      saveNewsPosts(shop.id, [{ id: uid("NWS"), createdAt: now, ...rec }, ...posts]);
+    }
+    renderApp();
+  });
+  el.querySelectorAll("[data-newsedit]").forEach((b) => b.addEventListener("click", () => { state.newsEdit = b.dataset.newsedit; renderApp(); window.scrollTo(0, 0); }));
+  el.querySelectorAll("[data-newsdel]").forEach((b) => b.addEventListener("click", () => {
+    if (state.newsEdit === b.dataset.newsdel) state.newsEdit = null;
+    saveNewsPosts(shop.id, newsPosts(shop.id).filter((p) => p.id !== b.dataset.newsdel));
+    renderApp();
+  }));
+  el.querySelectorAll("[data-newsmove]").forEach((b) => b.addEventListener("click", () => {
+    const list = newsPosts(shop.id);
+    const idx = list.findIndex((p) => p.id === b.dataset.id);
+    const to = idx + Number(b.dataset.newsmove);
+    if (idx < 0 || to < 0 || to >= list.length) return;
+    [list[idx], list[to]] = [list[to], list[idx]];
+    saveNewsPosts(shop.id, list);
+    renderApp();
+  }));
+}
+
 function loadReports() { const v = loadJSON(LS_REPORTS, []); return Array.isArray(v) ? v : []; }
 function saveReports(list) { saveJSON(LS_REPORTS, list); }
 function loadThreads() { const v = loadJSON(LS_THREADS, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
@@ -2898,12 +3586,21 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   let dmJob = null;
   try { const q = new URLSearchParams((typeof location !== "undefined" && location.search) || ""); if (q.get("mode") === "driver") dmJob = q.get("job"); } catch { /* パラメータなし */ }
   if (dmJob) { renderDriverMode(dmJob); return; }
+  let linkParams = null;
+  try {
+    const q = new URLSearchParams((typeof location !== "undefined" && location.search) || "");
+    if (q.get("cast") || q.get("view")) linkParams = { cast: q.get("cast") || "", view: q.get("view") || "" };
+  } catch { /* パラメータなし */ }
   const sess = parseSession(sessionStorage.getItem(SS_SESSION));
   if (sess && state.shops.some((s) => s.id === sess.shopId)) {
     state.shopId = sess.shopId;
     state.role = sess.role;
+    if (linkParams) applyDeepLink(linkParams);
     renderApp();
   } else {
+    if (linkParams) {
+      try { sessionStorage.setItem(SS_DEEPLINK, JSON.stringify({ shop: sess ? sess.shopId : null, link: linkParams })); } catch { /* 保存できない環境では無視 */ }
+    }
     renderLogin();
   }
 })();

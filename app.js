@@ -352,7 +352,7 @@ function render(focus) {
    files load on demand when a view that needs them is opened. */
 const dataKeys = { cast: "members", feed: "feed", prefectures: "regionGroups", curations: "curations",
   shops: "shops", "prefecture-coordinates": "coordinates", "cast-stats": "castStats",
-  columns: "columns", diary: "diary", reviews: "reviews" };
+  columns: "columns", diary: "diary", reviews: "reviews", "shop-content": "shopContent" };
 const coreDataFiles = ["cast", "feed", "prefectures", "curations", "shops", "cast-stats"];
 const loadedSets = new Set();
 const loadedProfiles = new Set();
@@ -414,6 +414,7 @@ function ensureProfile(id) {
 function viewDataNeeds(view = route.view) {
   const needs = [];
   if (view === "shop" || view === "detail") needs.push("reviews", "diary");
+  if (view === "shop") needs.push("shop-content");
   if (view === "diary" || view === "diarypost") needs.push("diary");
   if (view === "columns" || view === "column") needs.push("columns");
   return needs;

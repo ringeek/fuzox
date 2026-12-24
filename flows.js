@@ -1,4 +1,4 @@
-import { breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
+import { adminCastLinks, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
 import { followButton } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
@@ -73,6 +73,8 @@ function profile(member, { t, lang, url }) {
   </section>`;
 }
 
+const shopReplyLabel = (lang) => localLabel({ ja: "店舗からの返信", en: "Reply from the shop", zh: "店铺回复", th: "การตอบกลับจากร้าน", ko: "매장 답변" }, lang);
+
 function castReviews(context) {
   const { member, shops, reviews, t, lang } = context;
   if (!reviews) return "";
@@ -88,6 +90,7 @@ function castReviews(context) {
         <span class="shop-review-score">★ ${Number(entry.score).toFixed(1)}</span></div>
       ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
       <p class="shop-prose">${escape(trField(entry, "body", lang))}</p>
+      ${entry.reply?.text ? `<div class="shop-review-reply"><span class="shop-review-reply-label">${escape(shopReplyLabel(lang))}</span><p class="shop-prose">${escape(entry.reply.text)}</p></div>` : ""}
     </article></li>`).join("")}</ol></section>`;
 }
 
@@ -180,6 +183,7 @@ function detail(context) {
     .sort((a, b) => b.date.localeCompare(a.date));
   return `<main id="main" class="container content-page detail-page">
     ${detailBreadcrumb(context)}
+    ${adminCastLinks(member, { detail: true })}
     <div class="detail-grid${images ? "" : " detail-grid--text"}">
       ${images}
       <div class="detail-info">

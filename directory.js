@@ -1,4 +1,4 @@
-import { breadcrumbs, escape, fromPrice, homeSegment, personName, photo, photoSource, rating, shopBracket } from "./components.js";
+import { adminCastLinks, breadcrumbs, escape, fromPrice, homeSegment, personName, photo, photoSource, rating, shopBracket } from "./components.js";
 import { bookingTimes, shiftForDate, shiftStatus } from "./schedule.js";
 
 export const legalPages = ["company", "terms", "refunds", "disclosures"];
@@ -63,6 +63,7 @@ export function castCard(member, shift, context) {
       </div>
       <div class="card-rating-row">${rating(member, context)}</div>
       <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>
+      ${adminCastLinks(member)}
       <div class="card-foot">
         <p class="card-price">${fromPrice(member.prices, context)}</p>
         ${canBook ? `<a class="card-book" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route>

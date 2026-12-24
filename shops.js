@@ -118,6 +118,8 @@ function shopBasics(shop, { lang, t }) {
 }
 
 const dutyCountLabel = { ja: "本日出勤", en: "Working today", zh: "今日出勤", th: "เข้าทำงานวันนี้", ko: "오늘 출근" };
+const shopReplyLabel = { ja: "店舗からの返信", en: "Reply from the shop", zh: "店铺回复", th: "การตอบกลับจากร้าน", ko: "매장 답변" };
+const shopBlogLabel = { ja: "店舗ブログ", en: "Shop blog", zh: "店铺博客", th: "บล็อกของร้าน", ko: "매장 블로그" };
 const waitingCountLabel = { ja: "待機中", en: "Available now", zh: "待机中", th: "พร้อมให้บริการ", ko: "대기 중" };
 const peopleUnit = { ja: "人", en: "", zh: "人", th: " คน", ko: "명" };
 
@@ -182,6 +184,7 @@ function shopReviews(reviews, context, entry) {
       ${trField(entry, "title", lang) ? `<h3>${escape(trField(entry, "title", lang))}</h3>` : ""}
       ${entry.castName || entry.usage ? `<p class="muted">${[castLink(entry), entry.usage ? escape(trField(entry, "usage", lang)) : ""].filter(Boolean).join(" · ")}</p>` : ""}
       <p class="shop-prose">${escape(trField(entry, "body", lang))}</p>
+      ${entry.reply?.text ? `<div class="shop-review-reply"><span class="shop-review-reply-label">${escape(localLabel(shopReplyLabel, lang))}</span><p class="shop-prose">${escape(entry.reply.text)}</p></div>` : ""}
     </article></li>`).join("")}</ol>`;
   return `<section class="panel shop-reviews"><h2>${t("shopReviews")}</h2>
     <div class="shop-review-summary">${rating({ rating: reviews.rating, reviewCount: reviews.count }, context)}</div>
@@ -427,6 +430,23 @@ function shopNotices(shop, context, limit = 0) {
       <span>${escape(trField(notice, "title", lang))}</span></li>`).join("")}</ul></section>`;
 }
 
+/* v39: shop blog slot. Posts come from data/shop-content.json
+   (blog[shopId], published entries only). The shop admin's blog CMS
+   exports exactly this shape; until posts are applied to the published
+   data the section stays hidden. */
+function shopBlog(entry, context) {
+  const { lang } = context;
+  const posts = (context.shopContent?.blog?.[entry.id] ?? []).filter((post) => post && post.title && post.status !== "draft");
+  if (!posts.length) return "";
+  return `<section class="panel shop-blog"><h2>${escape(localLabel(shopBlogLabel, lang))}</h2>
+    ${posts.map((post) => `<article class="shop-blog-post">
+      <h3>${escape(post.title)}</h3>
+      ${post.date ? `<time datetime="${escape(String(post.date).replaceAll("/", "-"))}">${escape(post.date)}</time>` : ""}
+      ${post.image ? `<img src="${escape(post.image)}" alt="" loading="lazy">` : ""}
+      <p class="shop-prose">${escape(post.body ?? "")}</p>
+    </article>`).join("")}</section>`;
+}
+
 function shopTerms(shop, context) {
   const { lang, t } = context;
   const payment = localLabel(shop.paymentNote, lang);
@@ -499,6 +519,7 @@ function shopDetail(context) {
     ${shopTravel(entry, context)}
     ${posts.length ? `<section class="region-list shop-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(posts.slice(0, 6), context, "h3")}</section>` : ""}
     ${shopReviews(reviews?.[entry.id], context, entry)}
+    ${shopBlog(entry, context)}
     <div class="shop-bottom-details">
       ${shopBasics(entry, context)}
       ${shopAccess(entry, context)}
