@@ -1,4 +1,12 @@
 /* FUZOX 店舗管理画面（店舗側・フロントのみ・実バックエンドなし）
+   - v32: 5点改修。(1) スマホ専用の直感UI（TOPに大きなタイルの「今日やること」ホーム、
+     出勤登録はカード式ステップ編集に読み替え）。(2) ドライバービュー新設（予約と紐づく
+     送迎案件の地図追跡。位置は店舗起点のシミュレーションで、実GPSではない旨を明記。
+     地図タイルが読めない場合はSVG模式地図にフォールバック。?mode=driver&job= で
+     ドライバー専用画面）。(3) 文字サイズ設定（標準／大／特大、端末側に保存し全画面に適用）。
+     (4) 権限3段階（スタッフ／リーダー／オーナー）でメニューと到達可能画面を分離
+     （画面表示上の疑似制御。セッションは {shop, role} のJSON、旧形式の文字列はオーナー扱い）。
+     (5) PC版は密度の高いテーブル中心の「少し古めの業務UI」に寄せた（CSS側）。
    - v28: 大手ポータルの店舗管理画面の構成に倣い、メニューIAと画面群を再構築。
      セクション型サイドバー（TOP／アクセス／キャスト／予約管理／お店情報／サポート／設定）、
      出勤情報のタブ化（登録／並び順変更／出勤確認／今すぐ案内可）、予約管理（ホーム／受付台帳
@@ -38,6 +46,8 @@ const LS_MBOOK = "fuzox.admin.manualBookings.v1";
 const LS_CUSTOMERS = "fuzox.admin.customers.v1";
 const LS_FEESET = "fuzox.admin.feeSettings.v1";
 const LS_INQUIRIES = "fuzox.admin.inquiries.v1";
+const LS_FONT = "fuzox.admin.fontSize.v1";
+const LS_DRIVER = "fuzox.admin.driverJobs.v1";
 const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
 const SS_SESSION = "fuzox.admin.session";
@@ -46,7 +56,7 @@ const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const root = document.getElementById("admin-root");
-const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, view: "top", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review", tab: {}, ledgerDate: null, perfRange: "day", reviewQuery: "", reviewCast: "" };
+const state = { shops: [], casts: [], diary: [], reviews: {}, shopId: null, role: "owner", view: "top", shiftBase: null, shiftSelected: {}, shiftQuery: "", analyticsRange: 7, reportType: "review", tab: {}, ledgerDate: null, perfRange: "day", reviewQuery: "", reviewCast: "", driverJob: null, driverTimer: null, spShiftEdit: null };
 const STATUS_LABELS = { available: "受付中", withGuest: "接客中", booked: "予約優先" };
 const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
 
@@ -216,6 +226,51 @@ function saveShopContent(shopId, content) {
 }
 function uid(prefix) { return prefix + "-" + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
 
+/* ---------- v32: 権限（3段階）・文字サイズ・セッション ---------- */
+/* ロールごとに到達できる画面。オーナーは全画面。スタッフは日々の運用、
+   リーダーはスタッフ分＋販促・分析・台帳系、という割り当て。 */
+const ROLE_LABELS = { staff: "スタッフ", leader: "リーダー", owner: "オーナー" };
+const ROLE_VIEWS = {
+  staff: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report"],
+  leader: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report",
+    "casts", "customers", "performance", "analytics", "prices", "coupons", "events", "pr", "mail", "inquiry"],
+  owner: null, /* null = 全画面 */
+};
+function canView(key) {
+  const allow = ROLE_VIEWS[state.role] || null;
+  return allow === null || allow.includes(key);
+}
+/* セッションは {shop, role} のJSON。旧形式（店舗IDの文字列だけ）はオーナー権限として読み替える */
+function parseSession(raw) {
+  if (!raw) return null;
+  try {
+    const j = JSON.parse(raw);
+    if (j && typeof j === "object" && j.shop) return { shopId: j.shop, role: ROLE_LABELS[j.role] ? j.role : "owner" };
+  } catch { /* 旧形式として扱う */ }
+  return { shopId: raw, role: "owner" };
+}
+/* 文字サイズ（標準／大／特大）：端末側に保存し、html のクラスで全画面に効かせる */
+const FONT_SIZES = [["normal", "標準"], ["large", "大"], ["xlarge", "特大"]];
+function fontSizeKey() { const v = loadJSON(LS_FONT, "normal"); return FONT_SIZES.some(([k]) => k === v) ? v : "normal"; }
+function applyFontSize() {
+  const key = fontSizeKey();
+  const de = document.documentElement;
+  if (de && de.classList) { de.classList.toggle("fs-large", key === "large"); de.classList.toggle("fs-xlarge", key === "xlarge"); }
+}
+function fontSwitchHTML() {
+  const cur = fontSizeKey();
+  return `<div class="font-switch"><span class="font-switch-lbl">文字サイズ</span><span class="font-switch-btns">${FONT_SIZES.map(([k, l]) => `<button type="button" data-font="${k}" class="${cur === k ? "active" : ""}">${l}</button>`).join("")}</span></div>`;
+}
+function wireFontSwitch(scope) {
+  scope.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => { saveJSON(LS_FONT, b.dataset.font); applyFontSize(); renderApp(); }));
+}
+/* 狭幅（スマホ）判定。テスト環境など matchMedia が無い場合は PC 扱い */
+function isNarrow() {
+  if (typeof window === "undefined") return false;
+  if (window.matchMedia) return window.matchMedia("(max-width: 760px)").matches;
+  return (window.innerWidth || 1025) <= 760;
+}
+
 /* ---------- ログイン ---------- */
 function renderLogin(error = "") {
   const options = [...state.shops]
@@ -226,6 +281,12 @@ function renderLogin(error = "") {
     <h1>FUZOX 店舗ログイン</h1>
     <p class="login-sub">各店舗の運営者向けの管理画面（店舗側）です。ここでログインした店舗のデータだけが表示・編集でき、他の店舗のデータは見られません。一般のお客様はご利用いただけません。</p>
     <div class="field"><label for="login-shop">店舗</label><select id="login-shop">${options}</select></div>
+    <div class="field"><label for="login-role">権限（あなたの役職）</label><select id="login-role">
+      <option value="staff">スタッフ（日々の運用だけ）</option>
+      <option value="leader">リーダー（販促・分析もOK）</option>
+      <option value="owner" selected>オーナー（全部OK）</option>
+    </select>
+    <p class="hint">権限によって、見えるメニューと使える機能が変わります。</p></div>
     <div class="field"><label for="login-pass">パスワード</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="パスワードを入力">
     <p class="hint">※ デモ用ログインのため、任意のパスワードでログインできます。</p></div>
     ${error ? `<p class="notice">${esc(error)}</p>` : ""}
@@ -237,8 +298,11 @@ function renderLogin(error = "") {
     const pass = document.getElementById("login-pass").value.trim();
     if (!pass) { renderLogin("パスワードを入力してください。"); return; }
     const shopId = document.getElementById("login-shop").value;
-    sessionStorage.setItem(SS_SESSION, shopId);
+    const roleEl = document.getElementById("login-role");
+    const role = roleEl && ROLE_LABELS[roleEl.value] ? roleEl.value : "owner";
+    sessionStorage.setItem(SS_SESSION, JSON.stringify({ shop: shopId, role }));
     state.shopId = shopId;
+    state.role = role;
     state.view = "top";
     renderApp();
   });
@@ -249,7 +313,7 @@ function renderLogin(error = "") {
 const NAV = [
   { sec: null, items: [["top", "管理画面TOP"]] },
   { sec: "予約管理", items: [
-    ["ledger", "受付台帳"], ["newbooking", "新規受付"], ["bookhome", "予約ホーム"], ["customers", "顧客台帳"], ["performance", "成績"],
+    ["ledger", "受付台帳"], ["newbooking", "新規受付"], ["bookhome", "予約ホーム"], ["customers", "顧客台帳"], ["performance", "成績"], ["driver", "ドライバー"],
   ] },
   { sec: "キャスト", items: [
     ["shifts", "出勤情報"], ["diary", "写メ日記"], ["reviews", "口コミ"], ["casts", "キャスト情報"],
@@ -267,14 +331,19 @@ const NAV = [
 ];
 const VIEW_TITLES = {};
 NAV.forEach((g) => g.items.forEach(([k, l]) => { VIEW_TITLES[k] = l; }));
+/* v32: 現在のロールで見えるメニューだけに絞った NAV（空グループは落とす） */
+function visibleNav() {
+  return NAV.map((g) => ({ sec: g.sec, items: g.items.filter(([k]) => canView(k)) })).filter((g) => g.items.length);
+}
 /* アコーディオンの開閉状態（再描画をまたいで保持）。初回は狭幅なら現在地のセクションのみ、広幅なら全開。 */
 let openSecs = null;
 function ensureOpenSecs() {
-  const curSec = (NAV.find((g) => g.sec && g.items.some(([k]) => k === state.view)) || {}).sec;
+  const nav = visibleNav();
+  const curSec = (nav.find((g) => g.sec && g.items.some(([k]) => k === state.view)) || {}).sec;
   if (!openSecs) {
     const narrow = typeof window !== "undefined" && !!window.innerWidth && window.innerWidth <= 760;
-    const firstSec = (NAV.find((g) => g.sec) || {}).sec;
-    openSecs = narrow ? new Set([curSec || firstSec].filter(Boolean)) : new Set(NAV.filter((g) => g.sec).map((g) => g.sec));
+    const firstSec = (nav.find((g) => g.sec) || {}).sec;
+    openSecs = narrow ? new Set([curSec || firstSec].filter(Boolean)) : new Set(nav.filter((g) => g.sec).map((g) => g.sec));
   }
   if (curSec) openSecs.add(curSec);
 }
@@ -284,12 +353,13 @@ function setDrawer(open) {
   if (document.body) document.body.classList.toggle("drawer-lock", open);
 }
 function renderApp() {
+  if (state.driverTimer) { clearInterval(state.driverTimer); state.driverTimer = null; }
   const cur = currentShop();
   if (!cur) { root.innerHTML = `<p class="admin-boot">店舗データが読み込めませんでした。</p>`; return; }
   const shop = cur.base;
   ensureOpenSecs();
   const navBtn = ([key, label]) => `<button data-view="${key}" class="${state.view === key ? "active" : ""}">${label}</button>`;
-  const navHTML = NAV.map((g) => {
+  const navHTML = visibleNav().map((g) => {
     if (!g.sec) return `<div class="nav-group plain">${g.items.map(navBtn).join("")}</div>`;
     const open = openSecs.has(g.sec);
     const hasActive = g.items.some(([k]) => k === state.view);
@@ -302,10 +372,11 @@ function renderApp() {
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
     <aside class="sidebar" id="admin-sidebar">
       <div class="brand"><strong>FUZOX</strong><span>店舗管理画面（店舗側） / Shop Admin</span><button type="button" class="drawer-close" id="drawer-close" aria-label="メニューを閉じる">×</button></div>
-      <div class="side-shop"><div class="side-shop-name">${esc(cur.name)}</div><div class="side-shop-meta">${esc(ja(shop.genre, ""))} ／ ${esc(ja(shop.area, ""))}</div></div>
+      <div class="side-shop"><div class="side-shop-name">${esc(cur.name)}</div><div class="side-shop-meta">${esc(ja(shop.genre, ""))} ／ ${esc(ja(shop.area, ""))}</div><div class="side-role">権限：<span class="role-badge">${esc(ROLE_LABELS[state.role] || "オーナー")}</span></div></div>
       <nav>${navHTML}</nav>
       <div class="side-foot">
-        <p class="side-note">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）。編集内容はこのブラウザ（localStorage）に保存され、公開データ（JSON）は変更されません。</p>
+        ${fontSwitchHTML()}
+        <p class="side-note">ログイン中の店舗専用の表示です（店舗の変更はログアウト後に再ログイン）。編集内容はこのブラウザ（localStorage）に保存され、公開データ（JSON）は変更されません。権限によるメニューの切り分けは画面表示上の疑似制御です。</p>
         <a href="../" style="color:inherit">← 一般サイトを見る</a><br><br>
         <button class="btn ghost" id="logout-btn">ログアウト</button>
       </div>
@@ -320,6 +391,7 @@ function renderApp() {
       <header class="topbar">
         <span class="shop-name">${esc(cur.name)}</span>
         <span class="badge gray">${esc(shop.id)}</span>
+        <span class="badge">権限：${esc(ROLE_LABELS[state.role] || "オーナー")}</span>
         <span class="spacer"></span>
         <span class="topbar-view">${esc(VIEW_TITLES[state.view] || "")}</span>
       </header>
@@ -342,16 +414,23 @@ function renderApp() {
   document.getElementById("logout-btn").addEventListener("click", () => {
     sessionStorage.removeItem(SS_SESSION);
     state.shopId = null;
+    state.role = "owner";
+    state.driverJob = null;
     renderLogin();
   });
+  wireFontSwitch(root);
   const content = document.getElementById("admin-content");
-  content.classList.toggle("wide", ["shifts", "analytics", "ledger", "casts"].includes(state.view));
+  content.classList.toggle("wide", ["shifts", "analytics", "ledger", "casts", "driver"].includes(state.view));
   const VIEWS = {
     top: viewTop, analytics: viewAnalytics, shifts: viewShifts, casts: viewCastInfo, diary: viewDiary, reviews: viewReviews,
-    bookhome: viewBookHome, ledger: viewLedger, customers: viewCustomers, performance: viewPerformance, newbooking: viewNewBooking,
+    bookhome: viewBookHome, ledger: viewLedger, customers: viewCustomers, performance: viewPerformance, newbooking: viewNewBooking, driver: viewDriver,
     shopinfo: viewShopInfo, prices: viewPrices, coupons: viewCoupons, events: viewEvents, pr: viewPr, mail: viewMail,
     report: viewReport, support: viewSupport, inquiry: viewInquiry, feeset: viewSettings, api: viewApi,
   };
+  if (VIEWS[state.view] && !canView(state.view)) {
+    content.innerHTML = `<h2>${esc(VIEW_TITLES[state.view] || "")}</h2><div class="panel"><p class="empty">この画面は「${esc(ROLE_LABELS[state.role] || "")}」権限では使えません。<br>必要な場合は、権限のある方に操作してもらうか、ログアウトして権限を選び直してください。</p></div>`;
+    return;
+  }
   (VIEWS[state.view] || viewTop)(content, cur);
 }
 
@@ -395,7 +474,24 @@ function viewTop(el, cur) {
     ["mail", "メール配信", "会員向けお知らせ"],
     ["analytics", "アクセス統計", "PV・売上の確認"],
   ];
+  /* v32: スマホ専用「今日やること」タイルホーム（CSSで狭幅のみ表示。大きなタイルで1タップ遷移） */
+  const drvActive = driverJobs(shop.id).filter((j) => ["departed", "moving", "near"].includes(driverStateOf(j.key).status)).length;
+  const spTiles = [
+    ["shifts", "出", "#1e9e62", "出勤情報", "本日 " + working.length + "名が出勤"],
+    ["ledger", "台", "#171221", "受付台帳", "今日の予約 " + todayBookings.length + "件"],
+    ["newbooking", "＋", "#d6336c", "新規受付", "電話予約などを登録"],
+    ["driver", "車", "#2563eb", "ドライバー", drvActive ? "進行中 " + drvActive + "件" : "送迎の様子を見る"],
+    ["diary", "記", "#7c3aed", "写メ日記", "投稿 " + diary.all.length + "件"],
+    ["reviews", "星", "#b8860b", "口コミ", "口コミ " + (rev.count || rev.items.length) + "件"],
+    ["support", "相", "#0e7c86", "運営への相談", ownerWaiting ? "返信が届いています！" : "困ったらここから相談"],
+    ["performance", "績", "#4c4356", "成績", "売上・件数を見る"],
+  ].filter(([v]) => canView(v));
+  const spHome = `<div class="sp-home">
+    <div class="sp-home-head"><strong>今日やること</strong><span>${esc(dateLabelJP(new Date()))}</span></div>
+    <div class="sp-tiles">${spTiles.map(([v, ic, col, l, sub]) => `<button type="button" class="sp-tile" data-goto="${v}"><span class="sp-ic" style="background:${col}">${ic}</span><span class="sp-tx"><strong>${l}</strong><span>${esc(sub)}</span></span><span class="sp-arrow">›</span></button>`).join("")}</div>
+  </div>`;
   el.innerHTML = `<h2>管理画面TOP</h2>
+  ${spHome}
   ${OPS_NOTICES.filter((n) => n.important).map((n) => `<div class="alert-box"><strong>重要なお知らせ</strong> ${esc(n.date)}：${esc(n.title)}<br><span>${esc(n.body)}</span></div>`).join("")}
   <div class="top-grid">
     <div>
@@ -427,7 +523,7 @@ function viewTop(el, cur) {
         <h3 style="margin-top:0">要対応</h3>
         ${todos.length ? todos.map((t) => `<button type="button" class="todo-item" data-goto="${t.view}">${esc(t.label)}<span>→</span></button>`).join("") : `<p class="empty">対応が必要な項目はありません。</p>`}
       </div>
-      <div class="panel">
+      <div class="panel shortcut-panel">
         <h3 style="margin-top:0">ショートカット</h3>
         <div class="tile-grid">
           ${tiles.map(([v, l, d]) => `<button type="button" class="tile" data-goto="${v}"><strong>${l}</strong><span>${d}</span></button>`).join("")}
@@ -740,6 +836,7 @@ function viewShifts(el, cur) {
   if (tab === "order") viewShiftOrder(body, cur);
   else if (tab === "confirm") viewShiftConfirm(body, cur);
   else if (tab === "now") viewNowAvailable(body, cur);
+  else if (isNarrow()) shiftsRegisterSP(body, cur);
   else shiftsRegister(body, cur);
 }
 function viewShiftOrder(el, cur) {
@@ -827,6 +924,110 @@ function viewNowAvailable(el, cur) {
       ${s.availableFrom ? `<div class="hint">${esc(s.availableFrom)}〜 案内可</div>` : ""}
       </div></div>`; }).join("")}</div>` : `<p class="empty">本日の出勤登録がありません。</p>`}
   </div>`;
+}
+
+/* v32: スマホ専用の出勤登録（カード式・ステップ編集）。保存先・解決順はPCグリッドと同じ */
+function shiftsRegisterSP(el, cur) {
+  const shop = cur.base;
+  const castsAll = shopCasts(shop.id);
+  if (!state.shiftBase) state.shiftBase = new Date();
+  const hours = shopHours(shop);
+  el.innerHTML = `<p class="notice">出勤の変更はボタンを押すだけです。<strong>押した時点で保存されます</strong>（このブラウザ内のみ）。まとめての設定はPC画面で行えます。</p>
+  <div class="panel sp-shift-tools">
+    <div class="sp-week-nav">
+      <button type="button" class="btn sub" id="sp-wk-prev">← 前の週</button>
+      <button type="button" class="btn" id="sp-wk-today">今日</button>
+      <button type="button" class="btn sub" id="sp-wk-next">次の週 →</button>
+    </div>
+    <div class="sp-week-range" id="sp-wk-range"></div>
+    <input id="sp-shift-q" type="search" value="${esc(state.shiftQuery)}" placeholder="名前で探す">
+    <span class="saved-flash" id="sp-shift-flash"></span>
+  </div>
+  <div id="sp-shift-list"></div>
+  <datalist id="shift-time-list">${timePresetList().map((t) => `<option value="${t}">`).join("")}</datalist>`;
+
+  const flash = (msg) => { const f = document.getElementById("sp-shift-flash"); if (f) { f.textContent = msg; setTimeout(() => { f.textContent = ""; }, 2600); } };
+  const dates = () => Array.from({ length: 7 }, (_, i) => addDays(state.shiftBase, i));
+  const filtered = () => {
+    const q = state.shiftQuery.trim().toLowerCase();
+    return q ? castsAll.filter((c) => ja(c.name, c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q)) : castsAll;
+  };
+  const timeOptions = (sel) => {
+    const list = timePresetList();
+    if (sel && !list.includes(sel)) list.unshift(sel);
+    return list.map((t) => `<option value="${t}" ${t === sel ? "selected" : ""}>${t}</option>`).join("");
+  };
+
+  function renderCards() {
+    const ds = dates();
+    const list = filtered();
+    const todayK = dateKeyOf(new Date());
+    const rangeEl = document.getElementById("sp-wk-range");
+    if (rangeEl) rangeEl.textContent = (ds[0].getMonth() + 1) + "/" + ds[0].getDate() + "（" + WEEKDAY_JA[ds[0].getDay()] + "）〜 " + (ds[6].getMonth() + 1) + "/" + ds[6].getDate() + "（" + WEEKDAY_JA[ds[6].getDay()] + "）の出勤";
+    const wrap = document.getElementById("sp-shift-list");
+    if (!wrap) return;
+    wrap.innerHTML = list.length ? list.map((c) => {
+      const todayShift = effectiveShift(c, new Date());
+      const rows = ds.map((d) => {
+        const key = dateKeyOf(d);
+        const s = effectiveShift(c, d);
+        const isToday = key === todayK;
+        const editing = state.spShiftEdit === c.id + "|" + key;
+        let row = `<div class="sp-day${isToday ? " is-today" : ""}">
+          <span class="sp-day-d">${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_JA[d.getDay()]}）${isToday ? "・今日" : ""}</span>
+          ${s ? `<span class="sp-day-t">${esc(s.start)}〜${esc(s.end || "")}</span><span class="sbadge st-${esc(s.status)}">${esc(STATUS_LABELS[s.status] || s.status)}</span>`
+              : `<span class="sp-day-off">お休み</span>`}
+          <button type="button" class="btn ${s ? "sub" : ""} sp-edit-btn" data-edit="${esc(c.id)}|${key}">${s ? "変更" : "出勤にする"}</button>
+        </div>`;
+        if (editing) {
+          row += `<div class="sp-editor">
+            <label class="sp-big-toggle"><input type="checkbox" id="spe-work" ${s ? "checked" : ""}> <span>出勤する</span></label>
+            <div class="sp-editor-fields">
+              <label>開始<select id="spe-start">${timeOptions(s ? s.start : hours.open)}</select></label>
+              <label>終了<select id="spe-end">${timeOptions(s ? s.end : hours.close)}</select></label>
+              <label>状態<select id="spe-status">${Object.entries(STATUS_LABELS).map(([v, l]) => `<option value="${v}" ${s && s.status === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+            </div>
+            <p class="hint">営業時間：${esc(hours.open)}〜${esc(hours.close)}（範囲外でも保存できます）</p>
+            <div class="sp-editor-btns">
+              <button type="button" class="btn" id="spe-save">保存する</button>
+              <button type="button" class="btn sub" id="spe-reset">パターンに戻す</button>
+              <button type="button" class="btn sub" id="spe-close">閉じる</button>
+            </div>
+          </div>`;
+        }
+        return row;
+      }).join("");
+      return `<div class="sp-cast-card">
+        <div class="sp-cast-head">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : `<span class="sp-cast-nophoto">写真なし</span>`}<span class="sp-cast-name">${esc(ja(c.name, c.id))}</span><span class="sp-cast-today">${todayShift ? "今日 " + esc(todayShift.start) + "〜" : "今日はお休み"}</span></div>
+        ${rows}
+      </div>`;
+    }).join("") : `<p class="empty">条件に合うキャストがいません。</p>`;
+
+    wrap.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
+      state.spShiftEdit = state.spShiftEdit === b.dataset.edit ? null : b.dataset.edit;
+      renderCards();
+    }));
+    const saveBtn = document.getElementById("spe-save");
+    if (saveBtn) {
+      const [castId, key] = String(state.spShiftEdit || "").split("|");
+      document.getElementById("spe-close").addEventListener("click", () => { state.spShiftEdit = null; renderCards(); });
+      document.getElementById("spe-reset").addEventListener("click", () => { setShiftOverride(castId, key, null); state.spShiftEdit = null; flash("基本パターンに戻しました"); renderCards(); });
+      saveBtn.addEventListener("click", () => {
+        const work = document.getElementById("spe-work").checked;
+        if (!work) setShiftOverride(castId, key, { off: true });
+        else setShiftOverride(castId, key, { start: document.getElementById("spe-start").value, end: document.getElementById("spe-end").value, status: document.getElementById("spe-status").value });
+        state.spShiftEdit = null;
+        flash("保存しました");
+        renderCards();
+      });
+    }
+  }
+
+  document.getElementById("sp-wk-prev").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, -7); renderCards(); });
+  document.getElementById("sp-wk-next").addEventListener("click", () => { state.shiftBase = addDays(state.shiftBase, 7); renderCards(); });
+  document.getElementById("sp-wk-today").addEventListener("click", () => { state.shiftBase = new Date(); renderCards(); });
+  document.getElementById("sp-shift-q").addEventListener("change", (e) => { state.shiftQuery = e.target.value; renderCards(); });
+  renderCards();
 }
 
 function shiftsRegister(el, cur) {
@@ -1308,6 +1509,267 @@ function viewNewBooking(el, cur) {
   });
 }
 
+/* ---------- ドライバー（v32） ----------
+   予約（受付台帳のデータ）と紐づく送迎案件の追跡画面。
+   実GPSは存在しないため、位置は店舗所在地を起点に決定的に作るシミュレーション。
+   進行状態は LS_DRIVER に保存し、ドライバー専用画面（?mode=driver&job=）と共有する。 */
+const DRIVER_STAGES = [["ready", "出発前"], ["departed", "店舗を出発"], ["moving", "移動中"], ["near", "到着間近"], ["arrived", "到着"]];
+const DRIVER_STAGE_LABEL = Object.fromEntries(DRIVER_STAGES);
+const DRIVER_TOTAL_SEC = 120; /* デモ用の全行程（秒）。実運用の所要時間ではない */
+function driverJobKey(b) { return [b.date || "", b.time || "", b.castId || "", b.id || ""].join("|"); }
+function driverJobs(shopId) {
+  const t0 = dateKeyOf(new Date());
+  const t1 = dateKeyOf(addDays(new Date(), 1));
+  return mergedBookings(shopId)
+    .filter((b) => (b.date === t0 || b.date === t1) && b.status !== "キャンセル")
+    .sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time))
+    .map((b) => ({ ...b, key: driverJobKey(b) }));
+}
+function driverStateOf(key) {
+  const s = (loadJSON(LS_DRIVER, {}))[key];
+  if (s && typeof s === "object") return { status: DRIVER_STAGE_LABEL[s.status] ? s.status : "ready", progress: Math.min(1, Math.max(0, Number(s.progress) || 0)) };
+  return { status: "ready", progress: 0 };
+}
+function setDriverState(key, patch) {
+  const all = loadJSON(LS_DRIVER, {});
+  all[key] = { ...driverStateOf(key), ...patch, updatedAt: new Date().toISOString() };
+  saveJSON(LS_DRIVER, all);
+}
+function hashStr(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+function shopLatLng(shop) {
+  const txt = (((shop || {}).area || {}).ja || "") + (((shop || {}).name || {}).ja || "");
+  if (txt.includes("梅田")) return [34.7025, 135.4959];
+  if (txt.includes("日本橋")) return [34.6669, 135.5024];
+  return [34.6937, 135.5023];
+}
+/* 行き先は案件キーから決定的に生成するサンプル地点（店舗から概ね1〜2km圏内） */
+function driverDest(shop, job) {
+  const [slat, slng] = shopLatLng(shop);
+  const h = hashStr(job.key);
+  const lat = slat + (((h % 200) - 100) / 100) * 0.012;
+  const lng = slng + ((((h >> 3) % 200) - 100) / 100) * 0.014;
+  const km = Math.max(0.6, Math.hypot((lat - slat) * 111, (lng - slng) * 91));
+  return { lat, lng, km: km.toFixed(1) };
+}
+function llToWorld(lat, lng, z) {
+  const s = 256 * Math.pow(2, z);
+  const sin = Math.sin(lat * Math.PI / 180);
+  return [(lng + 180) / 360 * s, (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s];
+}
+/* 地図ジオメトリ（タイル・経路・マーカーで共有） */
+function driverGeom(shop, job) {
+  const z = 15, W = 768, H = 512;
+  const [slat, slng] = shopLatLng(shop);
+  const dest = driverDest(shop, job);
+  const S = llToWorld(slat, slng, z), D = llToWorld(dest.lat, dest.lng, z);
+  const ox = (S[0] + D[0]) / 2 - W / 2, oy = (S[1] + D[1]) / 2 - H / 2;
+  const mid = [(S[0] + D[0]) / 2 + (D[1] - S[1]) * 0.18, (S[1] + D[1]) / 2 - (D[0] - S[0]) * 0.18];
+  return { z, W, H, ox, oy, S, D, dest, route: [S, mid, D] };
+}
+function driverPosAt(g, progress) {
+  const seg = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const total = seg(g.route[0], g.route[1]) + seg(g.route[1], g.route[2]);
+  let rest = progress * total;
+  for (let i = 0; i < 2; i++) {
+    const L = seg(g.route[i], g.route[i + 1]);
+    if (rest <= L) { const t = L ? rest / L : 0; return [g.route[i][0] + (g.route[i + 1][0] - g.route[i][0]) * t - g.ox, g.route[i][1] + (g.route[i + 1][1] - g.route[i][1]) * t - g.oy]; }
+    rest -= L;
+  }
+  return [g.route[2][0] - g.ox, g.route[2][1] - g.oy];
+}
+function driverStageFor(st) {
+  if (st.status === "ready" || st.status === "arrived") return st.status;
+  if (st.progress >= 0.72) return "near";
+  if (st.progress >= 0.05) return "moving";
+  return "departed";
+}
+function driverMapHTML(shop, job, st) {
+  const g = driverGeom(shop, job);
+  const maxT = Math.pow(2, g.z) - 1;
+  let tiles = "";
+  for (let tx = Math.floor(g.ox / 256); tx <= Math.floor((g.ox + g.W) / 256); tx++) {
+    for (let ty = Math.floor(g.oy / 256); ty <= Math.floor((g.oy + g.H) / 256); ty++) {
+      if (ty < 0 || ty > maxT) continue;
+      const wx = ((tx % (maxT + 1)) + maxT + 1) % (maxT + 1);
+      tiles += `<img class="map-tile" src="https://tile.openstreetmap.org/${g.z}/${wx}/${ty}.png" style="left:${tx * 256 - g.ox}px;top:${ty * 256 - g.oy}px" alt="" loading="lazy" onerror="this.remove()">`;
+    }
+  }
+  const px = (p) => (p[0] - g.ox).toFixed(1) + "," + (p[1] - g.oy).toFixed(1);
+  const pos = driverPosAt(g, st.progress);
+  return `<div class="map-stage"><div class="map-world">
+    <svg class="map-schematic" viewBox="0 0 ${g.W} ${g.H}" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="${g.W}" height="${g.H}" fill="#edf2e9"/>
+      ${Array.from({ length: 13 }, (_, i) => `<line x1="${i * 64}" y1="0" x2="${i * 64}" y2="${g.H}" stroke="#ffffff" stroke-width="10"/><line x1="0" y1="${i * 64}" x2="${g.W}" y2="${i * 64}" stroke="#ffffff" stroke-width="10"/>`).join("")}
+      <path d="M0,${g.H * 0.8} C ${g.W * 0.3},${g.H * 0.6} ${g.W * 0.62},${g.H * 0.92} ${g.W},${g.H * 0.68}" stroke="#bcd8f5" stroke-width="26" fill="none"/>
+      <rect x="${g.W * 0.06}" y="${g.H * 0.08}" width="96" height="66" fill="#cfe6c8"/>
+      <rect x="${g.W * 0.8}" y="${g.H * 0.52}" width="112" height="82" fill="#cfe6c8"/>
+      <text x="14" y="26" font-size="15" fill="#7a7186">模式図（地図タイルが読み込めない場合の表示）</text>
+    </svg>
+    ${tiles}
+    <svg class="map-route" viewBox="0 0 ${g.W} ${g.H}" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points="${g.route.map(px).join(" ")}" fill="none" stroke="#d6336c" stroke-width="9" stroke-linecap="round" opacity="0.25"/>
+      <polyline points="${g.route.map(px).join(" ")}" fill="none" stroke="#d6336c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 9"/>
+    </svg>
+    <div class="map-pin pin-shop" style="left:${g.S[0] - g.ox}px;top:${g.S[1] - g.oy}px"><span>店</span></div>
+    <div class="map-pin pin-dest" style="left:${g.D[0] - g.ox}px;top:${g.D[1] - g.oy}px"><span>客</span></div>
+    <div class="map-pin pin-driver" id="drv-marker" style="left:${pos[0]}px;top:${pos[1]}px"><span>車</span></div>
+  </div>
+  <div class="map-attr">地図 © OpenStreetMap contributors</div></div>`;
+}
+function driverStepsHTML(stage) {
+  const idx = DRIVER_STAGES.findIndex(([k]) => k === stage);
+  return `<div class="drv-steps">${DRIVER_STAGES.map(([k, l], i) => `<span class="drv-step${i <= idx ? " on" : ""}${k === stage ? " cur" : ""}">${l}</span>`).join("")}</div>`;
+}
+function viewDriver(el, cur) {
+  const shop = cur.base;
+  const jobs = driverJobs(shop.id);
+  const castName = (id) => { const c = state.casts.find((x) => x.id === id); return c ? ja(c.name, id) : id || "—"; };
+  const selected = state.driverJob ? jobs.find((j) => j.key === state.driverJob) : null;
+  if (state.driverJob && !selected) state.driverJob = null;
+  if (!selected) {
+    el.innerHTML = `<h2>ドライバー</h2>
+    <p class="notice"><strong>位置情報はデモ用のシミュレーション表示です。</strong>実際のGPS位置情報ではありません。ドライバーの位置は、店舗所在地を起点にサンプル地点へ向かう想定で表示しています。</p>
+    ${jobs.length ? jobs.map((j) => {
+      const st = driverStateOf(j.key);
+      const stage = driverStageFor(st);
+      const dest = driverDest(shop, j);
+      return `<div class="panel drv-card">
+        <div class="drv-card-main">
+          <div class="drv-line"><span class="drv-time">${esc(j.date.slice(5).replace("-", "/"))} ${esc(j.time || "—")}</span><strong>${esc(castName(j.castId))}</strong><span class="badge ${stage === "arrived" ? "ok" : stage === "ready" ? "gray" : ""}">${esc(DRIVER_STAGE_LABEL[stage])}</span><span class="badge gray">${esc(j.source)}</span></div>
+          <div class="hint">お客様：${esc(j.customerName || "—")} ／ 行き先：大阪市内（サンプル地点）・店舗から約 ${dest.km} km ／ ${esc(j.minutes)}分コース ${yen(j.price)}</div>
+          <div class="drv-bar"><i style="width:${Math.round(st.progress * 100)}%"></i></div>
+        </div>
+        <div class="drv-card-btns">
+          <button type="button" class="btn" data-open-job="${esc(j.key)}">地図を見る</button>
+          <a class="btn sub" href="./?mode=driver&job=${encodeURIComponent(j.key)}" target="_blank" rel="noopener">ドライバー画面</a>
+        </div>
+      </div>`;
+    }).join("") : `<div class="panel"><p class="empty">本日・明日の予約（送迎案件）がありません。予約が入ると、ここに送迎案件として表示されます。</p></div>`}`;
+    el.querySelectorAll("[data-open-job]").forEach((b) => b.addEventListener("click", () => { state.driverJob = b.dataset.openJob; renderApp(); }));
+    return;
+  }
+  /* ---------- 案件詳細（地図追跡） ---------- */
+  const job = selected;
+  const st0 = driverStateOf(job.key);
+  const stage0 = driverStageFor(st0);
+  const dest = driverDest(shop, job);
+  el.innerHTML = `<h2>ドライバー（送迎追跡）</h2>
+  <p class="notice"><strong>位置情報はデモ用のシミュレーション表示です。</strong>実際のGPS位置情報ではありません（ドライバー画面で進めた状態と連動します）。</p>
+  <div class="panel">
+    <button type="button" class="btn sub" id="drv-back">← 案件一覧へもどる</button>
+    <div class="drv-line" style="margin-top:12px"><span class="drv-time">${esc(job.date)} ${esc(job.time || "—")}</span><strong style="font-size:16px">${esc(castName(job.castId))}</strong><span class="badge" id="drv-status">${esc(DRIVER_STAGE_LABEL[stage0])}</span></div>
+    <div id="drv-steps">${driverStepsHTML(stage0)}</div>
+    <dl class="kv" style="margin-top:10px">
+      <dt>お客様</dt><dd>${esc(job.customerName || "—")}（${esc(job.source)}／${esc(job.route || "")}）</dd>
+      <dt>行き先</dt><dd>大阪市内（サンプル地点）・店舗から約 ${dest.km} km</dd>
+      <dt>コース</dt><dd>${esc(job.minutes)}分 ／ ${yen(job.price)}</dd>
+    </dl>
+    ${driverMapHTML(shop, job, st0)}
+    <p class="drv-eta" id="drv-eta"></p>
+    <div class="drv-bar big"><i id="drv-bar-fill" style="width:${Math.round(st0.progress * 100)}%"></i></div>
+    <div class="shift-actions">
+      ${stage0 === "ready" ? `<button type="button" class="btn" id="drv-start">出発する</button>` : ""}
+      ${stage0 !== "arrived" && stage0 !== "ready" ? `<button type="button" class="btn" id="drv-arrive">到着にする</button>` : ""}
+      ${stage0 === "arrived" ? `<span class="badge ok">到着済み</span>` : ""}
+      <button type="button" class="btn sub" id="drv-reset">リセット（出発前に戻す）</button>
+      <a class="btn sub" href="./?mode=driver&job=${encodeURIComponent(job.key)}" target="_blank" rel="noopener">ドライバー画面を開く</a>
+    </div>
+    <p class="hint">デモのため、実際の所要時間より速い速度（全行程 約${DRIVER_TOTAL_SEC}秒）で進みます。</p>
+  </div>`;
+  document.getElementById("drv-back").addEventListener("click", () => { state.driverJob = null; renderApp(); });
+  document.getElementById("drv-reset").addEventListener("click", () => { setDriverState(job.key, { status: "ready", progress: 0 }); renderApp(); });
+  const startBtn = document.getElementById("drv-start");
+  if (startBtn) startBtn.addEventListener("click", () => { setDriverState(job.key, { status: "departed", progress: Math.max(driverStateOf(job.key).progress, 0.02) }); renderApp(); });
+  const arriveBtn = document.getElementById("drv-arrive");
+  if (arriveBtn) arriveBtn.addEventListener("click", () => { setDriverState(job.key, { status: "arrived", progress: 1 }); renderApp(); });
+
+  const etaEl = document.getElementById("drv-eta");
+  const updateEta = (st) => {
+    if (!etaEl) return;
+    const stage = driverStageFor(st);
+    if (stage === "ready") etaEl.textContent = "まだ出発していません。";
+    else if (stage === "arrived") etaEl.textContent = "到着しました。お疲れさまでした。";
+    else {
+      const remain = Math.max(0, Math.ceil((1 - st.progress) * DRIVER_TOTAL_SEC));
+      etaEl.textContent = "到着まで あと約 " + Math.floor(remain / 60) + "分" + String(remain % 60).padStart(2, "0") + "秒（デモ速度）";
+    }
+  };
+  updateEta(st0);
+  if (stage0 !== "ready" && stage0 !== "arrived") {
+    const g = driverGeom(shop, job);
+    state.driverTimer = setInterval(() => {
+      const st = driverStateOf(job.key);
+      if (st.status === "ready" || st.status === "arrived") { clearInterval(state.driverTimer); state.driverTimer = null; return; }
+      const progress = Math.min(1, st.progress + 1 / DRIVER_TOTAL_SEC);
+      const stage = driverStageFor({ status: st.status, progress });
+      setDriverState(job.key, { status: stage, progress });
+      const marker = document.getElementById("drv-marker");
+      if (!marker) { clearInterval(state.driverTimer); state.driverTimer = null; return; }
+      const pos = driverPosAt(g, progress);
+      marker.style.left = pos[0] + "px"; marker.style.top = pos[1] + "px";
+      const fill = document.getElementById("drv-bar-fill"); if (fill) fill.style.width = Math.round(progress * 100) + "%";
+      const badge = document.getElementById("drv-status"); if (badge) badge.textContent = DRIVER_STAGE_LABEL[stage];
+      const steps = document.getElementById("drv-steps"); if (steps) steps.innerHTML = driverStepsHTML(stage);
+      updateEta({ status: stage, progress });
+      if (progress >= 1) { clearInterval(state.driverTimer); state.driverTimer = null; renderApp(); }
+    }, 1000);
+  }
+}
+/* ドライバー専用画面（?mode=driver&job=）：ログイン不要の疑似実装。大きな文字とボタンだけの画面 */
+function renderDriverMode(jobKey) {
+  let found = null;
+  for (const shop of state.shops) {
+    const j = driverJobs(shop.id).find((x) => x.key === jobKey);
+    if (j) { found = { shop, job: j }; break; }
+  }
+  if (!found) {
+    root.innerHTML = `<div class="driver-mode"><div class="dm-card"><h1>ドライバー画面</h1><p>対象の送迎案件が見つかりませんでした（本日・明日の予約が対象です）。</p><p><a href="./">店舗管理画面へ</a></p></div></div>`;
+    return;
+  }
+  const { shop, job } = found;
+  const cast = state.casts.find((c) => c.id === job.castId);
+  const st = driverStateOf(job.key);
+  const stage = driverStageFor(st);
+  const dest = driverDest(shop, job);
+  const next = stage === "ready" ? ["departed", "出発する"] : stage === "near" ? ["arrived", "到着した"] : (stage === "departed" || stage === "moving") ? ["near", "到着間近にする"] : null;
+  root.innerHTML = `<div class="driver-mode"><div class="dm-card">
+    <div class="dm-shop">${esc(ja(shop.name, shop.id))} ／ ドライバー画面</div>
+    <div class="dm-status" id="dm-status">${esc(DRIVER_STAGE_LABEL[stage])}</div>
+    <div class="drv-bar big"><i id="dm-bar-fill" style="width:${Math.round(st.progress * 100)}%"></i></div>
+    <dl class="dm-info">
+      <div><dt>時刻</dt><dd>${esc(job.date.slice(5).replace("-", "/"))} ${esc(job.time || "—")}</dd></div>
+      <div><dt>キャスト</dt><dd>${esc(cast ? ja(cast.name, cast.id) : job.castId)}</dd></div>
+      <div><dt>お客様</dt><dd>${esc(job.customerName || "—")}</dd></div>
+      <div><dt>行き先</dt><dd>大阪市内（サンプル地点）<br>店舗から約 ${dest.km} km</dd></div>
+    </dl>
+    ${next ? `<button type="button" class="dm-btn" id="dm-next">${esc(next[1])}</button>` : `<p class="dm-done">到着済みです。お疲れさまでした。</p>`}
+    <button type="button" class="dm-btn sub" id="dm-reload">最新の状態にする</button>
+    <p class="dm-note">この画面はデモ用の疑似実装です。位置情報はシミュレーション表示で、実際のGPSではありません。状態は店舗側の管理画面と、このブラウザ内で共有されます。</p>
+    <p class="dm-note"><a href="./">店舗管理画面へもどる</a></p>
+  </div></div>`;
+  const nextBtn = document.getElementById("dm-next");
+  if (nextBtn) nextBtn.addEventListener("click", () => {
+    const curSt = driverStateOf(job.key);
+    if (next[0] === "departed") setDriverState(job.key, { status: "departed", progress: Math.max(curSt.progress, 0.02) });
+    else if (next[0] === "near") setDriverState(job.key, { status: "near", progress: Math.max(curSt.progress, 0.8) });
+    else setDriverState(job.key, { status: "arrived", progress: 1 });
+    renderDriverMode(jobKey);
+  });
+  document.getElementById("dm-reload").addEventListener("click", () => renderDriverMode(jobKey));
+  if (stage !== "ready" && stage !== "arrived") {
+    state.driverTimer = setInterval(() => {
+      const s2 = driverStateOf(job.key);
+      if (s2.status === "ready" || s2.status === "arrived") { clearInterval(state.driverTimer); state.driverTimer = null; renderDriverMode(jobKey); return; }
+      const progress = Math.min(1, s2.progress + 1 / DRIVER_TOTAL_SEC);
+      const stage2 = driverStageFor({ status: s2.status, progress });
+      setDriverState(job.key, { status: stage2, progress });
+      const fill = document.getElementById("dm-bar-fill"); if (fill) fill.style.width = Math.round(progress * 100) + "%";
+      const label = document.getElementById("dm-status"); if (label) label.textContent = DRIVER_STAGE_LABEL[stage2];
+      if (progress >= 1) { clearInterval(state.driverTimer); state.driverTimer = null; renderDriverMode(jobKey); }
+    }, 1000);
+  }
+}
+
 /* ---------- お店情報（v28：タブ群） ---------- */
 function viewShopInfo(el, cur) {
   const tab = tabOf("shopinfo", "topics");
@@ -1710,7 +2172,7 @@ function saveFeeSettings(shopId, s) {
 function viewSettings(el, cur) {
   const tab = tabOf("feeset", "fees");
   el.innerHTML = `<h2>予約・料金設定</h2>
-  <p class="notice">設定の保存先は<strong>このブラウザ内（localStorage）のみ</strong>です。公開サイトの料金・店舗情報は変更されません（初期値は公開データ）。</p>
+  <p class="notice">設定の保存先は<strong>このブラウザ内（localStorage）のみ</strong>です。公開サイトの料金・店舗情報は変更されません（初期値は公開データ）。<br>※ 権限（スタッフ／リーダー／オーナー）によるメニューの切り分けは、この端末の画面表示上の疑似制御です。実運用では別途アカウント管理が必要です。文字サイズはサイドバー下部の「文字サイズ」からいつでも変更できます。</p>
   ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["pw", "マネージャパスワード"]], tab)}
   <div id="feeset-body"></div>`;
   wireTabs(el, renderApp);
@@ -2335,6 +2797,7 @@ function viewSupport(el, cur) {
 }
 
 /* ---------- 起動 ---------- */
+applyFontSize();
 /* 別タブの運営コンソールで返信・状態変更があった場合に、開いている画面へ反映する */
 if (typeof window !== "undefined") window.addEventListener("storage", (e) => {
   if ((e.key === LS_THREADS || e.key === LS_REPORTS) && state.shopId) renderApp();
@@ -2356,9 +2819,14 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
     root.innerHTML = `<div class="login-wrap"><div class="login-card"><h1>データを読み込めませんでした</h1><p class="login-sub">${esc(err.message)}<br>公開サイトと同じ場所に /admin/ が配置されているか確認してください。</p></div></div>`;
     return;
   }
-  const saved = sessionStorage.getItem(SS_SESSION);
-  if (saved && state.shops.some((s) => s.id === saved)) {
-    state.shopId = saved;
+  applyFontSize();
+  let dmJob = null;
+  try { const q = new URLSearchParams((typeof location !== "undefined" && location.search) || ""); if (q.get("mode") === "driver") dmJob = q.get("job"); } catch { /* パラメータなし */ }
+  if (dmJob) { renderDriverMode(dmJob); return; }
+  const sess = parseSession(sessionStorage.getItem(SS_SESSION));
+  if (sess && state.shops.some((s) => s.id === sess.shopId)) {
+    state.shopId = sess.shopId;
+    state.role = sess.role;
     renderApp();
   } else {
     renderLogin();

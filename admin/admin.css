@@ -402,3 +402,160 @@ body.drawer-lock { overflow: hidden; }
     color: #fff; font-size: 19px; line-height: 1; cursor: pointer;
   }
 }
+
+/* ---------- v32: 文字サイズ・権限バッジ ---------- */
+.font-switch { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.font-switch-lbl { font-size: 11.5px; font-weight: 700; }
+.font-switch-btns { display: inline-flex; gap: 4px; }
+.font-switch-btns button { background: transparent; color: inherit; border: 1px solid #8f83a3; border-radius: 6px; padding: 4px 10px; font-size: 12.5px; cursor: pointer; font-family: inherit; }
+.font-switch-btns button.active { background: var(--adm-accent); border-color: var(--adm-accent); color: #fff; font-weight: 800; }
+.role-badge { background: var(--adm-accent); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 800; }
+.side-role { margin-top: 6px; font-size: 12px; color: var(--adm-side-ink); }
+/* 文字サイズはシェル単位の zoom で全体に効かせる（比率が保たれるため表・グリッドは崩れない） */
+html.fs-large .admin-shell, html.fs-large .login-wrap, html.fs-large .driver-mode { zoom: 1.18; }
+html.fs-xlarge .admin-shell, html.fs-xlarge .login-wrap, html.fs-xlarge .driver-mode { zoom: 1.36; }
+html.fs-large .sidebar { height: calc(100vh / 1.18); height: calc(100dvh / 1.18); }
+html.fs-xlarge .sidebar { height: calc(100vh / 1.36); height: calc(100dvh / 1.36); }
+html.fs-large .login-wrap { min-height: calc(100vh / 1.18); }
+html.fs-xlarge .login-wrap { min-height: calc(100vh / 1.36); }
+
+/* ---------- v32: スマホ専用「今日やること」タイルホーム ---------- */
+.sp-home { display: none; }
+@media (max-width: 760px) {
+  .sp-home { display: block; margin-bottom: 14px; }
+  .sp-home-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 10px; }
+  .sp-home-head strong { font-size: 19px; }
+  .sp-home-head span { color: var(--adm-muted); font-size: 13px; font-weight: 700; }
+  .sp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sp-tile { display: flex; align-items: center; gap: 9px; min-height: 78px; padding: 12px 10px; background: #fff; border: 2px solid var(--adm-line); border-radius: 14px; font: inherit; text-align: left; cursor: pointer; color: var(--adm-ink); }
+  .sp-tile:active { background: var(--adm-accent-soft); border-color: var(--adm-accent); }
+  .sp-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; color: #fff; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .sp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .sp-tx strong { font-size: 16px; white-space: nowrap; }
+  .sp-tx span { font-size: 12px; color: var(--adm-muted); }
+  .sp-arrow { font-size: 22px; color: var(--adm-muted); flex: none; }
+  .shortcut-panel { display: none; }
+}
+
+/* ---------- v32: スマホ専用の出勤登録（カード式） ---------- */
+.sp-shift-tools input[type="search"] { width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--adm-line); border-radius: 10px; margin-top: 10px; background: #fff; }
+.sp-week-nav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.sp-week-nav .btn { padding: 12px 6px; font-size: 15px; }
+.sp-week-range { font-weight: 800; font-size: 15px; margin-top: 10px; }
+.sp-cast-card { background: #fff; border: 1px solid var(--adm-line); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+.sp-cast-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--adm-line); }
+.sp-cast-head img { width: 44px; height: 54px; object-fit: cover; border-radius: 8px; background: #ddd; }
+.sp-cast-nophoto { font-size: 10px; color: var(--adm-muted); background: #f3eef4; border-radius: 8px; padding: 6px; }
+.sp-cast-name { font-size: 17px; font-weight: 800; flex: 1; min-width: 0; }
+.sp-cast-today { font-size: 12.5px; color: var(--adm-muted); font-weight: 700; text-align: right; }
+.sp-day { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--adm-line); flex-wrap: wrap; }
+.sp-day.is-today { background: #fdf5f8; margin: 0 -6px; padding-left: 6px; padding-right: 6px; border-radius: 8px; }
+.sp-day-d { font-weight: 800; font-size: 14.5px; min-width: 104px; }
+.sp-day-t { font-weight: 700; font-size: 14.5px; }
+.sp-day-off { color: var(--adm-muted); font-weight: 700; }
+.sp-edit-btn { margin-left: auto; padding: 10px 16px; font-size: 14.5px; }
+.sp-editor { background: #faf8fc; border: 1px solid var(--adm-line); border-radius: 10px; padding: 12px; margin: 2px 0 10px; }
+.sp-big-toggle { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; cursor: pointer; }
+.sp-big-toggle input { width: 26px; height: 26px; accent-color: var(--adm-ok); flex: none; }
+.sp-editor-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+.sp-editor-fields label { font-size: 12.5px; font-weight: 700; color: var(--adm-muted); display: flex; flex-direction: column; gap: 4px; }
+.sp-editor-fields select { padding: 10px 6px; font-size: 15.5px; border: 1px solid var(--adm-line); border-radius: 8px; background: #fff; color: var(--adm-ink); }
+.sp-editor-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.sp-editor-btns .btn { flex: 1; padding: 12px 8px; font-size: 15px; }
+
+/* ---------- v32: ドライバー ---------- */
+.drv-card { display: flex; gap: 14px; align-items: center; }
+.drv-card-main { flex: 1; min-width: 0; }
+.drv-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.drv-time { font-weight: 800; font-size: 15px; }
+.drv-bar { height: 8px; background: #f3e8ef; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.drv-bar i { display: block; height: 100%; background: var(--adm-accent); border-radius: 999px; transition: width .6s linear; }
+.drv-bar.big { height: 12px; margin-top: 12px; }
+.drv-card-btns { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.drv-card-btns .btn { text-align: center; text-decoration: none; }
+@media (max-width: 760px) {
+  .drv-card { flex-direction: column; align-items: stretch; }
+  .drv-card-btns { flex-direction: row; }
+  .drv-card-btns .btn { flex: 1; padding: 13px 8px; font-size: 15px; }
+}
+.drv-steps { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.drv-step { font-size: 12px; font-weight: 700; color: var(--adm-muted); background: #f3eef4; border-radius: 999px; padding: 4px 11px; }
+.drv-step.on { background: var(--adm-accent-soft); color: var(--adm-accent); }
+.drv-step.cur { background: var(--adm-accent); color: #fff; }
+.drv-eta { font-size: 16px; font-weight: 800; margin: 12px 0 0; }
+.map-stage { position: relative; margin-top: 14px; border: 1px solid var(--adm-line); border-radius: 10px; overflow: hidden; height: 340px; background: #edf2e9; }
+.map-world { position: absolute; width: 768px; height: 512px; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.map-tile { position: absolute; width: 256px; height: 256px; border: 0; }
+.map-schematic, .map-route { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-route { pointer-events: none; }
+.map-pin { position: absolute; transform: translate(-50%, -50%); z-index: 3; }
+.map-pin span { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-size: 13px; font-weight: 800; border: 2px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+.pin-shop span { background: #171221; }
+.pin-dest span { background: #1e9e62; }
+.pin-driver { z-index: 4; transition: left 1s linear, top 1s linear; }
+.pin-driver span { background: #2563eb; width: 34px; height: 34px; font-size: 14px; }
+.map-attr { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #555; background: rgba(255,255,255,.78); padding: 1px 5px; border-radius: 3px; z-index: 5; }
+@media (max-width: 760px) { .map-stage { height: 300px; } }
+/* ドライバー専用画面 */
+.driver-mode { min-height: 100vh; background: #171221; display: flex; align-items: flex-start; justify-content: center; padding: 18px 14px; }
+.dm-card { width: min(520px, 100%); background: #fff; border-radius: 16px; padding: 22px 20px; }
+.dm-card h1 { font-size: 22px; margin: 0 0 10px; }
+.dm-shop { color: var(--adm-muted); font-weight: 700; font-size: 14px; }
+.dm-status { font-size: 34px; font-weight: 900; margin: 8px 0 4px; color: var(--adm-accent); line-height: 1.2; }
+.dm-info { margin: 16px 0 4px; }
+.dm-info > div { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--adm-line); }
+.dm-info dt { width: 74px; flex: none; color: var(--adm-muted); font-weight: 700; font-size: 15px; }
+.dm-info dd { margin: 0; font-size: 19px; font-weight: 800; }
+.dm-btn { display: block; width: 100%; padding: 18px; font-size: 20px; font-weight: 900; border: 0; border-radius: 12px; background: var(--adm-accent); color: #fff; cursor: pointer; margin-top: 14px; font-family: inherit; }
+.dm-btn.sub { background: #efeaf4; color: var(--adm-ink); font-size: 16px; padding: 13px; }
+.dm-done { font-size: 18px; font-weight: 800; text-align: center; margin: 16px 0 0; }
+.dm-note { font-size: 12.5px; color: var(--adm-muted); margin-top: 14px; }
+
+/* ---------- v32: PC版「少し古めの業務UI」（広幅のみ。スマホの直感UIとは別レイアウト） ---------- */
+@media (min-width: 761px) {
+  body { font-size: 13px; }
+  .content { max-width: 1240px; padding: 16px 18px 28px; }
+  .content h2 { font-size: 16px; margin: 2px 0 12px; padding: 0 0 7px 10px; border-left: 5px solid var(--adm-accent); border-bottom: 1px solid #cfc6dd; }
+  .content h3 { font-size: 13.5px; }
+  /* サイドバーは明色＋階層メニューの業務UI調に */
+  .sidebar { background: #f6f3f9; color: var(--adm-ink); border-right: 1px solid #d5cddd; width: 210px; flex-basis: 210px; }
+  .sidebar .brand { background: var(--adm-side); padding: 14px 16px 11px; }
+  .sidebar .brand span { color: var(--adm-side-ink); }
+  .side-shop { padding: 10px 16px 12px; border-bottom: 1px solid #ddd5e8; }
+  .side-shop-name { color: var(--adm-ink); }
+  .side-shop-meta { color: var(--adm-muted); }
+  .side-role { color: var(--adm-muted); }
+  .sidebar nav { padding: 4px 8px; }
+  .sidebar nav button { color: var(--adm-ink); font-size: 13px; padding: 7px 10px; border-radius: 3px; }
+  .sidebar nav button:hover { background: #ece4f4; color: var(--adm-ink); }
+  .sidebar nav button.active { background: var(--adm-accent); color: #fff; }
+  .sidebar nav .nav-sec-btn { background: #e7def1; color: #453a56; border-radius: 3px; letter-spacing: .05em; margin-top: 10px; }
+  .sidebar nav .nav-sec-btn:hover { background: #ddd0ec; color: #453a56; }
+  .nav-group.has-active .nav-sec-btn { background: var(--adm-side); color: #fff; }
+  .sidebar .side-foot { border-top: 1px solid #ddd5e8; }
+  .side-note { color: var(--adm-muted); }
+  .btn.ghost { background: #fff; color: var(--adm-accent); border: 1px solid var(--adm-accent); }
+  /* トップバーは濃色バー */
+  .topbar { background: var(--adm-side); color: #fff; padding: 8px 18px; border-bottom: 0; }
+  .topbar .shop-name { color: #fff; font-size: 15px; }
+  .topbar .badge.gray { background: #2b2138; color: #cfc6dd; }
+  .topbar-view { color: #ff8fb3; }
+  /* パネル・表は細罫＋見出しバー＋角を小さく */
+  .panel { border-radius: 4px; border-color: #d5cddd; padding: 14px; }
+  .panel > h3:first-child, .panel > h2:first-child { background: #f0eaf6; margin: -14px -14px 12px; padding: 7px 12px; border-bottom: 1px solid #d5cddd; font-size: 13.5px; }
+  .stat-card { border-radius: 4px; border-color: #d5cddd; padding: 10px 12px; }
+  .stat-card .num { font-size: 22px; }
+  .btn { border-radius: 4px; padding: 7px 14px; }
+  .btn.sub { background: #efeaf4; }
+  .badge { border-radius: 3px; }
+  .notice { border-radius: 4px; }
+  .tabbar button { font-size: 13px; padding: 7px 12px; }
+  table.list { border: 1px solid #d5cddd; }
+  table.list th { background: #f0eaf6; color: #453a56; font-size: 12px; border: 1px solid #ddd5e8; padding: 6px 8px; }
+  table.list td { border: 1px solid #e6e0ee; padding: 6px 8px; }
+  table.shift-grid th, table.shift-grid td { padding: 4px; }
+  .field input, .field select, .field textarea, .topbar select { border-radius: 4px; }
+  .cast-chip, .tile, .now-card, .pick-slot, .cust-item, .free-block, .alert-box { border-radius: 4px; }
+  .tile strong { font-size: 13px; }
+  .chat-bubble { border-radius: 8px; }
+}
