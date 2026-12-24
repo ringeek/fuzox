@@ -477,7 +477,7 @@ function viewTop(el, cur) {
     ["analytics", "アクセス統計", "PV・売上の確認"],
   ];
   /* v32: スマホ専用「今日やること」タイルホーム（CSSで狭幅のみ表示。大きなタイルで1タップ遷移） */
-  const drvActive = driverJobs(shop.id).filter((j) => ["departed", "moving", "near"].includes(driverStateOf(j.key).status)).length;
+  const drvActive = driverJobsAll(shop.id).filter((j) => ["departed", "moving", "near"].includes(driverStateOf(j.key).status)).length;
   const spTiles = [
     ["shifts", "出", "#1e9e62", "出勤情報", "本日 " + working.length + "名が出勤"],
     ["ledger", "台", "#171221", "受付台帳", "今日の予約 " + todayBookings.length + "件"],
@@ -1527,9 +1527,65 @@ function driverJobs(shopId) {
     .sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time))
     .map((b) => ({ ...b, key: driverJobKey(b) }));
 }
+/* ---------- ドライバーデモ案件（v37） ----------
+   実予約がまだ無い店舗でも送迎追跡を他の人に見せられるよう、実データ掲載店
+   （featured の3店）にデモ専用の送迎案件を常設する。実予約（mergedBookings）には
+   一切混ぜず、ドライバー画面専用の driverJobsAll() でのみ合流させるため、
+   受付台帳・成績などの実務画面には表示されない。
+   案件は当日の営業時間帯に決定的に生成し（開いた日が変わればその日の案件になる）、
+   状態の初期値は DRIVER_DEMO_PRESETS に持つ。店舗側／ドライバー側で進めた状態は
+   LS_DRIVER に保存され、そちらが初期値より優先される。 */
+const DRIVER_DEMO_PRESETS = {};
+const DRIVER_DEMO_PLANS = [
+  { slot: 0.30, status: "near", progress: 0.85, minutes: 90, customerName: "山田 様" },
+  { slot: 0.52, status: "moving", progress: 0.45, minutes: 60, customerName: "佐藤 様" },
+  { slot: 0.74, status: "departed", progress: 0.03, minutes: 120, customerName: "鈴木 様" },
+  { slot: 0.88, status: "ready", progress: 0, minutes: 60, customerName: "田中 様" },
+];
+function shopHoursWindow(shop) {
+  const m = /(\d{1,2}):(\d{2})\s*[-〜~]\s*(\d{1,2}):(\d{2})/.exec(String((shop && shop.hours) || ""));
+  if (!m) return [10 * 60, 26 * 60];
+  const open = Number(m[1]) * 60 + Number(m[2]);
+  let close = Number(m[3]) * 60 + Number(m[4]);
+  if (close <= open) close += 24 * 60;
+  return [open, close];
+}
+function fmtMins(mins) {
+  return String(Math.floor(mins / 60)).padStart(2, "0") + ":" + String(mins % 60).padStart(2, "0");
+}
+function driverDemoJobs(shopId) {
+  const shop = state.shops.find((s) => s.id === shopId);
+  if (!shop || !shop.featured) return [];
+  const casts = shopCasts(shopId).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  if (!casts.length) return [];
+  const today = dateKeyOf(new Date());
+  const [open, close] = shopHoursWindow(shop);
+  const seed = hashStr(today + "|" + shopId);
+  return DRIVER_DEMO_PLANS.map((plan, i) => {
+    const cast = casts[(seed + i * 7) % casts.length];
+    const mins = Math.round((open + plan.slot * (close - open)) / 5) * 5;
+    const base = Number(cast.prices && cast.prices.course) || Number(shop.prices && shop.prices.course) || 0;
+    const job = {
+      id: "demo-" + shopId + "-" + (i + 1), shopId, castId: cast.id, date: today,
+      time: fmtMins(mins), minutes: plan.minutes,
+      price: Math.round(base * plan.minutes / 60 / 100) * 100,
+      status: "確定", source: "デモ案件", customerName: plan.customerName, kind: "", route: "デモ", demo: true,
+    };
+    job.key = driverJobKey(job);
+    DRIVER_DEMO_PRESETS[job.key] = { status: plan.status, progress: plan.progress };
+    return job;
+  });
+}
+/* ドライバー画面専用の一覧：実案件＋デモ案件（実務画面では使わない） */
+function driverJobsAll(shopId) {
+  return [...driverJobs(shopId), ...driverDemoJobs(shopId)]
+    .sort((a, b) => (a.date + " " + a.time).localeCompare(b.date + " " + b.time));
+}
 function driverStateOf(key) {
   const s = (loadJSON(LS_DRIVER, {}))[key];
   if (s && typeof s === "object") return { status: DRIVER_STAGE_LABEL[s.status] ? s.status : "ready", progress: Math.min(1, Math.max(0, Number(s.progress) || 0)) };
+  const preset = DRIVER_DEMO_PRESETS[key];
+  if (preset) return { ...preset };
   return { status: "ready", progress: 0 };
 }
 function setDriverState(key, patch) {
@@ -1624,7 +1680,7 @@ function driverStepsHTML(stage) {
 }
 function viewDriver(el, cur) {
   const shop = cur.base;
-  const jobs = driverJobs(shop.id);
+  const jobs = driverJobsAll(shop.id);
   const castName = (id) => { const c = state.casts.find((x) => x.id === id); return c ? ja(c.name, id) : id || "—"; };
   const selected = state.driverJob ? jobs.find((j) => j.key === state.driverJob) : null;
   if (state.driverJob && !selected) state.driverJob = null;
@@ -1637,7 +1693,7 @@ function viewDriver(el, cur) {
       const dest = driverDest(shop, j);
       return `<div class="panel drv-card">
         <div class="drv-card-main">
-          <div class="drv-line"><span class="drv-time">${esc(j.date.slice(5).replace("-", "/"))} ${esc(j.time || "—")}</span><strong>${esc(castName(j.castId))}</strong><span class="badge ${stage === "arrived" ? "ok" : stage === "ready" ? "gray" : ""}">${esc(DRIVER_STAGE_LABEL[stage])}</span><span class="badge gray">${esc(j.source)}</span></div>
+          <div class="drv-line"><span class="drv-time">${esc(j.date.slice(5).replace("-", "/"))} ${esc(j.time || "—")}</span><strong>${esc(castName(j.castId))}</strong><span class="badge ${stage === "arrived" ? "ok" : stage === "ready" ? "gray" : ""}">${esc(DRIVER_STAGE_LABEL[stage])}</span>${j.demo ? `<span class="badge demo">デモ案件</span>` : `<span class="badge gray">${esc(j.source)}</span>`}</div>
           <div class="hint">お客様：${esc(j.customerName || "—")} ／ 行き先：大阪市内（サンプル地点）・店舗から約 ${dest.km} km ／ ${esc(j.minutes)}分コース ${yen(j.price)}</div>
           <div class="drv-bar"><i style="width:${Math.round(st.progress * 100)}%"></i></div>
         </div>
@@ -1657,11 +1713,12 @@ function viewDriver(el, cur) {
   const dest = driverDest(shop, job);
   el.innerHTML = `<h2>ドライバー（送迎追跡）</h2>
   <p class="notice"><strong>位置情報はデモ用のシミュレーション表示です。</strong>実際のGPS位置情報ではありません（ドライバー画面で進めた状態と連動します）。</p>
+  ${job.demo ? `<p class="notice">この案件は<strong>デモ用のサンプル案件</strong>です（実予約ではありません）。見せる用の案件として常設されています。</p>` : ""}
   <div class="panel drv-track-panel">
     <button type="button" class="btn sub" id="drv-back">← 案件一覧へもどる</button>
     ${driverMapHTML(shop, job, st0, true)}
     <div class="drv-sheet">
-    <div class="drv-line" style="margin-top:2px"><span class="drv-time">${esc(job.date)} ${esc(job.time || "—")}</span><strong style="font-size:16px">${esc(castName(job.castId))}</strong><span class="badge" id="drv-status">${esc(DRIVER_STAGE_LABEL[stage0])}</span></div>
+    <div class="drv-line" style="margin-top:2px"><span class="drv-time">${esc(job.date)} ${esc(job.time || "—")}</span><strong style="font-size:16px">${esc(castName(job.castId))}</strong><span class="badge" id="drv-status">${esc(DRIVER_STAGE_LABEL[stage0])}</span>${job.demo ? `<span class="badge demo">デモ案件</span>` : ""}</div>
     <div id="drv-steps">${driverStepsHTML(stage0)}</div>
     <dl class="kv" style="margin-top:10px">
       <dt>お客様</dt><dd>${esc(job.customerName || "—")}（${esc(job.source)}／${esc(job.route || "")}）</dd>
@@ -1675,14 +1732,14 @@ function viewDriver(el, cur) {
       ${stage0 === "ready" ? `<button type="button" class="btn" id="drv-start">出発する</button>` : ""}
       ${stage0 !== "arrived" && stage0 !== "ready" ? `<button type="button" class="btn" id="drv-arrive">到着にする</button>` : ""}
       ${stage0 === "arrived" ? `<span class="badge ok">到着済み</span>` : ""}
-      <button type="button" class="btn sub" id="drv-reset">リセット（出発前に戻す）</button>
+      <button type="button" class="btn sub" id="drv-reset">リセット（${job.demo ? "デモの初期状態" : "出発前"}に戻す）</button>
       <a class="btn sub" href="./?mode=driver&job=${encodeURIComponent(job.key)}" target="_blank" rel="noopener">ドライバー画面を開く</a>
     </div>
     <p class="hint">デモのため、実際の所要時間より速い速度（全行程 約${DRIVER_TOTAL_SEC}秒）で進みます。</p>
     </div>
   </div>`;
   document.getElementById("drv-back").addEventListener("click", () => { state.driverJob = null; renderApp(); });
-  document.getElementById("drv-reset").addEventListener("click", () => { setDriverState(job.key, { status: "ready", progress: 0 }); renderApp(); });
+  document.getElementById("drv-reset").addEventListener("click", () => { const p = job.demo ? DRIVER_DEMO_PRESETS[job.key] : null; setDriverState(job.key, p ? { ...p } : { status: "ready", progress: 0 }); renderApp(); });
   const startBtn = document.getElementById("drv-start");
   if (startBtn) startBtn.addEventListener("click", () => { setDriverState(job.key, { status: "departed", progress: Math.max(driverStateOf(job.key).progress, 0.02) }); renderApp(); });
   const arriveBtn = document.getElementById("drv-arrive");
@@ -1731,11 +1788,11 @@ function viewDriver(el, cur) {
 function renderDriverMode(jobKey) {
   let found = null;
   for (const shop of state.shops) {
-    const j = driverJobs(shop.id).find((x) => x.key === jobKey);
+    const j = driverJobsAll(shop.id).find((x) => x.key === jobKey);
     if (j) { found = { shop, job: j }; break; }
   }
   if (!found) {
-    root.innerHTML = `<div class="driver-mode"><div class="dm-card"><h1>ドライバー画面</h1><p>対象の送迎案件が見つかりませんでした（本日・明日の予約が対象です）。</p><p><a href="./">店舗管理画面へ</a></p></div></div>`;
+    root.innerHTML = `<div class="driver-mode"><div class="dm-card"><h1>ドライバー画面</h1><p>対象の送迎案件が見つかりませんでした（本日・明日の予約と、本日のデモ案件が対象です）。</p><p><a href="./">店舗管理画面へ</a></p></div></div>`;
     return;
   }
   const { shop, job } = found;
@@ -1746,6 +1803,7 @@ function renderDriverMode(jobKey) {
   const next = stage === "ready" ? ["departed", "出発する"] : stage === "near" ? ["arrived", "到着した"] : (stage === "departed" || stage === "moving") ? ["near", "到着間近にする"] : null;
   root.innerHTML = `<div class="driver-mode"><div class="dm-card">
     <div class="dm-shop">${esc(ja(shop.name, shop.id))} ／ ドライバー画面</div>
+    ${job.demo ? `<div style="margin:8px 0 2px"><span class="badge demo">デモ案件（サンプル）</span></div>` : ""}
     <div class="dm-status" id="dm-status">${esc(DRIVER_STAGE_LABEL[stage])}</div>
     ${driverMapHTML(shop, job, st, true)}
     <p class="drv-remain" id="dm-remain">${stage === "arrived" ? "目的地に到着しました" : `目的地まで あと約 ${(dest.km * (1 - st.progress)).toFixed(1)} km`}</p>

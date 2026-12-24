@@ -110,6 +110,7 @@ table.list th { font-size: 12px; color: var(--adm-muted); }
 .badge { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--adm-accent-soft); color: var(--adm-accent); font-weight: 700; }
 .badge.gray { background: #efeaf4; color: var(--adm-muted); }
 .badge.ok { background: #e5f6ee; color: var(--adm-ok); }
+.badge.demo { background: #fff1d6; color: #9a6206; }
 .empty { color: var(--adm-muted); padding: 18px; text-align: center; }
 .notice { background: #fff8e1; border: 1px solid #f0dfa0; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
 .saved-flash { color: var(--adm-ok); font-weight: 700; font-size: 13px; margin-left: 10px; }
