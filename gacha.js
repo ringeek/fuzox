@@ -1,8 +1,136 @@
-import { assetURL, buttonLink, escape, pageTitle, personName, photo, shopBracket, shopBracketText } from "./components.js";
+import { assetURL, avatar, buttonLink, escape, pageTitle, personName, photo, photoSource, shopBracket, shopBracketText } from "./components.js";
 import { noPhoto } from "./directory.js";
 import { drawSettings, syncDrawSetting, unlockAudio } from "./gacha-effects.js";
 import { makeDrawStage } from "./gacha-stage.js";
+import { japanTime } from "./schedule.js";
+import { localLabel } from "./shops.js";
 import { drawCost, drawRarity, rarities, rarityOdds, rewardRarity, stockFor } from "./wallet.js";
+
+/* ---------- v27: free daily draw + gacha pools ----------
+   One free draw per JST day, drawn from the limited pool. The used day is
+   stored as a JST date string; the countdown targets the next JST
+   midnight and ticks once per second while the page is open. */
+const freeKey = "fuzox.gachaFree.v1";
+const machineThemes = ["pink", "gold", "blue", "mint"];
+
+function freeAvailable() {
+  try { return localStorage.getItem(freeKey) !== japanTime(new Date()).date; }
+  catch { return false; }
+}
+
+function markFreeUsed() {
+  try { localStorage.setItem(freeKey, japanTime(new Date()).date); } catch {}
+}
+
+function msUntilNextFree() {
+  const jst = new Date(Date.now() + 9 * 3600 * 1000);
+  const nextMidnight = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate() + 1);
+  return Math.max(0, nextMidnight - jst.getTime());
+}
+
+function formatHMS(ms) {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+let countdownTimer;
+function startCountdownTicker() {
+  if (countdownTimer) return;
+  countdownTimer = setInterval(() => {
+    const nodes = document.querySelectorAll("[data-free-time]");
+    if (!nodes.length) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      return;
+    }
+    const label = formatHMS(msUntilNextFree());
+    nodes.forEach((node) => { node.textContent = label; });
+  }, 1000);
+}
+
+export function gachaPools(context) {
+  const { members, wallet } = context;
+  const stocked = (list) => list.filter((member) => stockFor(member, wallet) > 0);
+  const byActivity = [...members].sort((a, b) =>
+    (b.activity?.today ?? 0) - (a.activity?.today ?? 0) || b.rating - a.rating);
+  const limited = byActivity.slice(0, 8);
+  const shopIds = ["osaka-aiconnect-umeda", "osaka-aiconnect", "osaka-casabianca"];
+  const shopPools = shopIds
+    .map((shopId) => ({ shopId, pool: members.filter((member) => member.shopId === shopId) }))
+    .filter(({ pool }) => pool.length);
+  const newCast = members.filter((member) => member.isNew);
+  const castPicks = stocked([...members].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)).slice(0, 8);
+  return { limited, shopPools, newCast, castPicks, stocked };
+}
+
+export function poolMembers(poolKey, context) {
+  const pools = gachaPools(context);
+  if (poolKey === "limited") return pools.limited;
+  if (poolKey === "new") return pools.newCast;
+  if (poolKey?.startsWith("shop:")) {
+    return pools.shopPools.find(({ shopId }) => shopId === poolKey.slice(5))?.pool ?? [];
+  }
+  return [];
+}
+
+/* Pool draw entry point (flows.js drawPool / drawFree actions): choose a
+   stocked member at random, then run the standard draw with the clicked
+   button as the stage anchor. Free draws carry data-free="1". */
+export async function drawPool(control, context) {
+  const pool = poolMembers(control.dataset.pool, context);
+  const stocked = pool.filter((member) => stockFor(member, context.wallet) > 0);
+  if (!stocked.length) return;
+  const member = stocked[Math.floor(Math.random() * stocked.length)];
+  control.dataset.cast = member.id;
+  await drawRewards(control, context);
+}
+
+function tiltedPhotos(members, context) {
+  const sources = [];
+  for (const member of members) {
+    const source = member.media.photos.map(photoSource).find(Boolean);
+    if (source) sources.push(source);
+    if (sources.length >= 3) break;
+  }
+  while (sources.length && sources.length < 3) sources.push(sources[sources.length % sources.length]);
+  return sources.map((src, index) => `<img class="gx-tilt gx-tilt--${index}" src="${escape(src)}" alt="" loading="lazy" decoding="async">`).join("");
+}
+
+function gxCard({ theme, title, sub, members, poolKey, castMember, context }) {
+  const { t, lang, wallet } = context;
+  const member = castMember ?? members[0];
+  if (!member) return "";
+  const canDraw = castMember
+    ? stockFor(castMember, wallet) > 0 && wallet.points >= drawCost
+    : members.some((candidate) => stockFor(candidate, wallet) > 0) && wallet.points >= drawCost;
+  const photos = castMember
+    ? (() => { const own = castMember.media.photos.map(photoSource).filter(Boolean);
+        if (!own.length) own.push(noPhoto);
+        while (own.length && own.length < 3) own.push(own[own.length % own.length]);
+        return own.slice(0, 3).map((src, index) => `<img class="gx-tilt gx-tilt--${index}" src="${escape(src)}" alt="" loading="lazy" decoding="async">`).join(""); })()
+    : tiltedPhotos(members, context);
+  const drawAttrs = castMember
+    ? `data-action="draw" data-cast="${escape(castMember.id)}" data-draw-count="1"`
+    : `data-action="drawPool" data-pool="${escape(poolKey)}" data-draw-count="1"`;
+  return `<article class="gx-card gx-theme--${theme}">
+    <div class="gx-band">
+      <img class="gx-machine" src="${assetURL(`assets/site/gacha-machine-${theme}.webp`)}" alt="" loading="lazy" decoding="async">
+      <div class="gx-tilts">${photos}</div>
+    </div>
+    <div class="gx-body">
+      <div class="gx-id">${avatar(member, lang)}<div class="gx-name">
+        <strong>${escape(title)}</strong>${sub ? `<span>${escape(sub)}</span>` : ""}
+      </div></div>
+      <div class="gx-foot">
+        <span class="gx-price">${escape(t("gachaFrom", { count: drawCost }))}</span>
+        <button type="button" class="gx-draw" ${drawAttrs} ${canDraw ? "" : "disabled"}>${escape(t("gachaSingle"))}</button>
+      </div>
+    </div>
+  </article>`;
+}
 
 function rewardCard(reward, context) {
   const { t, members, lang } = context;
@@ -28,19 +156,68 @@ export function gachaPage(context) {
   const effects = drawSettings();
   if (ui.collectionOrder === "rarity") collection.sort((a, b) =>
     rarities.indexOf(rewardRarity(b)) - rarities.indexOf(rewardRarity(a)));
-  const pickupPhoto = chosen?.media.photos[0] ?? noPhoto;
+  const pools = gachaPools(context);
+  const featured = pools.limited[0];
+  const free = freeAvailable();
+  if (!free) startCountdownTicker();
+  const shopName = (shopId) => {
+    const shop = context.shops?.find(({ id }) => id === shopId);
+    return shop ? localLabel(shop.name, lang) : shopId;
+  };
+  const castCardFor = (castMember, index) => gxCard({
+    theme: machineThemes[index % machineThemes.length],
+    title: personName(castMember, lang),
+    sub: `${t(castMember.area)} · ${t("gachaStock", { count: stockFor(castMember, wallet) })}`,
+    members: [castMember], castMember, context,
+  });
   return `<main id="main" class="container content-page narrow-page gacha-page">
     ${pageTitle(t("gachaTitle"))}
-    <section class="gacha-hero">
-      <img class="gacha-hero-art" src="${assetURL("assets/site/banner-gacha.webp")}" alt="" loading="eager">
-      <div class="gacha-hero-copy">
-        <p class="gacha-tagline">${t("gachaTagline")}</p>
-        <div class="gacha-hero-stats">
-          <span>${t("pointsLabel")} <strong>${t("points", { count: wallet.points })}</strong></span>
-          <span>${t("gachaStock", { count: stock })}</span>
+    <section class="gx-hero">
+      <img class="gx-hero-art" src="${assetURL("assets/site/gacha-hero-v27.webp")}" alt="" loading="eager">
+      <div class="gx-hero-copy">
+        <span class="gx-hero-chip">${t("limitedGacha")}</span>
+        <p class="gx-hero-title">${t("gachaHeroCopy")}</p>
+        <p class="gx-hero-count">${free
+          ? t("freeReady")
+          : t("nextFreeIn", { time: formatHMS(msUntilNextFree()) }).replace(formatHMS(msUntilNextFree()), `<span data-free-time>${formatHMS(msUntilNextFree())}</span>`)}</p>
+        <div class="gx-hero-actions">
+          ${free ? `<button type="button" class="gx-free" data-action="drawFree" data-pool="limited" data-draw-count="1" data-free="1">${t("freeDraw")}</button>` : ""}
+          <button type="button" class="gx-draw gx-draw--hero" data-action="drawPool" data-pool="limited" data-draw-count="1"
+            ${pools.stocked(pools.limited).length && wallet.points >= drawCost ? "" : "disabled"}>${t("gachaSingle")}</button>
+          <span class="gx-hero-points">${t("pointsLabel")} <strong>${t("points", { count: wallet.points })}</strong></span>
         </div>
       </div>
+      ${featured ? `<a class="gx-hero-feature" href="${escape(url("detail", { cast: featured.id }))}" data-route>
+        ${photo({ src: featured.media.photos.map(photoSource).find(Boolean) ?? noPhoto, alt: personName(featured, lang), label: t("photo"), shape: "square" })}
+        <span>${escape(personName(featured, lang))}</span>
+      </a>` : ""}
     </section>
+
+    <section class="gx-section" aria-labelledby="gx-shops-title">
+      <h2 id="gx-shops-title">${t("shopLimitedGacha")}</h2>
+      <div class="gx-grid">
+        ${pools.shopPools.map(({ shopId, pool }, index) => gxCard({
+          theme: machineThemes[(index + 1) % machineThemes.length],
+          title: shopName(shopId),
+          sub: t("countCast", { count: pool.length }),
+          members: pool, poolKey: `shop:${shopId}`, context,
+        })).join("")}
+        ${pools.newCast.length ? gxCard({
+          theme: "mint",
+          title: t("newCastGacha"),
+          sub: t("countCast", { count: pools.newCast.length }),
+          members: pools.newCast, poolKey: "new", context,
+        }) : ""}
+      </div>
+    </section>
+
+    <section class="gx-section" aria-labelledby="gx-cast-title">
+      <h2 id="gx-cast-title">${t("castGacha")}</h2>
+      <div class="gx-grid">
+        ${pools.castPicks.map((castMember, index) => castCardFor(castMember, index)).join("")}
+      </div>
+    </section>
+
     <section class="panel rarity-guide" aria-labelledby="rarity-guide-title">
       <h2 id="rarity-guide-title">${t("rarityGuide")}</h2>
       <ul class="rarity-list">${rarities.map((rarity) => `<li class="rarity-chip rarity--${rarity.toLowerCase()}">
@@ -49,7 +226,7 @@ export function gachaPage(context) {
     ${chosen ? `<section class="panel pickup-panel">
       <h2>${t("pickupCast")}</h2>
       <div class="pickup-card">
-        ${photo({ src: pickupPhoto, alt: personName(chosen, lang), label: t("photo") })}
+        ${photo({ src: chosen.media.photos[0] ?? noPhoto, alt: personName(chosen, lang), label: t("photo") })}
         <div class="pickup-copy"><strong>${escape(personName(chosen, lang))}</strong>${shopBracket(chosen, context)}
           <span>${t("gachaStock", { count: stock })}</span>
           <span>${t("gachaCost", { count: drawCost })}</span></div>
@@ -140,6 +317,8 @@ export async function drawRewards(control, context, repeat) {
   const member = members.find(({ id }) => id === control.dataset.cast);
   const count = Number(repeat?.count ?? control.dataset.drawCount);
   if (!member || ![1, 10].includes(count)) return;
+  const free = control.dataset.free === "1" && freeAvailable();
+  const costEach = free ? 0 : drawCost;
   ui.drawing = true;
   ui.drawError = "";
   const batch = makeDrawStage(control, {
@@ -158,17 +337,18 @@ export async function drawRewards(control, context, repeat) {
   ui.drawBatch = batch;
   try {
     const result = await transact((state) => {
-      if (state.points < count * drawCost || stockFor(member, state) < count) return false;
+      if (state.points < count * costEach || stockFor(member, state) < count) return false;
       const timestamp = Date.now();
       const rewards = decideRewards(member, count, state);
-      state.points -= count * drawCost;
+      state.points -= count * costEach;
       state.rewards.push(...rewards);
       state.history.push(...rewards.map(({ cast, type, rarity }) =>
-        ({ type: "gacha", timestamp, cast, result: type, cost: drawCost, rarity })));
+        ({ type: "gacha", timestamp, cast, result: type, cost: costEach, rarity })));
       return { rewards, points: state.points, stock: stockFor(member, state) };
     });
     if (ui.drawBatch !== batch) return;
     if (!result) throw new Error("Draw unavailable");
+    if (free) markFreeUsed();
     ui.lastDraw = true;
     await batch.run(result);
   } catch {
