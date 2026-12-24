@@ -3743,3 +3743,14 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   .shop-page .now-strip .card-earliest { font-size: .58rem; padding: 1px 5px; }
   .shop-page .now-strip .fav-button { width: 26px; height: 26px; font-size: .85rem; }
 }
+
+/* ===== v38.css ===== */
+/* v38: header menu vs sticky bars — stacking fix.
+   The sticky shop tab bar (.shop-tabs, z-index 40 in v35.css) painted over
+   the fixed site header (z-index 5 in styles.css), so once the tab bar was
+   stuck, opening the hamburger menu hid the panel's first row — the
+   language switcher — behind the tab bar. Raise the header (and its menu
+   panel) above every sticky bar, and keep the focused skip link on top. */
+.site-header { z-index: 60; }
+.menu-panel { z-index: 60; }
+.skip-link:focus { z-index: 70; }
