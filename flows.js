@@ -4,7 +4,7 @@ import { diaryFeed } from "./diary.js";
 import { tagLabel, trField } from "./i18n.js";
 import { noPhoto } from "./directory.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
-import { drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
+import { drawPool, drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
 import { paymentLabel, paymentOptions } from "./payment.js";
 import { bookingTimes, japanTime, nextDates, shiftForDate } from "./schedule.js";
 import { pointPacks, stockFor } from "./wallet.js";
@@ -279,6 +279,8 @@ export async function flowAction(action, control, context) {
     render(`[data-pack="${pack.points}"]`);
   } else if (action === "draw") {
     await drawRewards(control, context);
+  } else if (action === "drawPool" || action === "drawFree") {
+    await drawPool(control, context);
   } else if (action === "bookingMonth" || action === "bookingDate") {
     calendarAction(action, control, context);
   } else if (action === "editBooking" && ui.booking?.step === 2) {
