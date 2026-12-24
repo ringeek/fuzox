@@ -1,0 +1,152 @@
+/* FUZOX v24 — phone grids (shorts wall 3→2 columns, roomier cast grid),
+   Book button moved into the card info flow, ranking rebuilt (.rk-*).
+   Scoped so PC column counts and other screens keep their current look. */
+
+/* ---------- Shorts wall: 2 columns on phones, larger tiles ---------- */
+@media (max-width: 649px) {
+  .short-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cast-grid { gap: 8px; }
+  .feed-card .cast-name { font-size: clamp(1rem, 4.8vw, 1.3rem); }
+  .feed-card .card-info { padding: 26px 9px 10px; }
+  .short-wall .clip-line--head { flex-wrap: wrap; max-width: 100%; }
+  .short-wall .clip-line--head .shop-bracket {
+    flex-basis: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+}
+
+/* ---------- Cast card: price + Book share one in-flow footer row ----------
+   The Book button used to be absolutely positioned across the middle of
+   the card, overlapping the shop-name line. It now sits in the info
+   block's footer row, right of the price, and can never cover text. */
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-width: 0;
+}
+.feed-card .card-info { color: white; }
+.feed-card .card-foot .card-price { white-space: nowrap; }
+.feed-card .card-book {
+  position: static; transform: none; flex: none;
+  min-height: 30px; padding: 4px 12px;
+}
+.feed-card .cast-name { text-decoration: none; }
+.feed-card .cast-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Ranking: single vertical list, banners + compact rows ---------- */
+.rank-list.rk-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+.rk-list .rk-entry { display: block; }
+.rk-card { position: relative; }
+.rk-card h3 { margin: 0; }
+
+/* Banner cards (ranks 1-5): photo right, ghost rank number behind info */
+.rk-banner {
+  display: flex; align-items: stretch;
+  min-height: 118px;
+  border-radius: 20px; overflow: hidden;
+  background: linear-gradient(120deg, #fff6fa, #ffe1ee);
+  box-shadow: 0 8px 22px rgba(160, 20, 80, .12);
+}
+.rk-banner--hero {
+  min-height: 150px;
+  background: linear-gradient(120deg, #ff5b9d, #e83e77 55%, #c2265c);
+  color: white;
+}
+.rk-info {
+  position: relative; flex: 1; min-width: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 3px; padding: 12px 4px 12px 62px;
+}
+.rk-banner--hero .rk-info { padding-left: 82px; }
+.rk-ghost {
+  position: absolute; left: 0; top: 50%; transform: translateY(-52%);
+  font-size: 102px; font-weight: 900; font-style: italic; line-height: 1;
+  color: rgba(232, 62, 119, .10);
+  -webkit-text-stroke: 2px rgba(232, 62, 119, .38);
+  pointer-events: none; user-select: none;
+}
+.rk-banner--hero .rk-ghost {
+  font-size: 126px;
+  color: rgba(255, 255, 255, .12);
+  -webkit-text-stroke-color: rgba(255, 255, 255, .6);
+}
+.rk-chip {
+  align-self: flex-start;
+  padding: 2px 9px; border-radius: 999px;
+  background: white; color: var(--pink-ink);
+  font-size: .68rem; font-weight: 900; line-height: 1.5;
+  box-shadow: 0 1px 4px rgba(120, 10, 50, .18);
+}
+.rk-name { font-size: 1.22rem; line-height: 1.2; font-weight: 900; overflow-wrap: anywhere; }
+.rk-banner--hero .rk-name { font-size: 1.55rem; }
+.rk-name a { color: inherit; text-decoration: none; }
+.rk-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rk-banner .shop-bracket { display: block; font-size: .8rem; opacity: .88; overflow-wrap: anywhere; }
+.rk-banner--hero .shop-link { color: white; }
+.rk-meta { display: flex; align-items: center; gap: 5px 9px; flex-wrap: wrap; font-size: .8rem; }
+.rk-meta .rating { font-size: .82rem; }
+.rk-shift { color: #128a46; font-weight: 800; white-space: nowrap; }
+.rk-banner--hero .rk-shift { color: #c9ffdc; }
+.rk-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 5px; }
+.rk-price { font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk-banner--hero .rk-price { font-size: 1.22rem; }
+.rk-count { font-size: .78rem; font-weight: 700; opacity: .75; white-space: nowrap; }
+.rk-photo { flex: none; width: 118px; display: block; }
+.rk-banner--hero .rk-photo { width: 150px; }
+.rk-photo .photo { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.rk-banner .fav-button { top: 8px; right: 8px; }
+.rk-list .rk-book {
+  position: static; transform: none; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 30px; padding: 4px 13px;
+  border: 1px solid #b0c8ff6e; border-radius: 99px;
+  background: var(--blue); color: white;
+  font-size: .78rem; font-weight: 850; white-space: nowrap; text-decoration: none;
+  box-shadow: 0 2px 8px rgba(20, 40, 120, .25);
+}
+
+/* Compact rows (ranks 6-12): badge, round thumb, info, price + Book right */
+.rk-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 16px; background: white;
+  box-shadow: 0 3px 12px rgba(30, 10, 25, .08);
+}
+.rk-badge {
+  flex: none; width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 11px; background: var(--black); color: white;
+  font-size: .95rem; font-weight: 900;
+}
+.rk-thumb { flex: none; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; display: block; }
+.rk-thumb .photo { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 50%; }
+.rk-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rk-row .rk-name { font-size: .98rem; }
+.rk-row .shop-bracket { display: block; font-size: .72rem; color: var(--muted); overflow-wrap: anywhere; }
+.rk-row .rk-meta { font-size: .72rem; }
+.rk-row .rk-meta .rating { font-size: .74rem; }
+.rk-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.rk-side .fav-button { position: static; width: 30px; height: 30px; font-size: .92rem; }
+.rk-row .rk-price { font-size: .95rem; }
+.rk-row .rk-book { min-height: 26px; padding: 3px 11px; font-size: .72rem; }
+.rk-area { font-weight: 750; }
+
+/* Narrow phones: slimmer hero photo + ghost so long shop price ranges
+   keep a full line of text width. */
+@media (max-width: 649px) {
+  .rk-banner--hero .rk-photo { width: 128px; }
+  .rk-banner--hero .rk-info { padding-left: 66px; }
+  .rk-banner--hero .rk-ghost { font-size: 106px; }
+  .rk-banner--hero .rk-price { font-size: 1.08rem; }
+  .rk-price { letter-spacing: -.01em; }
+}
+
+/* PC: banners keep the same single-column structure, slightly roomier */
+@media (min-width: 660px) {
+  .rk-banner { min-height: 132px; }
+  .rk-banner--hero { min-height: 168px; }
+  .rk-photo { width: 132px; }
+  .rk-banner--hero .rk-photo { width: 168px; }
+  .rk-name { font-size: 1.35rem; }
+  .rk-banner--hero .rk-name { font-size: 1.8rem; }
+  .rk-ghost { font-size: 118px; }
+  .rk-banner--hero .rk-ghost { font-size: 148px; }
+}
