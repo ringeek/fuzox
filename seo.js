@@ -75,7 +75,9 @@ export function describePage(context, root) {
     headline = tagLabel(context.tag, lang);
   }
   let summary = view === "today" ? description : `${headline} · ${description}`;
-  const image = new URL("assets/site/og.png", publishedBase).href;
+  /* v40: share image defaults to the generic card, but shop / cast pages
+     use their own real photo so shared links show the actual subject. */
+  let image = new URL("assets/site/og.png", publishedBase).href;
   const graph = [];
   const home = [t("home"), publishedURL("today", lang)];
   const breadcrumb = [home];
@@ -90,6 +92,7 @@ export function describePage(context, root) {
     headline = names(entity);
     summary = `${headline} · ${local(entity.area, lang)} · ${local(entity.features, lang)}`;
     const shopImage = absoluteAsset(photoSource(entity.photos[0]));
+    if (shopImage) image = shopImage;
     const address = local(entity.address, lang);
     const addressPublished = address && !/非公開|no public/i.test(address);
     const regionName = names(prefectureFor(entity.prefecture)) ?? t(entity.prefecture);
@@ -109,9 +112,11 @@ export function describePage(context, root) {
   } else if (entity && view === "detail") {
     headline = personName(entity, lang);
     summary = `${headline} · ${t(entity.area)} · ${local(entity.profile, lang) ?? t("profileText")}`;
+    const personImage = absoluteAsset(photoSource(entity.media.photos[0]));
+    if (personImage) image = personImage;
     graph.push({
       "@type": "Person", "@id": `${canonical}#person`, url: canonical, name: headline,
-      image: absoluteAsset(photoSource(entity.media.photos[0])),
+      image: personImage,
       worksFor: shops.filter((entry) => entry.cast.includes(cast)).map((entry) =>
         ({ "@id": `${publishedURL("shop", lang, entry.id)}#business` })),
     });
@@ -178,7 +183,9 @@ export function updateSEO(context, root) {
     document.head.append(tag);
   };
   addLink("canonical", canonical);
-  for (const lang of ["en", "ja", "x-default"]) addLink("alternate", publishedURL(context.view, lang === "ja" ? "ja" : "en", id), lang);
+  /* v40: the site ships five languages; advertise every one of them. */
+  for (const lang of ["en", "ja", "zh", "th", "ko"]) addLink("alternate", publishedURL(context.view, lang, id), lang);
+  addLink("alternate", publishedURL(context.view, "en", id), "x-default");
   if (graph.length) {
     const script = document.createElement("script");
     script.id = "fuzox-schema";
