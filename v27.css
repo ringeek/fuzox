@@ -1,0 +1,173 @@
+/* FUZOX v27 — gacha page rebuild: hero banner (limited pool, free-draw
+   countdown), themed gacha cards (machine band + tilted photos), sections
+   for shop-limited / newcomer / per-cast gacha. Draw mechanics unchanged. */
+
+/* ---------- Hero ---------- */
+.gx-hero {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 292px;
+  display: flex;
+  align-items: flex-end;
+  box-shadow: 0 12px 30px rgba(190, 30, 95, .22);
+  background: #ffd9e9;
+}
+.gx-hero-art {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 30%;
+}
+.gx-hero-copy {
+  position: relative; z-index: 1;
+  max-width: 68%;
+  padding: 20px 18px 18px;
+}
+.gx-hero-chip {
+  display: inline-block;
+  padding: 3px 11px; border-radius: 999px;
+  background: var(--pink-fill); color: white;
+  font-size: .7rem; font-weight: 900; letter-spacing: .04em;
+  box-shadow: 0 2px 8px rgba(160, 10, 70, .35);
+}
+.gx-hero-title {
+  margin: 9px 0 0;
+  font-size: clamp(1.45rem, 6vw, 2rem);
+  line-height: 1.25; font-weight: 900;
+  color: #8c0f3f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+.gx-hero-count {
+  margin: 8px 0 0;
+  display: inline-block;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .88); color: var(--pink-ink);
+  font-size: .82rem; font-weight: 850; font-variant-numeric: tabular-nums;
+}
+.gx-hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  margin-top: 13px;
+}
+.gx-free {
+  padding: 11px 20px; border: 0; border-radius: 999px;
+  background: linear-gradient(120deg, #ffd23e, #ff9d2e);
+  color: #5c3800;
+  font-size: .95rem; font-weight: 900; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(200, 130, 0, .4);
+}
+.gx-hero-points {
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(20, 16, 24, .72); color: white;
+  font-size: .8rem; font-weight: 750;
+}
+.gx-hero-feature {
+  position: absolute; z-index: 1;
+  right: 14px; bottom: 16px;
+  width: 102px;
+  padding: 5px 5px 4px;
+  border-radius: 12px;
+  background: white;
+  transform: rotate(4deg);
+  box-shadow: 0 10px 24px rgba(120, 10, 55, .35);
+  text-decoration: none; color: var(--black);
+  text-align: center;
+}
+.gx-hero-feature .photo { border-radius: 8px; }
+.gx-hero-feature span {
+  display: block;
+  padding: 4px 2px 2px;
+  font-size: .72rem; font-weight: 850;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- Sections + card grid ---------- */
+.gx-section { margin-top: 26px; }
+.gx-section > h2 {
+  margin: 0 0 12px;
+  padding-left: 10px;
+  border-left: 5px solid var(--pink);
+  font-size: 1.18rem; line-height: 1.3;
+}
+.gx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.gx-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 5px 18px rgba(35, 12, 30, .10);
+  display: flex; flex-direction: column;
+}
+.gx-band {
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  flex: none;
+}
+.gx-theme--pink .gx-band { background: linear-gradient(120deg, #ffd7e8, #ffabc9); }
+.gx-theme--gold .gx-band { background: linear-gradient(120deg, #ffedb5, #ffd76e); }
+.gx-theme--blue .gx-band { background: linear-gradient(120deg, #cfe6ff, #9cc8ff); }
+.gx-theme--mint .gx-band { background: linear-gradient(120deg, #cdf5e2, #8fe3bf); }
+.gx-machine {
+  position: absolute; left: 2px; bottom: -6px;
+  width: 92px; height: 92px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.gx-tilts {
+  position: absolute; right: 10px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; align-items: center;
+}
+.gx-tilt {
+  width: 50px; height: 66px;
+  object-fit: cover; object-position: top;
+  border: 2.5px solid white; border-radius: 9px;
+  box-shadow: 0 4px 10px rgba(60, 10, 40, .28);
+  background: #f3e9ef;
+}
+.gx-tilt--0 { transform: rotate(-8deg); }
+.gx-tilt--1 { transform: rotate(0deg); margin-left: -9px; z-index: 1; }
+.gx-tilt--2 { transform: rotate(8deg); margin-left: -9px; }
+.gx-body { padding: 10px 12px 12px; display: flex; flex-direction: column; flex: 1; }
+.gx-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gx-id .chat-avatar { width: 34px; height: 34px; flex: none; }
+.gx-name { min-width: 0; }
+.gx-name strong {
+  display: -webkit-box;
+  font-size: .94rem; line-height: 1.25;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.gx-name span {
+  display: block;
+  font-size: .7rem; color: var(--muted); font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gx-foot {
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  margin-top: auto; padding-top: 10px;
+}
+.gx-price { color: var(--pink-ink); font-size: 1rem; font-weight: 900; white-space: nowrap; }
+.gx-draw {
+  padding: 10px 15px; border: 0; border-radius: 999px;
+  background: var(--pink-fill); color: white;
+  font-size: .9rem; font-weight: 850; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(190, 30, 95, .35);
+  white-space: nowrap; text-align: center; width: 100%;
+}
+.gx-draw:disabled { background: #cfc9d2; box-shadow: none; cursor: not-allowed; }
+.gx-draw--hero { padding: 11px 20px; font-size: .95rem; width: auto; }
+
+@media (max-width: 420px) {
+  .gx-tilt { width: 44px; height: 58px; }
+  .gx-machine { width: 82px; height: 82px; }
+  .gx-hero-feature { width: 88px; }
+}
+
+@media (min-width: 900px) {
+  .gx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gx-hero { min-height: 320px; }
+}
