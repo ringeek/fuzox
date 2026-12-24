@@ -5,7 +5,10 @@ import { tagLabel, trField } from "./i18n.js";
 export const publishedBase = "https://ringeek.github.io/fuzox/";
 export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category"];
 
-const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column", diarypost: "post" };
+/* v45: taxonomy views carry their key in the URL (genre / cat / tag);
+   without a routeKeys entry their canonical and hreflang alternates all
+   collapsed to the bare listing URL. */
+const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "column", diarypost: "post", genre: "genre", category: "cat", tag: "tag" };
 const pageLabels = {
   today: "meet", roster: "rosterTitle", regions: "browseRegions", shops: "nationalShops", columns: "columns",
   ranking: "ranking", gacha: "gacha", diary: "diary", diarypost: "diary", goods: "goods", messages: "messages", account: "account",
