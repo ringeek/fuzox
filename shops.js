@@ -122,6 +122,7 @@ const shopReplyLabel = { ja: "店舗からの返信", en: "Reply from the shop",
 const shopBlogLabel = { ja: "店舗ブログ", en: "Shop blog", zh: "店铺博客", th: "บล็อกของร้าน", ko: "매장 블로그" };
 const waitingCountLabel = { ja: "待機中", en: "Available now", zh: "待机中", th: "พร้อมให้บริการ", ko: "대기 중" };
 const peopleUnit = { ja: "人", en: "", zh: "人", th: " คน", ko: "명" };
+const relatedShopsLabel = { ja: "同じエリアの他の店舗", en: "More shops in this area", zh: "同地区的其他店铺", th: "ร้านอื่นในพื้นที่เดียวกัน", ko: "같은 지역의 다른 매장" };
 
 /* v35: long cast lists start out limited (12 on phones — the shop cast
    grid is four columns there, so three rows — and 15 on wider screens)
@@ -468,6 +469,37 @@ function shopCategories(entry, { lang, url }) {
     <ul class="cast-tags"><li><a href="${escape(url("genre", { genre: genreSlugOf(entry) }))}" data-route>${escape(localLabel(entry.genre, lang))}</a></li>${pairs.map((pair) => `<li><a href="${escape(url("category", { cat: pair.slug }))}" data-route>${escape(localLabel(pair.labels, lang))}</a></li>`).join("")}</ul></div>`;
 }
 
+/* v42: same-prefecture shops at the bottom of the shop top tab, so the
+   page does not end in a dead end (real data only, self excluded). */
+function shopRelated(entry, context) {
+  const { lang } = context;
+  const others = prioritizeShops(context.shops.filter((shop) => shop.prefecture === entry.prefecture && shop.id !== entry.id)).slice(0, 3);
+  if (!others.length) return "";
+  return `<section class="region-list shop-related"><h2>${escape(localLabel(relatedShopsLabel, lang))}</h2>
+    <ul class="shop-grid v4-shop-grid">${others.map((shop) => shopCard(shop, context)).join("")}</ul></section>`;
+}
+
+/* v42: shop pages get the same fixed CTA bar cast pages already have.
+   Left: real price range and today's on-duty count. Primary: the shop's
+   real phone number when published, otherwise today's shifts (cast tab).
+   Secondary: the other action of the two, or the all-shops list. */
+function shopFixedCta(entry, context, onDuty) {
+  const { t, lang, url } = context;
+  const range = shopPriceRange(entry, lang);
+  const parts = [range, onDuty.length ? t("onDutyCount", { count: onDuty.length }) : ""].filter(Boolean);
+  const strong = parts.length ? parts.join(" · ") : localLabel(entry.name, lang);
+  const castLink = buttonLink(url("shop", { shop: entry.id, tab: "cast" }), t("shopSchedule"), "light");
+  const tel = entry.tel ? `<a class="button button--primary" href="tel:${escape(entry.tel.replace(/[^+\d]/g, ""))}">☎ ${escape(entry.tel)}</a>` : "";
+  const primary = tel || buttonLink(url("shop", { shop: entry.id, tab: "cast" }), t("shopSchedule"));
+  const secondary = tel ? castLink : buttonLink(url("shops"), t("nationalShops"), "light");
+  return `<aside class="fixed-cta" aria-label="${t("shopSchedule")}">
+      <div class="container cta-inner"><strong>${escape(strong)}</strong>
+        ${primary}
+        ${secondary}
+      </div>
+    </aside>`;
+}
+
 function shopDetail(context) {
   const { shop, shops, members, day, t, lang, url, diary, reviews } = context;
   const entry = shops.find(({ id }) => id === shop);
@@ -526,7 +558,8 @@ function shopDetail(context) {
       ${shopCategories(entry, context)}
       ${shopTerms(entry, context)}
       ${shopPhotoStrip(entry, context)}
-    </div>`,
+    </div>
+    ${shopRelated(entry, context)}`,
     cast: `${cast.length ? shopSchedule(onDuty, context, entry.id) : ""}${castSection}`,
     ranking: shopRankingTab(entry, cast, context),
     prices: `${shopRates(entry, context)}${shopFees(entry, context)}${shopOptions(entry, context)}
@@ -541,6 +574,7 @@ function shopDetail(context) {
     ${shopHead(entry, context)}
     ${tabBar}
     ${sections[active]}
+    ${shopFixedCta(entry, context, onDuty)}
   </main>`;
 }
 
