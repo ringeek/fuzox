@@ -1,6 +1,6 @@
 import { categoryPair, genreShops, personName, photoSource } from "./components.js";
 import { prioritizeShops, shopPriceRange } from "./shops.js";
-import { tagLabel } from "./i18n.js";
+import { tagLabel, trField } from "./i18n.js";
 
 export const publishedBase = "https://ringeek.github.io/fuzox/";
 export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category"];
@@ -96,9 +96,26 @@ export function describePage(context, root) {
     const address = local(entity.address, lang);
     const addressPublished = address && !/非公開|no public/i.test(address);
     const regionName = names(prefectureFor(entity.prefecture)) ?? t(entity.prefecture);
+    /* v41: individual reviews already shown on the shop page, from the
+       real reviews dataset only (latest five with a body text). */
+    const reviewEntries = [...(context.reviews?.[entity.id]?.items ?? [])]
+      .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
+      .map((item) => ({ item, body: trField(item, "body", lang) }))
+      .filter(({ body }) => body)
+      .slice(0, 5)
+      .map(({ item, body }) => ({
+        "@type": "Review",
+        author: { "@type": "Person", name: trField(item, "reviewer", lang) || undefined },
+        datePublished: item.date ? item.date.replaceAll("/", "-") : undefined,
+        name: trField(item, "title", lang) || undefined,
+        reviewBody: body,
+        reviewRating: { "@type": "Rating", ratingValue: item.score, bestRating: 5 },
+        itemReviewed: { "@id": `${canonical}#business` },
+      }));
     graph.push({
       "@type": "LocalBusiness", "@id": `${canonical}#business`, url: canonical, name: headline,
       description: local(entity.features, lang), image: shopImage, priceRange: shopPriceRange(entity, lang),
+      review: reviewEntries.length ? reviewEntries : undefined,
       address: addressPublished ? { "@type": "PostalAddress", addressCountry: "JP", addressRegion: regionName,
         addressLocality: local(entity.area, lang), streetAddress: address } : undefined,
       telephone: entity.tel,

@@ -1,0 +1,10 @@
+/* v41: column article footer — other columns and main listing links,
+   so an article is no longer a dead end for internal navigation. */
+.column-related { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); }
+.column-related h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.column-related-list { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.column-related-list a { color: #d6336c; font-weight: 700; text-decoration: none; }
+.column-related-list a:hover { text-decoration: underline; }
+.column-related-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; font-size: .9rem; }
+.column-related-links a { color: #d6336c; font-weight: 700; text-decoration: none; }
+.column-related-links a:hover { text-decoration: underline; }

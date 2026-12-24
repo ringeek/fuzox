@@ -51,6 +51,16 @@ export function columnsPage(context) {
         ${pageTitle(localized(post.title, lang))}<p class="column-description">${escape(localized(post.description, lang))}</p>
       </header>
       <div class="column-body">${(localized(post.body, lang) || []).map(columnBlock).join("")}</div>
+      <nav class="column-related">
+        <h2>${escape(t("columns"))}</h2>
+        <ul class="column-related-list">${columns.filter(({ slug }) => slug !== column).map((other) => `<li><a href="${escape(url("column", { column: other.slug }))}" data-route>${escape(localized(other.title, lang))}</a></li>`).join("")}</ul>
+        <p class="column-related-links">
+          <a href="${escape(url("shops"))}" data-route>${escape(t("nationalShops"))}</a>
+          <a href="${escape(url("roster"))}" data-route>${escape(t("rosterTitle"))}</a>
+          <a href="${escape(url("regions"))}" data-route>${escape(t("browseRegions"))}</a>
+          <a href="${escape(url("today"))}" data-route>${escape(t("backToToday"))}</a>
+        </p>
+      </nav>
     </article>` : pageTitle(t("columnMissing"))}
   </main>`;
 }
