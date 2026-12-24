@@ -3804,3 +3804,14 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   margin: 0 0 10px; font-size: 1rem;
 }
 .diary-latest .diary-feed { margin: 0; }
+/* v46: card polish — the cast card's "available from" chip used to sit at
+   top-right (top:7px; right:7px), exactly under the favourite button
+   (top:8px; right:8px; 34px), which hid the chip's trailing text on every
+   roster / today / home card. Move the chip below the favourite button.
+   Ranking cards override this (bottom-left on the photo) and text-only
+   cards keep the chip in flow, both via higher-specificity rules.
+   Shop grids: give every row the height of its tallest card so image and
+   text-only shop cards line up instead of alternating tall/short rows. */
+.feed-card .card-earliest { top: 50px; }
+.shop-grid { grid-auto-rows: 1fr; }
+.shop-grid .shop-card { height: 100%; }
