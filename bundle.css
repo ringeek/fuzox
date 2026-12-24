@@ -3429,3 +3429,15 @@ a.shop-headerbar-link[href^="tel:"] { background: #fff; }
   .diary-rail-badge:active, .diary-rail-action:active { transform: none; }
   .diary-rail-badge:active { transform: translateX(-50%); }
 }
+
+/* ===== v33.css ===== */
+/* FUZOX v33: cast detail pricing blocks, discount cards, shop info panel */
+.pricing-block { margin-top: 16px; }
+.pricing-block > h3 { margin: 0 0 8px; padding-left: 8px; border-left: 4px solid #d61c5b; font-size: 1rem; line-height: 1.4; }
+.discount-card { margin-top: 10px; padding: 12px; border: 1px solid #f3b8cd; border-radius: 10px; background: #fff5f9; }
+.discount-card h3, .discount-card h4 { margin: 0 0 6px; color: #b3124f; font-size: .98rem; line-height: 1.45; }
+.discount-card .shop-event-body { white-space: pre-wrap; word-break: break-word; margin: 0; }
+.discount-card details { margin-top: 8px; }
+.discount-card summary { cursor: pointer; color: #b3124f; font-weight: 700; }
+.cast-pricing .option-tier h4 { margin: 0 0 6px; color: #d61c5b; font-size: .95rem; }
+.detail-shop-name { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; }

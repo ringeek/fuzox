@@ -123,6 +123,40 @@ export function priceTable(prices, { t, lang }) {
   </tbody></table>`;
 }
 
+export function cleanEventText(text) {
+  if (!text) return "";
+  let value = String(text).replace(/\r\n?/g, "\n");
+  value = value.replace(/^\s*id="[^"]*">\s*/, "");
+  value = value.replace(/^\s*[?？]+\s*(?=[【『「])/, "");
+  value = value.replace(/\n{3,}/g, "\n\n");
+  return value.trim();
+}
+
+export function cleanEventTitle(text) {
+  if (!text) return "";
+  return String(text).replace(/\s*[?？]\s*$/, "").trim();
+}
+
+export function dedupeEventBody(title, body) {
+  if (!title || !body) return body;
+  const lines = body.split("\n");
+  const first = (lines[0] ?? "").trim().replace(/^[?？]\s*/, "").replace(/\s*[?？]\s*$/, "");
+  if (first && first === title) return lines.slice(1).join("\n").trim();
+  return body;
+}
+
+export function priceGroups(shop) {
+  const rows = shop?.priceTable ?? [];
+  const labelOf = (row) => row.label?.ja ?? row.label?.en ?? "";
+  const isCourse = (row) => /\d+\s*(分|min)/i.test(labelOf(row)) || /\d+\s*min/i.test(row.label?.en ?? "");
+  const isDiscount = (row) => /割/.test(labelOf(row)) || /discount/i.test(row.label?.en ?? "");
+  return {
+    courses: rows.filter((row) => isCourse(row) && !isDiscount(row)),
+    discounts: rows.filter((row) => isCourse(row) && isDiscount(row)),
+    extras: rows.filter((row) => !isCourse(row)),
+  };
+}
+
 export function buttonLink(url, text, kind = "primary") {
   return `<a class="button button--${kind}" href="${escape(url)}" data-route>${escape(text)}</a>`;
 }

@@ -1,4 +1,4 @@
-import { buttonLink, currency, escape, pageTitle, personName, photo, photoSource, priceTable, rating } from "./components.js";
+import { buttonLink, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating } from "./components.js";
 import { diaryFeed } from "./diary.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
@@ -73,14 +73,21 @@ function shopList(context) {
   </main>`;
 }
 
+const discountCoursesLabel = { ja: "割引コース", en: "Discount courses", zh: "折扣课程", th: "คอร์สส่วนลด", ko: "할인 코스" };
+
 function shopRates(shop, context) {
   const { lang, t } = context;
   const note = localLabel(shop.priceNote, lang);
   const basicPlay = shop.basicPlay ? `<div class="shop-basic-play"><h3>${escape(localLabel(shop.basicPlay.label, lang))}</h3>
     <p class="shop-prose">${escape(localLabel(shop.basicPlay.text, lang))}</p></div>` : "";
-  const rows = shop.priceTable?.length ? `<table class="price-table"><tbody>
-    ${shop.priceTable.map(({ label, price }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
-      <td>${currency(price, lang)}</td></tr>`).join("")}</tbody></table>`
+  const groups = priceGroups(shop);
+  const table = (rows) => `<table class="price-table"><tbody>
+    ${rows.map(({ label, price }) => `<tr><th scope="row">${escape(localLabel(label, lang))}</th>
+      <td>${currency(price, lang)}</td></tr>`).join("")}</tbody></table>`;
+  const rows = shop.priceTable?.length
+    ? `${groups.courses.length ? table(groups.courses) : ""}
+      ${groups.discounts.length ? `<div class="pricing-block"><h3>${escape(localLabel(discountCoursesLabel, lang))}</h3>${table(groups.discounts)}</div>` : ""}
+      ${groups.extras.length && !shop.fees?.length ? table(groups.extras) : ""}`
     : shop.prices ? priceTable(shop.prices, context) : "";
   const summary = shop.prices ? priceTable(shop.prices, context) : "";
   return rows || note || basicPlay ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
@@ -220,14 +227,25 @@ function shopTravel(shop, context) {
     ${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}</section>`;
 }
 
+const readMoreLabel = { ja: "続きを読む", en: "Read more", zh: "查看全文", th: "อ่านต่อ", ko: "자세히 보기" };
+
 function shopEvents(shop, context) {
   const { t, lang } = context;
   if (!shop.events?.length) return "";
   return `<section class="panel shop-events"><h2>${t("shopEvents")}</h2>
-    ${shop.events.map((event) => `<article class="shop-event">
-      <h3>${escape(trField(event, "title", lang))}</h3>
-      <p class="shop-prose shop-event-body">${escape(trField(event, "body", lang))}</p>
-    </article>`).join("")}</section>`;
+    ${shop.events.map((event) => {
+      const title = cleanEventTitle(trField(event, "title", lang));
+      const body = dedupeEventBody(title, cleanEventText(trField(event, "body", lang)));
+      const lines = body.split("\n");
+      const excerpt = lines.slice(0, 6).join("\n");
+      const rest = lines.slice(6).join("\n").trim();
+      return `<article class="discount-card">
+        <h3>${escape(title)}</h3>
+        ${excerpt ? `<p class="shop-prose shop-event-body">${escape(excerpt)}</p>` : ""}
+        ${rest ? `<details><summary>${escape(localLabel(readMoreLabel, lang))}</summary>
+          <p class="shop-prose shop-event-body">${escape(rest)}</p></details>` : ""}
+      </article>`;
+    }).join("")}</section>`;
 }
 
 function shopNotices(shop, context) {
