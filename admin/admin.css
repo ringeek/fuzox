@@ -559,3 +559,20 @@ html.fs-xlarge .login-wrap { min-height: calc(100vh / 1.36); }
   .tile strong { font-size: 13px; }
   .chat-bubble { border-radius: 8px; }
 }
+
+/* ===== v34: ドライバー追跡（地図を主役に＋ステータスシート） ===== */
+.map-stage--track { height: 430px; }
+.drv-remain { font-size: 17px; font-weight: 800; margin: 6px 0 0; }
+.drv-eta { font-size: 15px; font-weight: 700; margin: 10px 0 0; }
+.driver-mode .map-stage--track { height: 300px; margin-top: 12px; }
+.driver-mode .drv-remain { color: #fff; }
+@media (max-width: 760px) {
+  .map-stage--track { height: 56vh; min-height: 340px; }
+  .drv-track-panel { padding: 10px; }
+  .drv-sheet {
+    position: relative; margin: 10px 2px 0; background: #fff;
+    border: 1px solid var(--adm-line); border-radius: 14px;
+    padding: 14px 14px 10px; box-shadow: 0 10px 28px rgba(23,18,33,.22);
+  }
+  .driver-mode .map-stage--track { height: 38vh; min-height: 240px; }
+}

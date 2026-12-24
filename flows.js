@@ -1,4 +1,4 @@
-import { buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket } from "./components.js";
+import { buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, icon, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard } from "./components.js";
 import { followButton } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
@@ -92,12 +92,7 @@ function discountCards(events, context) {
       const lines = body.split("\n");
       const excerpt = lines.slice(0, 6).join("\n");
       const rest = lines.slice(6).join("\n").trim();
-      return `<article class="discount-card">
-        <h4>${escape(title)}</h4>
-        ${excerpt ? `<p class="shop-prose shop-event-body">${escape(excerpt)}</p>` : ""}
-        ${rest ? `<details><summary>${escape(localLabel(readMoreLabel, lang))}</summary>
-          <p class="shop-prose shop-event-body">${escape(rest)}</p></details>` : ""}
-      </article>`;
+      return couponCard({ title, excerpt, rest, readMore: localLabel(readMoreLabel, lang) });
     }).join("")}</div>`;
 }
 

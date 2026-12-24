@@ -157,6 +157,38 @@ export function priceGroups(shop) {
   };
 }
 
+
+const couponBgs = { pink: "coupon-bg-pink.webp", gold: "coupon-bg-gold.webp", night: "coupon-bg-night.webp" };
+
+/* v34: coupon variant is chosen from the title text (night deals get the
+   night background; the rest rotate deterministically by title hash). */
+export function couponVariant(seedText = "") {
+  const text = String(seedText);
+  if (/夜|深夜|ナイト|night/i.test(text)) return "night";
+  if (/プレミアム|VIP|ゴールド|premium|gold/i.test(text)) return "gold";
+  let hash = 0;
+  for (const ch of text) hash = (hash * 31 + (ch.codePointAt(0) ?? 0)) % 9973;
+  return ["pink", "gold", "night"][hash % 3];
+}
+
+/* v34: unified coupon card — generated background image with HTML text on
+   top, a perforated stub on the right. Used for every coupon / discount
+   event surface (shop page, cast detail) so the look stays identical. */
+export function couponCard({ title, excerpt = "", rest = "", readMore = "", variant }) {
+  const v = variant || couponVariant(title);
+  return `<article class="coupon-card discount-card coupon--${v}">
+    <img class="coupon-bg" src="${escape(assetURL(`assets/site/${couponBgs[v]}`))}" alt="" loading="lazy" decoding="async">
+    <div class="coupon-main">
+      <span class="coupon-tag">COUPON</span>
+      <h4 class="coupon-title">${escape(title)}</h4>
+      ${excerpt ? `<p class="coupon-body shop-event-body">${escape(excerpt)}</p>` : ""}
+      ${rest ? `<details class="coupon-more"><summary>${escape(readMore)}</summary>
+        <p class="coupon-body shop-event-body">${escape(rest)}</p></details>` : ""}
+    </div>
+    <div class="coupon-stub" aria-hidden="true"><span class="coupon-scissors">\u2702</span><span class="coupon-stub-text">COUPON</span></div>
+  </article>`;
+}
+
 export function buttonLink(url, text, kind = "primary") {
   return `<a class="button button--${kind}" href="${escape(url)}" data-route>${escape(text)}</a>`;
 }

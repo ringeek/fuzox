@@ -273,6 +273,7 @@ function isNarrow() {
 
 /* ---------- ログイン ---------- */
 function renderLogin(error = "") {
+  if (document.body) document.body.classList.remove("drawer-lock");
   const options = [...state.shops]
     .sort((a, b) => (FEATURED.indexOf(a.id) === -1 ? 99 : FEATURED.indexOf(a.id)) - (FEATURED.indexOf(b.id) === -1 ? 99 : FEATURED.indexOf(b.id)))
     .map((s) => `<option value="${esc(s.id)}">${esc(ja(s.name, s.id))}</option>`).join("");
@@ -353,6 +354,7 @@ function setDrawer(open) {
   if (document.body) document.body.classList.toggle("drawer-lock", open);
 }
 function renderApp() {
+  if (document.body) document.body.classList.remove("drawer-lock");
   if (state.driverTimer) { clearInterval(state.driverTimer); state.driverTimer = null; }
   const cur = currentShop();
   if (!cur) { root.innerHTML = `<p class="admin-boot">店舗データが読み込めませんでした。</p>`; return; }
@@ -398,7 +400,7 @@ function renderApp() {
       <main class="content" id="admin-content"></main>
     </div>
   </div>`;
-  root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
+  root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; setDrawer(false); renderApp(); }));
   root.querySelectorAll(".nav-sec-btn").forEach((b) => b.addEventListener("click", () => {
     const sec = b.dataset.sec;
     if (openSecs.has(sec)) openSecs.delete(sec); else openSecs.add(sec);
@@ -1583,7 +1585,7 @@ function driverStageFor(st) {
   if (st.progress >= 0.05) return "moving";
   return "departed";
 }
-function driverMapHTML(shop, job, st) {
+function driverMapHTML(shop, job, st, tall = false) {
   const g = driverGeom(shop, job);
   const maxT = Math.pow(2, g.z) - 1;
   let tiles = "";
@@ -1596,7 +1598,7 @@ function driverMapHTML(shop, job, st) {
   }
   const px = (p) => (p[0] - g.ox).toFixed(1) + "," + (p[1] - g.oy).toFixed(1);
   const pos = driverPosAt(g, st.progress);
-  return `<div class="map-stage"><div class="map-world">
+  return `<div class="map-stage${tall ? " map-stage--track" : ""}"><div class="map-world">
     <svg class="map-schematic" viewBox="0 0 ${g.W} ${g.H}" preserveAspectRatio="none" aria-hidden="true">
       <rect width="${g.W}" height="${g.H}" fill="#edf2e9"/>
       ${Array.from({ length: 13 }, (_, i) => `<line x1="${i * 64}" y1="0" x2="${i * 64}" y2="${g.H}" stroke="#ffffff" stroke-width="10"/><line x1="0" y1="${i * 64}" x2="${g.W}" y2="${i * 64}" stroke="#ffffff" stroke-width="10"/>`).join("")}
@@ -1655,17 +1657,19 @@ function viewDriver(el, cur) {
   const dest = driverDest(shop, job);
   el.innerHTML = `<h2>ドライバー（送迎追跡）</h2>
   <p class="notice"><strong>位置情報はデモ用のシミュレーション表示です。</strong>実際のGPS位置情報ではありません（ドライバー画面で進めた状態と連動します）。</p>
-  <div class="panel">
+  <div class="panel drv-track-panel">
     <button type="button" class="btn sub" id="drv-back">← 案件一覧へもどる</button>
-    <div class="drv-line" style="margin-top:12px"><span class="drv-time">${esc(job.date)} ${esc(job.time || "—")}</span><strong style="font-size:16px">${esc(castName(job.castId))}</strong><span class="badge" id="drv-status">${esc(DRIVER_STAGE_LABEL[stage0])}</span></div>
+    ${driverMapHTML(shop, job, st0, true)}
+    <div class="drv-sheet">
+    <div class="drv-line" style="margin-top:2px"><span class="drv-time">${esc(job.date)} ${esc(job.time || "—")}</span><strong style="font-size:16px">${esc(castName(job.castId))}</strong><span class="badge" id="drv-status">${esc(DRIVER_STAGE_LABEL[stage0])}</span></div>
     <div id="drv-steps">${driverStepsHTML(stage0)}</div>
     <dl class="kv" style="margin-top:10px">
       <dt>お客様</dt><dd>${esc(job.customerName || "—")}（${esc(job.source)}／${esc(job.route || "")}）</dd>
       <dt>行き先</dt><dd>大阪市内（サンプル地点）・店舗から約 ${dest.km} km</dd>
       <dt>コース</dt><dd>${esc(job.minutes)}分 ／ ${yen(job.price)}</dd>
     </dl>
-    ${driverMapHTML(shop, job, st0)}
     <p class="drv-eta" id="drv-eta"></p>
+    <p class="drv-remain" id="drv-remain"></p>
     <div class="drv-bar big"><i id="drv-bar-fill" style="width:${Math.round(st0.progress * 100)}%"></i></div>
     <div class="shift-actions">
       ${stage0 === "ready" ? `<button type="button" class="btn" id="drv-start">出発する</button>` : ""}
@@ -1675,6 +1679,7 @@ function viewDriver(el, cur) {
       <a class="btn sub" href="./?mode=driver&job=${encodeURIComponent(job.key)}" target="_blank" rel="noopener">ドライバー画面を開く</a>
     </div>
     <p class="hint">デモのため、実際の所要時間より速い速度（全行程 約${DRIVER_TOTAL_SEC}秒）で進みます。</p>
+    </div>
   </div>`;
   document.getElementById("drv-back").addEventListener("click", () => { state.driverJob = null; renderApp(); });
   document.getElementById("drv-reset").addEventListener("click", () => { setDriverState(job.key, { status: "ready", progress: 0 }); renderApp(); });
@@ -1684,7 +1689,14 @@ function viewDriver(el, cur) {
   if (arriveBtn) arriveBtn.addEventListener("click", () => { setDriverState(job.key, { status: "arrived", progress: 1 }); renderApp(); });
 
   const etaEl = document.getElementById("drv-eta");
+  const remainEl = document.getElementById("drv-remain");
   const updateEta = (st) => {
+    if (remainEl) {
+      const stageR = driverStageFor(st);
+      remainEl.textContent = stageR === "arrived" ? "目的地に到着しました" :
+        stageR === "ready" ? `目的地まで約 ${dest.km} km` :
+        `目的地まで あと約 ${(dest.km * (1 - st.progress)).toFixed(1)} km`;
+    }
     if (!etaEl) return;
     const stage = driverStageFor(st);
     if (stage === "ready") etaEl.textContent = "まだ出発していません。";
@@ -1735,6 +1747,8 @@ function renderDriverMode(jobKey) {
   root.innerHTML = `<div class="driver-mode"><div class="dm-card">
     <div class="dm-shop">${esc(ja(shop.name, shop.id))} ／ ドライバー画面</div>
     <div class="dm-status" id="dm-status">${esc(DRIVER_STAGE_LABEL[stage])}</div>
+    ${driverMapHTML(shop, job, st, true)}
+    <p class="drv-remain" id="dm-remain">${stage === "arrived" ? "目的地に到着しました" : `目的地まで あと約 ${(dest.km * (1 - st.progress)).toFixed(1)} km`}</p>
     <div class="drv-bar big"><i id="dm-bar-fill" style="width:${Math.round(st.progress * 100)}%"></i></div>
     <dl class="dm-info">
       <div><dt>時刻</dt><dd>${esc(job.date.slice(5).replace("-", "/"))} ${esc(job.time || "—")}</dd></div>
@@ -1765,6 +1779,9 @@ function renderDriverMode(jobKey) {
       setDriverState(job.key, { status: stage2, progress });
       const fill = document.getElementById("dm-bar-fill"); if (fill) fill.style.width = Math.round(progress * 100) + "%";
       const label = document.getElementById("dm-status"); if (label) label.textContent = DRIVER_STAGE_LABEL[stage2];
+      const marker = document.getElementById("drv-marker");
+      if (marker) { const pos = driverPosAt(driverGeom(shop, job), progress); marker.style.left = pos[0] + "px"; marker.style.top = pos[1] + "px"; }
+      const remain = document.getElementById("dm-remain"); if (remain) remain.textContent = `目的地まで あと約 ${(dest.km * (1 - progress)).toFixed(1)} km`;
       if (progress >= 1) { clearInterval(state.driverTimer); state.driverTimer = null; renderDriverMode(jobKey); }
     }, 1000);
   }

@@ -1,4 +1,4 @@
-import { buttonLink, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating } from "./components.js";
+import { buttonLink, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard } from "./components.js";
 import { diaryFeed } from "./diary.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
@@ -111,9 +111,16 @@ function shopBasics(shop, { lang, t }) {
   </dl></section>`;
 }
 
+const dutyCountLabel = { ja: "本日出勤", en: "Working today", zh: "今日出勤", th: "เข้าทำงานวันนี้", ko: "오늘 출근" };
+const waitingCountLabel = { ja: "待機中", en: "Available now", zh: "待机中", th: "พร้อมให้บริการ", ko: "대기 중" };
+const peopleUnit = { ja: "人", en: "", zh: "人", th: " คน", ko: "명" };
+
 function shopSchedule(onDuty, context) {
-  const { t } = context;
+  const { t, lang, day } = context;
+  const waiting = onDuty.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available").length;
   return `<section class="panel shop-schedule"><h2>${t("shopSchedule")}</h2>
+    <p class="duty-counts"><span class="duty-chip duty-chip--main">${escape(localLabel(dutyCountLabel, lang))} <strong>${onDuty.length}</strong>${escape(localLabel(peopleUnit, lang))}</span>
+    <span class="duty-chip">${escape(localLabel(waitingCountLabel, lang))} <strong>${waiting}</strong>${escape(localLabel(peopleUnit, lang))}</span></p>
     ${onDuty.length ? pickCards(onDuty, context) : `<p class="muted">${t("emptyToday")}</p>`}</section>`;
 }
 
@@ -239,12 +246,7 @@ function shopEvents(shop, context) {
       const lines = body.split("\n");
       const excerpt = lines.slice(0, 6).join("\n");
       const rest = lines.slice(6).join("\n").trim();
-      return `<article class="discount-card">
-        <h3>${escape(title)}</h3>
-        ${excerpt ? `<p class="shop-prose shop-event-body">${escape(excerpt)}</p>` : ""}
-        ${rest ? `<details><summary>${escape(localLabel(readMoreLabel, lang))}</summary>
-          <p class="shop-prose shop-event-body">${escape(rest)}</p></details>` : ""}
-      </article>`;
+      return couponCard({ title, excerpt, rest, readMore: localLabel(readMoreLabel, lang) });
     }).join("")}</section>`;
 }
 
@@ -355,13 +357,25 @@ function shopDetail(context) {
       <div class="shop-meta"><span>${escape(localLabel(entry.area, lang))}</span>
         <span class="shop-genre">${escape(localLabel(entry.genre, lang))}</span>${entry.reviewCount > 0 ? rating(entry, context) : ""}</div>
       ${intro ? `<p class="shop-prose">${escape(intro)}</p>` : ""}
-      ${shopCategories(entry, context)}
     </section>
     ${shopNotices(entry, context)}
-    ${managerPicks(cast, context)}
-    ${availableNow(cast, context)}
+    ${shopEvents(entry, context)}
     ${shopSchedule(onDuty, context)}
-    ${shopRates(entry, context)}`,
+    ${availableNow(cast, context)}
+    ${managerPicks(cast, context)}
+    ${castSection}
+    ${shopRates(entry, context)}
+    ${shopFees(entry, context)}
+    ${shopOptions(entry, context)}
+    ${shopTravel(entry, context)}
+    ${posts.length ? `<section class="region-list shop-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(posts.slice(0, 6), context, "h3")}</section>` : ""}
+    ${shopReviews(reviews?.[entry.id], context)}
+    <div class="shop-bottom-details">
+      ${shopBasics(entry, context)}
+      ${shopAccess(entry, context)}
+      ${shopCategories(entry, context)}
+      ${shopTerms(entry, context)}
+    </div>`,
     cast: `${cast.length ? shopSchedule(onDuty, context) : ""}${castSection}`,
     prices: `${shopRates(entry, context)}${shopFees(entry, context)}${shopOptions(entry, context)}
     ${shopTravel(entry, context)}${shopTerms(entry, context)}${shopEvents(entry, context)}`,
