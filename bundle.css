@@ -3999,3 +3999,18 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   .reel-controls { top: 10px; gap: 5px; }
   .reel-dialog .reel-controls button { width: 36px; height: 36px; font-size: 1.05rem; }
 }
+
+/* FUZOX v51 — reel bottom scrim spans the full width.
+   The bottom information block (.reel-bottom, v26) stopped 74px short of
+   the right edge (right: 74px) to clear the right rail, so its dark
+   gradient scrim never covered that strip and the uncovered side of the
+   frame stayed bright, leaving the bottom text over an uneven backdrop.
+   The block now reaches the right edge and its right padding grows by the
+   same 74px, so the caption / Meet button / time / fullscreen row keeps
+   exactly the same position while the scrim underneath paints from the
+   left edge to the right edge of the slide. The gradient itself (value,
+   stops, block height and padding) is unchanged from v26. */
+.reel-bottom {
+  right: 0;
+  padding-right: 86px;
+}
