@@ -3914,3 +3914,56 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
      the next tab peeks by a clear margin instead of a 3px sliver. */
   .shop-page .shop-tabs a { padding: 9px 9px; font-size: .8rem; }
 }
+/* v49: my page is gated by sign-in, and the body order changed.
+   Order after sign-in: profile header -> point balance -> bookings /
+   following / favorites (the stats trio, now its own card directly under
+   the balance) -> perks -> activity -> alerts at the very bottom -> a
+   quiet logout text button. Sign-in UI no longer appears in the body:
+   without a session the account view renders only .mp-gate, whose inline
+   flow (.mp-auth-flow) reuses the v48 provider/code steps. */
+
+/* ---------- Login gate ---------- */
+.mp-gate {
+  max-width: 520px;
+  margin: 14px auto 0;
+  padding: 22px 20px;
+}
+.mp-gate h2 { font-size: 1.15rem; }
+.mp-auth-flow form { display: grid; gap: 10px; }
+.mp-auth-flow p { margin: 0; }
+.mp-auth-flow [role="alert"] { color: #b31737; font-size: .85rem; }
+.mp-auth-flow [role="alert"]:empty { display: none; }
+.mp-auth-flow .button { min-height: 48px; border-radius: 12px; }
+.mp-auth-flow .mp-auth-back { justify-self: start; }
+@media (min-width: 520px) {
+  .mp-gate { padding: 28px 30px; margin-top: 22px; }
+}
+
+/* ---------- Stats trio as its own card under the balance ---------- */
+.mp-stats-card { padding: 13px 18px 11px; align-content: start; }
+.mp-stats-card .mp-stats { margin: 0; }
+.mp-stats-card .mp-stats a { padding-top: 0; }
+
+/* ---------- Alerts: unconnected channels ---------- */
+.mp-alert-prep {
+  font-size: .74rem;
+  line-height: 1.45;
+  color: var(--mp-fade);
+  text-align: right;
+  max-width: 55%;
+}
+
+/* ---------- Quiet logout under the alerts ---------- */
+.mp-logout-row { text-align: center; padding: 2px 0 6px; }
+.mp-logout {
+  background: none;
+  border: 0;
+  padding: 10px 14px;
+  color: var(--mp-fade);
+  font-size: .85rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mp-logout:hover { color: var(--mp-accent); }

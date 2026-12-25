@@ -1,4 +1,4 @@
-import { accountAction, accountPage } from "./account.js";
+import { accountAction, accountPage, mountAuthGate } from "./account.js";
 import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
@@ -340,6 +340,8 @@ function render(focus) {
       diaryAction("diaryViewerOpen", opener, current);
     }
   }
+  /* v49: wire the inline sign-in flow when the account gate is shown. */
+  if (stage === "admitted" && current.view === "account") mountAuthGate(current);
   const chat = root.querySelector(".chat-log");
   if (chat) chat.scrollTop = chat.scrollHeight;
   /* v48: bring the active shop tab into view inside its scrollable tab bar. */

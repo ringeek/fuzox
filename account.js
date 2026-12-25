@@ -76,28 +76,26 @@ function writeAuth(session) {
   } catch { /* Storage may be unavailable; the visit still works. */ }
 }
 
-/* Providers shown in the linked-accounts list: the four OAuth-style
-   providers plus WhatsApp (phone-number based, see AUTH_PROVIDER_CONFIG). */
-const LINKABLE_PROVIDERS = [...AUTH_PROVIDERS, { id: "whatsapp", name: "WhatsApp", mark: "W" }];
-
-function providerName(id) {
-  return LINKABLE_PROVIDERS.find((provider) => provider.id === id)?.name ?? id;
-}
-
-function openAuth({ render, lang }, startAt) {
+/* v49: the sign-in flow is container-based so the same steps render in
+   the my-page login gate (inline) and, if ever needed again, in a dialog.
+   onFinish(session) is called after the session is stored; onClose, when
+   given, renders the close button (dialog use only). */
+function wireAuthFlow(box, { lang, onFinish, onClose }, startAt) {
   const a = accountText(lang);
-  const dialog = document.querySelector(".mp-auth");
-  if (!dialog) return;
   const finish = (session) => {
     writeAuth(session);
-    dialog.close();
-    render('[data-action="authOpen"]');
+    onFinish(session);
   };
   const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  const head = (title) => `<div class="mp-line"><h2 id="mp-auth-title">${title}</h2>
+      ${onClose ? `<button type="button" class="mp-close" aria-label="×">${glyph("close")}</button>` : ""}</div>`;
+  const wireClose = () => {
+    const close = box.querySelector(".mp-close");
+    if (close) close.onclick = onClose;
+  };
   const chooseStep = () => {
-    dialog.innerHTML = `<form method="dialog">
-      <div class="mp-line"><h2 id="mp-auth-title">${a("loginTitle")}</h2>
-        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+    box.innerHTML = `<form>
+      ${head(a("loginTitle"))}
       <p class="mp-auth-lead">${a("loginLead")}</p>
       <div class="mp-auth-providers">${AUTH_PROVIDERS.map((provider) => `
         <button type="button" class="mp-auth-provider mp-auth-provider--${provider.id}" data-provider="${provider.id}">
@@ -113,8 +111,8 @@ function openAuth({ render, lang }, startAt) {
       <button type="submit" class="button button--primary">${a("sendCode")}</button>
       ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
     </form>`;
-    dialog.querySelector(".mp-close").onclick = () => dialog.close();
-    dialog.querySelectorAll("[data-provider]").forEach((button) => {
+    wireClose();
+    box.querySelectorAll("[data-provider]").forEach((button) => {
       button.onclick = () => {
         /* Real connection point: with a client id configured, hand off to
            the provider's sign-in flow here instead of the demo session. */
@@ -122,10 +120,10 @@ function openAuth({ render, lang }, startAt) {
           linked: { [button.dataset.provider]: true }, at: Date.now() });
       };
     });
-    dialog.querySelector("[data-whatsapp]").onclick = phoneStep;
-    const form = dialog.querySelector("form");
-    const email = dialog.querySelector("input[type=email]");
-    const error = dialog.querySelector("[role=alert]");
+    box.querySelector("[data-whatsapp]").onclick = phoneStep;
+    const form = box.querySelector("form");
+    const email = box.querySelector("input[type=email]");
+    const error = box.querySelector("[role=alert]");
     form.onsubmit = (event) => {
       event.preventDefault();
       const value = email.value.trim();
@@ -143,9 +141,8 @@ function openAuth({ render, lang }, startAt) {
     };
   };
   const phoneStep = () => {
-    dialog.innerHTML = `<form method="dialog">
-      <div class="mp-line"><h2 id="mp-auth-title">${a("phoneTitle")}</h2>
-        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+    box.innerHTML = `<form>
+      ${head(a("phoneTitle"))}
       <p class="mp-auth-lead">${a("phoneLead")}</p>
       <label class="mp-auth-field">${a("phoneLabel")}
         <input type="tel" autocomplete="tel" inputmode="tel" placeholder="+81 90 0000 0000"></label>
@@ -154,11 +151,11 @@ function openAuth({ render, lang }, startAt) {
       <button type="button" class="button button--dark mp-auth-back">${a("back")}</button>
       ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
     </form>`;
-    dialog.querySelector(".mp-close").onclick = () => dialog.close();
-    dialog.querySelector(".mp-auth-back").onclick = chooseStep;
-    const input = dialog.querySelector("input[type=tel]");
-    const error = dialog.querySelector("[role=alert]");
-    dialog.querySelector("form").onsubmit = (event) => {
+    wireClose();
+    box.querySelector(".mp-auth-back").onclick = chooseStep;
+    const input = box.querySelector("input[type=tel]");
+    const error = box.querySelector("[role=alert]");
+    box.querySelector("form").onsubmit = (event) => {
       event.preventDefault();
       const value = input.value.trim();
       if (value.replace(/\D/g, "").length < 8) {
@@ -176,9 +173,8 @@ function openAuth({ render, lang }, startAt) {
     input.focus();
   };
   const codeStep = ({ kind, target, code }) => {
-    dialog.innerHTML = `<form method="dialog">
-      <div class="mp-line"><h2 id="mp-auth-title">${a("codeTitle")}</h2>
-        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+    box.innerHTML = `<form>
+      ${head(a("codeTitle"))}
       <p class="mp-auth-lead">${a(kind === "whatsapp" ? "codeLeadWhatsApp" : "codeLead")}</p>
       <p class="mp-auth-codebox">${a("demoCodeLabel")}: <strong>${code}</strong></p>
       <label class="mp-auth-field">${a("codeLabel")}
@@ -187,11 +183,11 @@ function openAuth({ render, lang }, startAt) {
       <button type="submit" class="button button--primary">${a("verify")}</button>
       <button type="button" class="button button--dark mp-auth-back">${a("back")}</button>
     </form>`;
-    dialog.querySelector(".mp-close").onclick = () => dialog.close();
-    dialog.querySelector(".mp-auth-back").onclick = kind === "whatsapp" ? phoneStep : chooseStep;
-    const input = dialog.querySelector("input");
-    const error = dialog.querySelector("[role=alert]");
-    dialog.querySelector("form").onsubmit = (event) => {
+    wireClose();
+    box.querySelector(".mp-auth-back").onclick = kind === "whatsapp" ? phoneStep : chooseStep;
+    const input = box.querySelector("input");
+    const error = box.querySelector("[role=alert]");
+    box.querySelector("form").onsubmit = (event) => {
       event.preventDefault();
       if (input.value.trim() !== code) {
         error.textContent = a("invalidCode");
@@ -217,45 +213,26 @@ function openAuth({ render, lang }, startAt) {
   };
   if (startAt === "whatsapp") phoneStep();
   else chooseStep();
+}
+
+function openAuth({ render, lang }, startAt) {
+  const dialog = document.querySelector(".mp-auth");
+  if (!dialog) return;
+  wireAuthFlow(dialog, {
+    lang,
+    onFinish: () => { dialog.close(); render("#page-title"); },
+    onClose: () => dialog.close(),
+  }, startAt);
   dialog.showModal();
 }
 
-function authSection({ lang, a }) {
-  const session = readAuth();
-  if (!session) {
-    return `<section class="mp-card mp-auth-card" aria-label="${a("loginTitle")}">
-      <h2>${a("loginTitle")}</h2>
-      <p class="mp-auth-lead">${a("loginCta")}</p>
-      <button type="button" class="button button--primary" data-action="authOpen">${a("login")}</button>
-      ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
-    </section>
-    <dialog class="mp-editor mp-auth" aria-labelledby="mp-auth-title"></dialog>`;
-  }
-  const identity = session.provider === "email"
-    ? `${a("viaEmail")} · ${escape(session.email ?? "")}`
-    : session.provider === "whatsapp"
-      ? `${a("viaWhatsApp")} · ${escape(session.phone ?? "")}`
-      : `${providerName(session.provider)} · ${a("loggedInAs")}`;
-  return `<section class="mp-card mp-auth-card" aria-label="${a("loginTitle")}">
-    <div class="mp-line"><h2>${a("loggedInAs")}</h2>
-      <button type="button" class="button button--dark" data-action="authLogout">${a("logout")}</button></div>
-    <p class="mp-auth-identity">${identity}</p>
-    <h3 class="mp-auth-linked">${a("linkedTitle")}</h3>
-    <ul class="mp-auth-links">${LINKABLE_PROVIDERS.map((provider) => {
-      const isMain = session.provider === provider.id;
-      const linked = isMain || Boolean(session.linked?.[provider.id]);
-      /* WhatsApp connects through the phone-number flow, not a toggle. */
-      const connectButton = provider.id === "whatsapp" && !linked
-        ? `<button type="button" class="button button--primary" data-action="authWhatsApp">${a("connect")}</button>`
-        : `<button type="button" class="button ${linked ? "button--dark" : "button--primary"}"
-              data-action="authLinkToggle" data-provider="${provider.id}">${a(linked ? "disconnect" : "connect")}</button>`;
-      return `<li><span class="mp-auth-provider-name"><span class="mp-auth-mark mp-auth-mark--${provider.id}" aria-hidden="true">${provider.mark}</span>${provider.name}</span>
-        ${isMain ? `<span class="mp-auth-main">${a("mainLogin")}</span>` : connectButton}
-      </li>`;
-    }).join("")}</ul>
-    ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
-  </section>
-  <dialog class="mp-editor mp-auth" aria-labelledby="mp-auth-title"></dialog>`;
+/* v49: wire the inline login gate after render. Signing in stores the
+   session and re-renders the same route, which now shows the my-page body
+   (or the deep-linked subpage the visitor originally asked for). */
+export function mountAuthGate({ render, lang }) {
+  const box = document.querySelector(".mp-auth-flow");
+  if (!box) return;
+  wireAuthFlow(box, { lang, onFinish: () => render("#page-title") });
 }
 
 /* v48: alert (notification) preferences. Settings only: they are stored in
@@ -304,23 +281,18 @@ function alertSection({ a }) {
   const session = readAuth();
   const prefs = readAlerts();
   const channelName = { email: a("channelEmail"), line: "LINE", whatsapp: "WhatsApp" };
+  /* v49: there is no linked-accounts UI in the body any more. The channel
+     matching the sign-in method (email / LINE / WhatsApp) counts as
+     connected; every other channel is shown honestly as coming soon
+     instead of offering a link flow that no longer exists. */
   const channelRow = (channel) => {
     const connected = channelConnected(session, channel);
-    let control;
-    if (connected) {
-      control = toggleButton("channel", channel, Boolean(prefs.channels[channel]));
-    } else if (!session || channel === "email") {
-      control = `<button type="button" class="button button--primary" data-action="authOpen">${a("connect")}</button>`;
-    } else if (channel === "whatsapp") {
-      control = `<button type="button" class="button button--primary" data-action="authWhatsApp">${a("connect")}</button>`;
-    } else {
-      control = `<button type="button" class="button button--primary" data-action="authLinkToggle" data-provider="line">${a("connect")}</button>`;
-    }
-    const name = connected ? channelName[channel]
-      : `${channelName[channel]}<small class="mp-alert-need">${a("alertNeedLink")}</small>`;
-    return `<li><span class="mp-alert-name">${name}</span><span class="mp-alert-ctl">${control}</span></li>`;
+    const control = connected
+      ? toggleButton("channel", channel, Boolean(prefs.channels[channel]))
+      : `<span class="mp-alert-prep">${a("alertOtherPrep")}</span>`;
+    return `<li><span class="mp-alert-name">${channelName[channel]}</span><span class="mp-alert-ctl">${control}</span></li>`;
   };
-  return `<section class="mp-card mp-auth-card mp-alerts" aria-label="${a("alertsTitle")}">
+  return `<section class="mp-card mp-auth-card mp-alerts" data-mp="alerts" aria-label="${a("alertsTitle")}">
     <h2>${a("alertsTitle")}</h2>
     <p class="mp-auth-lead">${a("alertsLead")}</p>
     <ul class="mp-alert-rows">${ALERT_CHANNELS.map(channelRow).join("")}</ul>
@@ -441,7 +413,8 @@ export async function accountAction(action, control, context) {
   }
   if (action === "authLogout") {
     writeAuth(null);
-    return context.render('[data-action="authOpen"]');
+    /* v49: back to the login gate on the same route. */
+    return context.render("#page-title");
   }
   if (action === "authLinkToggle") {
     const session = readAuth();
@@ -481,22 +454,23 @@ function dashboard({ wallet, lang, t, url, a, link }) {
   const activity = [
     ["reservations", a("reservations")], ["shops", a("myShops")], ["purchases", t("history")], ["wins", a("wins")],
   ];
+  /* v49 body order (user instruction): profile header -> point balance ->
+     bookings / following / favorites -> the remaining sections in their
+     previous relative order (perks, then activity) -> alerts at the very
+     bottom -> a quiet logout text button under the alerts. Sign-in UI no
+     longer lives here; it is the gate shown before this body (loginGate). */
   return `<div class="mp-line mp-heading"><h1 id="page-title" tabindex="-1">${t("account")}</h1>
     <a data-route href="${escape(url("messages"))}" class="mp-mail" aria-label="${t("messages")}${unread ? " · " + t("unread", { count: unread }) : ""}">
       ${glyph("mail")}${unread ? `<span>${unread > 99 ? "99+" : unread}</span>` : ""}</a>
     </div>
     <div class="mp-grid">
-      <section class="mp-card mp-profile" aria-label="${t("profile")}">
+      <section class="mp-card mp-profile" data-mp="profile" aria-label="${t("profile")}">
         <div class="mp-line mp-identity"><div class="mp-avatar">${profileImage(profile.avatar)}</div>
           <h2 dir="auto">${escape(profile.name || a("guest"))}</h2>
           <button type="button" data-action="editProfile" class="mp-edit">${glyph("edit")}${a("edit")}</button>
         </div>
-        <div class="mp-stats">${stats.map(([tab, label, value]) =>
-          `<a data-route href="${escape(link(tab))}"><strong>${value}</strong><span>${label}</span></a>`).join("")}</div>
       </section>
-      ${authSection({ lang, a })}
-      ${alertSection({ a })}
-      <section class="mp-wallet">
+      <section class="mp-wallet" data-mp="wallet">
         ${pointArt()}
         <div class="mp-line"><h2>${a("balance")}</h2>
           <a data-route href="${escape(link("points"))}" class="mp-history">${glyph("clock")}${a("history")}</a>
@@ -504,16 +478,25 @@ function dashboard({ wallet, lang, t, url, a, link }) {
         <strong class="mp-value">${Number(wallet.points).toLocaleString(lang)}<span>P</span></strong>
         <a data-route href="${escape(url("points"))}" class="mp-buy">${glyph("plus")}${a("buy")}</a>
       </section>
-      <section class="mp-section"><h2>${a("benefits")}</h2>
+      <section class="mp-card mp-stats-card" data-mp="stats" aria-label="${a("activity")}">
+        <div class="mp-stats">${stats.map(([tab, label, value]) =>
+          `<a data-route href="${escape(link(tab))}"><strong>${value}</strong><span>${label}</span></a>`).join("")}</div>
+      </section>
+      <section class="mp-section" data-mp="benefits"><h2>${a("benefits")}</h2>
         <div class="mp-tiles">${perks.map(([key, label, href]) => `<a class="mp-card mp-tile" data-route href="${escape(href)}">
           <span class="mp-dot mp-${key}">${glyph(key)}</span>${label}${glyph("arrow")}</a>`).join("")}</div>
       </section>
-      <section class="mp-section"><h2>${a("activity")}</h2>
+      <section class="mp-section" data-mp="activity"><h2>${a("activity")}</h2>
         <div class="mp-card mp-rows">${activity.map(([key, label]) => `<a data-route href="${escape(link(key))}">
           ${glyph(key === "shops" ? "shop" : key)}<span>${label}</span>${key === "reservations" ? `<b>${count}</b>` : ""}${key === "shops" ? `<b>${wallet.shopFavorites?.length ?? 0}</b>` : ""}${glyph("arrow")}</a>`).join("")}</div>
       </section>
+      ${alertSection({ a })}
+      <div class="mp-logout-row" data-mp="logout">
+        <button type="button" class="mp-logout" data-action="authLogout">${a("logout")}</button>
+      </div>
     </div>
-    <dialog class="mp-editor" aria-labelledby="mp-edit-title"></dialog>`;
+    <dialog class="mp-editor" aria-labelledby="mp-edit-title"></dialog>
+    <dialog class="mp-editor mp-auth" aria-labelledby="mp-auth-title"></dialog>`;
 }
 
 function empty(text) {
@@ -629,7 +612,25 @@ function coupons({ shops, lang, url, a }) {
   }).join("")}</ul>`;
 }
 
+/* v49: the account view is gated. Without a stored session the body is
+   never rendered: only the sign-in panel shows (the flow itself is wired
+   after render by mountAuthGate). Other views stay public as before. */
+function loginGate(context) {
+  const { lang, t, url } = context;
+  const a = accountText(lang);
+  return `<main id="main" class="mp-page">
+    <div class="mp-wrap">
+      ${breadcrumbs(context, [homeSegment(context), [null, t("account")]])}
+      <h1 id="page-title" tabindex="-1">${t("account")}</h1>
+      <section class="mp-card mp-gate" aria-label="${a("loginTitle")}">
+        <div class="mp-auth-flow"></div>
+      </section>
+    </div>
+  </main>`;
+}
+
 function account(context) {
+  if (!readAuth()) return loginGate(context);
   const { lang, t, tab, url } = context;
   const a = accountText(lang);
   const pages = {
