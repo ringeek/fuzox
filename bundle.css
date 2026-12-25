@@ -2982,7 +2982,7 @@ a.shop-headerbar-link[href^="tel:"] { background: #fff; }
 }
 
 /* ===== v26.css ===== */
-/* FUZOX v26 — reel tabs / right rail (follow, like, bad, share, volume),
+/* FUZOX v26 — reel tabs / right rail (follow, like, bad, share),
    reel bottom block (caption, meet button, time, fullscreen), follow
    buttons, diary social row + viewer actions.
    Vote states store only the viewer's own choice; no counts are shown. */
@@ -3055,7 +3055,7 @@ a.shop-headerbar-link[href^="tel:"] { background: #fff; }
 }
 .reel-action--vote.is-on { color: #ff75ae; }
 .reel-action--vote[data-vote="bad"].is-on { color: #8ab4ff; }
-.reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: reel-like-pop .38s ease; }
+.reel-action--vote.is-pop svg { animation: reel-like-pop .38s ease; }
 
 /* Step buttons move to the left edge: the taller rail owns the right. */
 .reel-steps { right: auto; left: max(12px, calc((100% - 530px) / 2 + 12px)); }
@@ -3161,7 +3161,7 @@ a.shop-headerbar-link[href^="tel:"] { background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reel-follow.is-pop, .reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: none; }
+  .reel-follow.is-pop, .reel-action--vote.is-pop svg { animation: none; }
 }
 
 /* ===== v27.css ===== */
@@ -3967,3 +3967,35 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   cursor: pointer;
 }
 .mp-logout:hover { color: var(--mp-accent); }
+
+/* ===== v50.css ===== */
+/* FUZOX v50 — reel header layout + silent rail.
+   The right rail no longer carries a volume button (clips.js plays every
+   clip from the silent web encode, muted), the top tabs sit in the center
+   of the reel column, and the close / pause controls move to the far left. */
+
+/* Top tabs: center the group inside the centered reel column. The nav
+   itself stays click-through so the left controls underneath its box
+   remain tappable; only the tab buttons/links take clicks. */
+.reel-tabs {
+  justify-content: center;
+  padding: 14px 16px 8px;
+  pointer-events: none;
+}
+.reel-dialog .reel-tabs button, .reel-tabs a { pointer-events: auto; }
+
+/* Close / pause: far left, aligned with the reel column's left edge
+   (on wide screens the column is the centered 530px track). */
+.reel-controls {
+  right: auto;
+  left: max(12px, calc((100% - 530px) / 2 + 12px));
+}
+
+/* Narrow screens: shrink the left pair and the tab type a step so the
+   centered tabs never run under the controls. */
+@media (max-width: 560px) {
+  .reel-tabs { gap: 12px; padding-top: 17px; }
+  .reel-dialog .reel-tabs button, .reel-tabs a { font-size: .88rem; }
+  .reel-controls { top: 10px; gap: 5px; }
+  .reel-dialog .reel-controls button { width: 36px; height: 36px; font-size: 1.05rem; }
+}

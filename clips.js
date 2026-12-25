@@ -28,9 +28,9 @@ const hasVideo = (clip) => /^SC-\d{3,}\.(mp4|webm)$/.test(clip.video ?? "");
 const videoFile = (clip) => clip.web ?? clip.video;
 const posterAttr = (clip) => clip.poster ? ` poster="${assetURL(`assets/shorts/${clip.poster}`)}"` : "";
 
-function clipVisual(clip, member, { original = false } = {}) {
+function clipVisual(clip, member) {
   const video = hasVideo(clip)
-    ? `<video data-src="${assetURL(`assets/shorts/${original ? clip.video : videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
+    ? `<video data-src="${assetURL(`assets/shorts/${videoFile(clip)}`)}"${posterAttr(clip)} muted loop playsinline preload="none" aria-hidden="true"></video>`
     : "";
   const photoPath = !video && member ? photoThumbSource(member.media?.photos?.[0]) ?? photoSource(member.media?.photos?.[0]) : null;
   const photoImg = photoPath
@@ -163,13 +163,14 @@ export function installMedia(root) {
   }, 5200);
 }
 
-/* ---------- Reel (v26) ----------
-   Tabs: Recommended / Following (followed casts only) / Gacha (link out).
+/* ---------- Reel (v26, v50) ----------
+   Tabs: Recommended / Following (followed casts only) / Gacha (link out),
+   centered at the top; close / pause controls sit at the far left.
    Right rail: avatar + follow toggle, like / bad votes (the viewer's own
-   choice only — counts are never shown), share, volume. Only clips whose
-   data carries an audio track (clip.audio) can be unmuted; those play the
-   original file instead of the silent web encode. Everything else stays
-   silent and the volume button says so honestly via a toast. */
+   choice only — counts are never shown), share. There is no volume control:
+   every clip plays the silent web encode, muted (v50 removed the v26
+   unmute branch for clips whose data carries an audio track; the feed's
+   audio flag stays in the data but playback no longer reads it). */
 
 function formatClock(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -205,7 +206,7 @@ function reelSlide(clip, context, follows, votes) {
   const vote = votes[clip.id] ?? null;
   const caption = clipCaption(m, lang);
   return `<section class="reel-slide">
-    ${clipVisual(clip, m, { original: !!clip.audio })}
+    ${clipVisual(clip, m)}
     <div class="reel-bottom">
       <span class="reel-caption"><a class="reel-cast" href="${escape(url("detail", { cast: clip.cast }))}" data-route>${m?.area ? `<span class="area-pill">${escape(t(m.area))}</span>` : ""}<span class="reel-cast-name">${escape(name)}</span></a>${m ? shopBracket(m, context) : ""}</span>
       ${caption ? `<p class="reel-text">${escape(caption)}</p>` : ""}
@@ -226,7 +227,6 @@ function reelSlide(clip, context, follows, votes) {
       <button type="button" class="reel-action reel-action--vote${vote === "like" ? " is-on" : ""}" data-action="reelVote" data-vote="like" data-clip="${escape(clip.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))} · ${escape(name)}">${svgIcons.thumbUp}<span class="reel-action-label">${escape(t("like"))}</span></button>
       <button type="button" class="reel-action reel-action--vote${vote === "bad" ? " is-on" : ""}" data-action="reelVote" data-vote="bad" data-clip="${escape(clip.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))} · ${escape(name)}">${svgIcons.thumbDown}<span class="reel-action-label">${escape(t("bad"))}</span></button>
       <button type="button" class="reel-action" data-action="reelShare" data-cast="${escape(clip.cast)}" aria-label="${escape(t("share"))} · ${escape(name)}">${svgIcons.share}<span class="reel-action-label">${escape(t("share"))}</span></button>
-      <button type="button" class="reel-action reel-volume" data-action="reelVolume" data-clip="${escape(clip.id)}" aria-pressed="false" aria-label="${escape(t("unmute"))} · ${escape(name)}">${svgIcons.volumeOff}<span class="reel-action-label">${escape(t("unmute"))}</span></button>
     </div>
     <span class="reel-progress" aria-hidden="true"><span class="reel-progress-fill"></span></span>
   </section>`;
@@ -275,21 +275,6 @@ function preloadSlide(slide) {
   }
 }
 
-function currentClip() {
-  if (!activeReel) return null;
-  return activeReel.clips[activeReel.index] ?? null;
-}
-
-function syncVolumeButton() {
-  if (!activeReel) return;
-  const { dialog, t, muted } = activeReel;
-  dialog.querySelectorAll(".reel-volume").forEach((button) => {
-    button.setAttribute("aria-pressed", String(!muted));
-    button.setAttribute("aria-label", `${t(muted ? "unmute" : "mute")} · ${button.getAttribute("aria-label")?.split(" · ").slice(1).join(" · ") ?? ""}`);
-    button.innerHTML = `${muted ? svgIcons.volumeOff : svgIcons.volumeOn}<span class="reel-action-label">${t(muted ? "unmute" : "mute")}</span>`;
-  });
-}
-
 function syncReel() {
   if (!activeReel) return;
   const { dialog, track, t, paused } = activeReel;
@@ -304,8 +289,7 @@ function syncReel() {
     if (oldTime) oldTime.textContent = "0:00 / 0:00";
     activeReel.playingIndex = index;
   }
-  const clip = activeReel.clips[index];
-  updatePlayback(slides[index], !paused && !document.hidden, !(clip?.audio && !activeReel.muted));
+  updatePlayback(slides[index], !paused && !document.hidden);
   preloadSlide(slides[index - 1]);
   preloadSlide(slides[index + 1]);
   const button = dialog.querySelector('[data-action="reelPause"]');
@@ -374,18 +358,6 @@ function toggleReelVote(control, context) {
   if (result) popAction(control);
 }
 
-function toggleReelVolume(context) {
-  if (!activeReel) return;
-  const clip = currentClip();
-  if (!clip?.audio) {
-    showReelToast(context.t("noAudioTrack"));
-    return;
-  }
-  activeReel.muted = !activeReel.muted;
-  syncVolumeButton();
-  syncReel();
-}
-
 async function shareClip(control, context) {
   const castId = control.dataset.cast;
   const clip = context.feed?.shorts.find(({ cast }) => cast === castId);
@@ -404,13 +376,12 @@ function openReel(control, context, tab = "recommended", startClipId = null) {
   const dialog = document.querySelector(".reel-dialog");
   if (!dialog) return;
   const track = dialog.querySelector(".reel-track");
-  activeReel = { dialog, track, index, paused: false, muted: true, tab, clips, t: context.t, context, returnFocus: control ?? null };
+  activeReel = { dialog, track, index, paused: false, tab, clips, t: context.t, context, returnFocus: control ?? null };
   dialog.showModal();
   document.body.classList.add("reel-open");
   track.scrollTop = index * track.clientHeight;
   syncPreviews();
   syncReel();
-  syncVolumeButton();
   activeReel.progressTimer = setInterval(updateProgress, 200);
   dialog.querySelector(".reel-close").focus();
   track.addEventListener("scroll", () => {
@@ -455,12 +426,11 @@ function switchReelTab(tab, context) {
   host.insertAdjacentHTML("beforeend", reelMarkup(context, tab));
   const dialog = host.querySelector(".reel-dialog");
   const track = dialog.querySelector(".reel-track");
-  activeReel = { dialog, track, index: 0, paused: false, muted: true, tab, clips: reelClips(context, tab), t: context.t, context, returnFocus: focusBack };
+  activeReel = { dialog, track, index: 0, paused: false, tab, clips: reelClips(context, tab), t: context.t, context, returnFocus: focusBack };
   dialog.showModal();
   document.body.classList.add("reel-open");
   syncPreviews();
   syncReel();
-  syncVolumeButton();
   activeReel.progressTimer = setInterval(updateProgress, 200);
   track.addEventListener("scroll", () => {
     if (activeReel && Math.round(track.scrollTop / track.clientHeight) !== activeReel.index) syncReel();
@@ -504,7 +474,6 @@ export function mediaAction(action, control, context) {
     if (action === "reelPause") activeReel.paused = !activeReel.paused;
     if (action === "reelFollow") toggleReelFollow(control, context);
     if (action === "reelVote") toggleReelVote(control, context);
-    if (action === "reelVolume") toggleReelVolume(context);
     if (action === "reelShare") shareClip(control, context);
     if (action === "reelFullscreen") {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

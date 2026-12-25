@@ -1,0 +1,30 @@
+/* FUZOX v50 — reel header layout + silent rail.
+   The right rail no longer carries a volume button (clips.js plays every
+   clip from the silent web encode, muted), the top tabs sit in the center
+   of the reel column, and the close / pause controls move to the far left. */
+
+/* Top tabs: center the group inside the centered reel column. The nav
+   itself stays click-through so the left controls underneath its box
+   remain tappable; only the tab buttons/links take clicks. */
+.reel-tabs {
+  justify-content: center;
+  padding: 14px 16px 8px;
+  pointer-events: none;
+}
+.reel-dialog .reel-tabs button, .reel-tabs a { pointer-events: auto; }
+
+/* Close / pause: far left, aligned with the reel column's left edge
+   (on wide screens the column is the centered 530px track). */
+.reel-controls {
+  right: auto;
+  left: max(12px, calc((100% - 530px) / 2 + 12px));
+}
+
+/* Narrow screens: shrink the left pair and the tab type a step so the
+   centered tabs never run under the controls. */
+@media (max-width: 560px) {
+  .reel-tabs { gap: 12px; padding-top: 17px; }
+  .reel-dialog .reel-tabs button, .reel-tabs a { font-size: .88rem; }
+  .reel-controls { top: 10px; gap: 5px; }
+  .reel-dialog .reel-controls button { width: 36px; height: 36px; font-size: 1.05rem; }
+}

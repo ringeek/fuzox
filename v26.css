@@ -1,4 +1,4 @@
-/* FUZOX v26 — reel tabs / right rail (follow, like, bad, share, volume),
+/* FUZOX v26 — reel tabs / right rail (follow, like, bad, share),
    reel bottom block (caption, meet button, time, fullscreen), follow
    buttons, diary social row + viewer actions.
    Vote states store only the viewer's own choice; no counts are shown. */
@@ -71,7 +71,7 @@
 }
 .reel-action--vote.is-on { color: #ff75ae; }
 .reel-action--vote[data-vote="bad"].is-on { color: #8ab4ff; }
-.reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: reel-like-pop .38s ease; }
+.reel-action--vote.is-pop svg { animation: reel-like-pop .38s ease; }
 
 /* Step buttons move to the left edge: the taller rail owns the right. */
 .reel-steps { right: auto; left: max(12px, calc((100% - 530px) / 2 + 12px)); }
@@ -177,5 +177,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reel-follow.is-pop, .reel-action--vote.is-pop svg, .reel-volume.is-pop svg { animation: none; }
+  .reel-follow.is-pop, .reel-action--vote.is-pop svg { animation: none; }
 }
