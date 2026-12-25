@@ -106,7 +106,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {} };
+  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {} };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
@@ -492,6 +492,18 @@ root.addEventListener("click", (event) => {
     go(url("genre", { genre: genreLink.dataset.genreLink }), "#page-title");
     return;
   }
+  /* v52: the Available pill inside a shop's today's-shift card sits inside
+     the detail anchor; its tap toggles the section's Available now filter
+     instead of navigating. */
+  const availPill = event.target.closest("[data-avail-toggle]");
+  if (availPill && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    event.stopPropagation();
+    const shopId = availPill.dataset.availToggle;
+    ui.availFilter[shopId] = !ui.availFilter[shopId];
+    render(`[data-action="availToggle"][data-shop="${shopId}"]`);
+    return;
+  }
   const link = event.target.closest("a[data-route]");
   if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
     event.preventDefault();
@@ -548,6 +560,13 @@ root.addEventListener("click", (event) => {
           ? kept.filter((id) => id !== shopId) : [...kept, shopId];
       }).then(() => render(`[data-action="shopKeepToggle"][data-shop="${shopId}"]`));
     }
+  } else if (action === "availToggle") {
+    /* v52: Available now filter for a shop's today's-shift section. */
+    const shopId = control.dataset.shop;
+    if (shopId) {
+      ui.availFilter[shopId] = !ui.availFilter[shopId];
+      render(`[data-action="availToggle"][data-shop="${shopId}"]`);
+    }
   } else if (action === "castMore") {
     /* v35: expand an initially limited cast grid (home feed / shop page). */
     const key = control.dataset.key;
@@ -598,6 +617,14 @@ root.addEventListener("touchend", (event) => {
 root.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
 
 root.addEventListener("keydown", (event) => {
+  const availPill = event.target.closest?.("[data-avail-toggle]");
+  if (availPill && (event.key === "Enter" || event.key === " ")) {
+    event.preventDefault();
+    const shopId = availPill.dataset.availToggle;
+    ui.availFilter[shopId] = !ui.availFilter[shopId];
+    render(`[data-avail-toggle="${shopId}"]`);
+    return;
+  }
   const shopLink = event.target.closest?.("[data-shop-link]");
   if (shopLink && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();

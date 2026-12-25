@@ -1,5 +1,5 @@
 import { breadcrumbs, escape, fromPrice, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, rating, shopBracket } from "./components.js";
-import { bookingTimes, shiftForDate } from "./schedule.js";
+import { shiftForDate } from "./schedule.js";
 import { noPhoto } from "./directory.js";
 import { localLabel, prioritizeShops, shopPriceRange } from "./shops.js";
 
@@ -8,9 +8,9 @@ export const rankingPeriods = ["today", "week", "overall"];
 /* v24: ranking rebuilt as a single vertical list in two parts, following
    the reference layout structure: the top five are wide banner cards
    (photo on the right, rank shown as an oversized ghost number behind the
-   info column, rank chip + name + bracket + rating/shift + price, with the
-   Book button in normal flow), and ranks six and below are compact rows
-   (rank badge, square thumbnail, info, price + Book on the right).
+   info column, rank chip + name + bracket + rating/shift + price), and
+   ranks six and below are compact rows
+   (rank badge, square thumbnail, info, price on the right).
    Rank 1 is a taller hero banner; ranks 2-5 share one banner size.
    Names are never truncated: they wrap inside the info column. */
 
@@ -26,15 +26,9 @@ function favButton(member, context) {
   </button>`;
 }
 
-function bookButton(member, shift, context) {
-  const { t, url, wallet, day } = context;
-  const earliest = shift && bookingTimes(member, day.date, day, wallet.reservations)[0];
-  const canBook = context.bookingAlways || (member.features?.featuredBooking && earliest);
-  if (!canBook) return "";
-  return `<a class="card-book rk-book" href="${escape(url("booking", { cast: member.id, date: day.date }))}" data-route>
-    <span class="book-mark" aria-hidden="true">F</span>${t("book")}
-  </a>`;
-}
+/* v52: ranking cards no longer carry a Book button (the ranking page and
+   the in-shop ranking lists share this card). Booking stays one tap away
+   on the cast detail page the card links to; price and rank are unchanged. */
 
 export function castRankCard(member, rank, context) {
   const { t, lang, url } = context;
@@ -43,7 +37,7 @@ export function castRankCard(member, rank, context) {
   const range = shift ? `${shift.start}–${shift.end}` : t("off");
   const source = member.media.photos.find(photoSource) ?? noPhoto;
   const meta = `<div class="rk-meta">${rating(member, context)}<span class="rk-shift">${escape(range)}</span></div>`;
-  const foot = `<div class="rk-foot"><span class="rk-price">${escape(fromPrice(member.prices, context))}</span>${bookButton(member, shift, context)}</div>`;
+  const foot = `<div class="rk-foot"><span class="rk-price">${escape(fromPrice(member.prices, context))}</span></div>`;
   if (rank <= 5) {
     return `<article class="rk-card rk-banner${rank === 1 ? " rk-banner--hero" : ""}">
       <div class="rk-info">
@@ -73,7 +67,6 @@ export function castRankCard(member, rank, context) {
     <div class="rk-side">
       ${favButton(member, context)}
       <span class="rk-price">${escape(fromPrice(member.prices, context))}</span>
-      ${bookButton(member, shift, context)}
     </div>
   </article>`;
 }

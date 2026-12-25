@@ -40,6 +40,15 @@ function diaryPhoto(post, t) {
   return /^D-\d+\.jpg$/.test(post.photo) ? assetURL(`assets/diary/${post.photo}`) : null;
 }
 
+/* v52: diary posts may carry a video file (post.video). The published
+   dataset is photo-only today, so this stays dormant until a video post
+   lands; the viewer then plays it with sound on (see playSlideVideo). */
+function diaryVideo(post) {
+  return /^D-\d+\.(mp4|webm)$/.test(post?.video ?? "") ? assetURL(`assets/diary/${post.video}`) : null;
+}
+
+const speakerIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+
 function diaryPost(post, context, castIds, heading) {
   const { t, url, lang } = context;
   const source = diaryPhoto(post, t);
@@ -50,10 +59,13 @@ function diaryPost(post, context, castIds, heading) {
     ? `${characters.slice(0, limit).join("").trimEnd()}…` : bodyText;
   const member = context.members.find(({ id }) => id === post.castId);
   const author = escape(authorName(post, member, lang));
+  const videoSource = diaryVideo(post);
   return `<li><article class="diary-card" data-diary-id="${escape(post.id)}">
     ${source ? `<button type="button" class="diary-picture" data-action="diaryViewerOpen" data-post="${escape(post.id)}"
       aria-label="${escape(t("diaryViewer"))}"><img class="photo-image" src="${escape(source)}"
-      alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="lazy" decoding="async"></button>` : ""}
+      alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="lazy" decoding="async"></button>`
+    : videoSource ? `<button type="button" class="diary-picture" data-action="diaryViewerOpen" data-post="${escape(post.id)}"
+      aria-label="${escape(t("diaryViewer"))}"><video class="photo-image" src="${escape(videoSource)}" muted playsinline preload="metadata"></video></button>` : ""}
     <div class="diary-copy">
       <header>
         <${heading}>${escape(trField(post, "title", lang))}</${heading}>
@@ -88,7 +100,7 @@ export function diaryPage(context) {
     : [];
   return `<main id="main" class="container content-page feed-container">
     ${pageTitle(t("diaryTitle"), `<strong class="directory-count">${t("diaryCount", { count: diary.length })}</strong>`)}
-    ${diary.some((post) => diaryPhoto(post)) ? `<p class="diary-viewer-bar"><button type="button" class="button button--dark" data-action="diaryViewerOpen">${t("diaryViewer")}</button></p>` : ""}
+    ${diary.some((post) => diaryPhoto(post) || diaryVideo(post)) ? `<p class="diary-viewer-bar"><button type="button" class="button button--dark" data-action="diaryViewerOpen">${t("diaryViewer")}</button></p>` : ""}
     ${latest.length ? `<section class="diary-latest"><h2>${newBadge(context)} ${t("diaryPostedLabel")}: ${escape(day)}</h2>${diaryFeed(latest, context, "h3")}</section>` : ""}
     ${diary.length ? diaryFeed(diary, context)
       : `<p class="empty-state">${t("diaryEmpty")}</p>`}
@@ -149,9 +161,9 @@ function diaryRail(post, member, context, votes, follows) {
         <span class="follow-state-icon" aria-hidden="true">${active ? svgIcons.check : svgIcons.plus}</span>
       </button>
     </div>` : ""}
-    <button type="button" class="diary-rail-action diary-rail-vote${vote === "like" ? " is-on" : ""}" data-action="diaryVote" data-vote="like" data-post="${escape(post.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))}">${svgIcons.thumbUp}</button>
-    <button type="button" class="diary-rail-action diary-rail-vote${vote === "bad" ? " is-on" : ""}" data-action="diaryVote" data-vote="bad" data-post="${escape(post.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))}">${svgIcons.thumbDown}</button>
-    <button type="button" class="diary-rail-action" data-action="diaryShare" data-post="${escape(post.id)}" aria-label="${escape(t("share"))}">${svgIcons.share}</button>
+    <button type="button" class="diary-rail-action diary-rail-vote${vote === "like" ? " is-on" : ""}" data-action="diaryVote" data-vote="like" data-post="${escape(post.id)}" aria-pressed="${vote === "like"}" aria-label="${escape(t("like"))}">${svgIcons.thumbUp}<span class="diary-rail-label">${escape(t("like"))}</span></button>
+    <button type="button" class="diary-rail-action diary-rail-vote${vote === "bad" ? " is-on" : ""}" data-action="diaryVote" data-vote="bad" data-post="${escape(post.id)}" aria-pressed="${vote === "bad"}" aria-label="${escape(t("bad"))}">${svgIcons.thumbDown}<span class="diary-rail-label">${escape(t("bad"))}</span></button>
+    <button type="button" class="diary-rail-action" data-action="diaryShare" data-post="${escape(post.id)}" aria-label="${escape(t("share"))}">${svgIcons.share}<span class="diary-rail-label">${escape(t("share"))}</span></button>
   </div>`;
 }
 
@@ -187,6 +199,9 @@ export function diaryPostPage(context) {
       ${source ? `<div class="diary-post-photo"><img class="photo-image" src="${escape(source)}"
         alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="eager" decoding="async">
         ${diaryRail(post, member, context, readVotes(diaryVotesKey), readFollows())}
+      </div>` : diaryVideo(post) ? `<div class="diary-post-photo diary-post-media"><video class="diary-post-video" src="${escape(diaryVideo(post))}"
+        controls playsinline preload="metadata" aria-label="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}"></video>
+        ${diaryRail(post, member, context, readVotes(diaryVotesKey), readFollows())}
       </div>` : `<div class="diary-social">
         ${member ? followButton(member, context) : ""}
         ${diaryVoteButtons(post, context, readVotes(diaryVotesKey))}
@@ -215,9 +230,18 @@ let activeViewer;
 const viewerAutoMs = 3200;
 
 function viewerPosts(context) {
-  return context.diary.filter((post) => diaryPhoto(post));
+  return context.diary.filter((post) => diaryPhoto(post) || diaryVideo(post));
 }
 
+/* v52: the diary viewer mirrors the Meet reel's chrome exactly — the
+   same right rail (round avatar + follow badge, Like / Bad / Share with
+   labels, no counts), close / auto-play controls at the far left, and a
+   bottom block in the reel's shape (author line with area pill and shop
+   bracket, caption text, a bottom row with the full-post link as a pink
+   pill and the post date on the right) over the same full-width dark
+   scrim, plus a bottom progress bar. Media fit stays "contain" so diary
+   photos are never cropped. Video posts (none in the published data yet)
+   play with sound on — the reel's silent rule does not apply here. */
 function viewerMarkup(context) {
   const { t, url, lang } = context;
   const votes = readVotes(diaryVotesKey);
@@ -225,17 +249,25 @@ function viewerMarkup(context) {
   return `<dialog class="diary-viewer" aria-label="${t("diaryViewer")}">
     <div class="diary-viewer-track">${viewerPosts(context).map((post) => {
       const member = context.members.find(({ id }) => id === post.castId);
+      const video = diaryVideo(post);
       return `<section class="diary-viewer-slide">
-      <img class="diary-viewer-photo" src="${escape(diaryPhoto(post))}"
-        alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="lazy" decoding="async">
-      <span class="diary-viewer-caption">
-        <span class="diary-viewer-post-title">${escape(trField(post, "title", lang))}</span>
+      ${video ? `<video class="diary-viewer-video" data-src="${escape(video)}" playsinline loop preload="none"
+        aria-label="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}"></video>
+      <button type="button" class="diary-viewer-sound" data-action="diaryViewerSound" hidden>${speakerIcon}<span>${escape(t("tapForSound"))}</span></button>`
+      : `<img class="diary-viewer-photo" src="${escape(diaryPhoto(post))}"
+        alt="${escape(t("diaryPhotoAlt", { author: authorName(post, member, lang) }))}" loading="lazy" decoding="async">`}
+      <div class="diary-viewer-bottom">
         <span class="diary-viewer-author">${member
-          ? `<a href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(authorName(post, member, lang))}</a>${shopBracket(member, context)}`
+          ? `<a class="diary-viewer-cast" href="${escape(url("detail", { cast: member.id }))}" data-route>${member.area ? `<span class="area-pill">${escape(t(member.area))}</span>` : ""}<span class="diary-viewer-cast-name">${escape(authorName(post, member, lang))}</span></a>${shopBracket(member, context)}`
           : `<span>${escape(authorName(post, member, lang))}</span>`}</span>
-        <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
-      </span>
+        <p class="diary-viewer-text">${escape(trField(post, "title", lang))}</p>
+        <div class="diary-viewer-bottom-row">
+          <a class="diary-viewer-more" href="${escape(url("diarypost", { post: post.id }))}" data-route>${t("diaryExpand")} ›</a>
+          <span class="diary-viewer-date">${escape(post.date)}</span>
+        </div>
+      </div>
       ${diaryRail(post, member, context, votes, follows)}
+      <span class="diary-viewer-progress" aria-hidden="true"><span class="diary-viewer-progress-fill"></span></span>
     </section>`;
     }).join("")}</div>
     <div class="diary-viewer-controls">
@@ -247,6 +279,55 @@ function viewerMarkup(context) {
       <button type="button" data-action="diaryViewerNext" aria-label="${t("next")}">↓</button>
     </div>
   </dialog>`;
+}
+
+/* v52: video diary slides play with sound on. Browsers may still block
+   unmuted autoplay when the play call does not come from a fresh user
+   gesture (e.g. after auto-advance): then the slide keeps moving muted
+   and shows the "tap for sound" button, and the next tap on the slide or
+   the button retries with sound — it never stays silently stuck. */
+function setSoundPrompt(video, show) {
+  const prompt = video.closest(".diary-viewer-slide")?.querySelector(".diary-viewer-sound");
+  if (prompt) prompt.hidden = !show;
+}
+
+function soundOn(video) {
+  video.muted = false;
+  return video.play().then(() => {
+    video.dataset.sounding = "1";
+    setSoundPrompt(video, false);
+    return true;
+  }).catch(() => false);
+}
+
+function playSlideVideo(video) {
+  if (!video.hasAttribute("src")) video.src = video.dataset.src;
+  if (video.dataset.sounding === "1" && !video.paused) return;
+  soundOn(video).then((played) => {
+    if (played) return;
+    if (!activeViewer || activeViewer.track.children[activeViewer.index] !== video.closest(".diary-viewer-slide")) return;
+    video.muted = true;
+    video.dataset.sounding = "";
+    video.play().catch(() => {});
+    setSoundPrompt(video, true);
+  });
+}
+
+function syncSlideMedia() {
+  if (!activeViewer) return;
+  const slides = activeViewer.track.children;
+  [...slides].forEach((slide, i) => {
+    const video = slide.querySelector("video");
+    const fill = slide.querySelector(".diary-viewer-progress-fill");
+    if (fill && !video) fill.style.width = `${((i + 1) / slides.length) * 100}%`;
+    if (!video) return;
+    if (i === activeViewer.index) playSlideVideo(video);
+    else {
+      video.pause();
+      video.dataset.sounding = "";
+      setSoundPrompt(video, false);
+    }
+  });
 }
 
 function syncViewer() {
@@ -261,6 +342,7 @@ function syncViewer() {
   const toggle = dialog.querySelector('[data-action="diaryViewerAuto"]');
   toggle.setAttribute("aria-label", t(auto ? "pause" : "play"));
   toggle.innerHTML = icon(auto ? "pause" : "play");
+  syncSlideMedia();
 }
 
 function moveViewer(offset, wrap = false) {
@@ -287,6 +369,9 @@ function startViewerAuto() {
   activeViewer.auto = true;
   activeViewer.timer = setInterval(() => {
     if (!activeViewer || !activeViewer.dialog.isConnected || document.hidden) return;
+    /* A video slide holds the auto-advance: it plays (looped, with sound)
+       until the viewer moves on by hand. */
+    if (activeViewer.track.children[activeViewer.index]?.querySelector("video")) return;
     moveViewer(1, true);
   }, viewerAutoMs);
 }
@@ -329,8 +414,23 @@ function openViewer(control, context) {
   }, { passive: true });
   track.addEventListener("click", (event) => {
     if (!activeViewer || event.target.closest("a, button")) return;
+    const video = activeViewer.track.children[activeViewer.index]?.querySelector("video");
+    if (video && video.muted) {
+      /* Sound was blocked into the muted fallback: this tap is a real
+         gesture, so turn the sound on instead of advancing. */
+      soundOn(video);
+      return;
+    }
     moveViewer(1);
     if (activeViewer.auto) startViewerAuto();
+  });
+  dialog.querySelectorAll(".diary-viewer-video").forEach((video) => {
+    video.addEventListener("timeupdate", () => {
+      const fill = video.closest(".diary-viewer-slide")?.querySelector(".diary-viewer-progress-fill");
+      if (fill && Number.isFinite(video.duration) && video.duration > 0) {
+        fill.style.width = `${(video.currentTime / video.duration) * 100}%`;
+      }
+    });
   });
   dialog.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -342,6 +442,11 @@ function openViewer(control, context) {
   dialog.addEventListener("close", () => {
     if (activeViewer?.dialog !== dialog) return;
     stopViewerAuto();
+    dialog.querySelectorAll("video").forEach((video) => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    });
     dialog.remove();
     activeViewer = null;
     document.body.classList.remove("diary-viewer-open");
@@ -396,6 +501,9 @@ export function diaryAction(action, control, context) {
     } else if (action === "diaryViewerAuto") {
       if (activeViewer.auto) stopViewerAuto();
       else startViewerAuto();
+    } else if (action === "diaryViewerSound") {
+      const video = activeViewer.track.children[activeViewer.index]?.querySelector("video");
+      if (video) soundOn(video);
     } else return false;
     syncViewer();
   } else return false;

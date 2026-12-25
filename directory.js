@@ -48,6 +48,29 @@ export function areaFilters({ t, area, url }) {
    Overnight shifts (end <= start, e.g. 18:00-02:00, or an end past 24:00
    such as 26:00) roll the end into the next day, so they never read as
    ended during the evening. No shift for the day -> no pill. */
+/* v52: the single source of truth for the green pill's "available"
+   state, shared by the pill itself and the shop schedule's Available
+   now filter (shops.js), so the filter always matches the pills on
+   screen. Overnight shifts (end <= start) roll the end into the next
+   day; a booked shift is never available. */
+export function isAvailableNow(member, shift, context) {
+  const { day, selectedDay = day } = context;
+  if (!shift) return false;
+  const toMin = (value) => {
+    const [hour, minute] = String(value).split(":").map(Number);
+    return hour * 60 + (minute || 0);
+  };
+  const start = toMin(shift.start);
+  let end = toMin(shift.end);
+  if (end <= start) end += 1440;
+  const availFrom = toMin(shift.availableFrom ?? shift.start);
+  if (selectedDay.date !== day.date) return false;
+  const now = toMin(day.time);
+  if (end < 1440 && now >= end) return false;
+  if (shift.status === "booked") return false;
+  return now >= availFrom;
+}
+
 function availabilityPill(member, shift, context) {
   const { t, wallet, day, selectedDay = day } = context;
   if (!shift) return "";
@@ -70,7 +93,13 @@ function availabilityPill(member, shift, context) {
     const time = earliest ?? shift.availableFrom ?? shift.start;
     return `<span class="card-earliest card-earliest--upcoming"><span class="avail-dot" aria-hidden="true"></span>${t("availableFrom", { time })}</span>`;
   }
-  return `<span class="card-earliest card-earliest--available"><span class="avail-dot" aria-hidden="true"></span>${t("available")}</span>`;
+  /* v52: inside a shop's today's-shift section the pill doubles as the
+     Available now filter toggle. app.js intercepts the tap before the
+     card anchor navigates (the pill sits inside the detail link). */
+  const toggle = context.schedShopId
+    ? ` data-avail-toggle="${context.schedShopId}" role="button" tabindex="0" aria-pressed="${Boolean(context.ui?.availFilter?.[context.schedShopId])}"`
+    : "";
+  return `<span class="card-earliest card-earliest--available${toggle ? " card-earliest--toggle" : ""}"${toggle}><span class="avail-dot" aria-hidden="true"></span>${t("available")}</span>`;
 }
 
 export function castCard(member, shift, context) {

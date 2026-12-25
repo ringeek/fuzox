@@ -2,7 +2,7 @@ import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, clean
 import { accountText } from "./account-ui.js";
 import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
-import { castCard, sortCastEntries, sortControl } from "./directory.js";
+import { castCard, isAvailableNow, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 
@@ -130,9 +130,9 @@ const relatedShopsLabel = { ja: "同じエリアの他の店舗", en: "More shop
    stay reachable. Expansion state lives in ui.castLimits (app.js).
    v36: the phone-side initial count is per-strip, so a three-column
    strip (available now) starts at 9 = three rows. */
-function castLimit(context, key, total, spInitial = 12) {
+function castLimit(context, key, total, spInitial = 12, pcInitial = 15) {
   const sp = typeof window !== "undefined" && window.matchMedia?.("(max-width: 640px)").matches;
-  const initial = sp ? spInitial : 15;
+  const initial = sp ? spInitial : pcInitial;
   const limit = context.ui.castLimits?.[key] ?? initial;
   return { shown: Math.min(limit, total), initial };
 }
@@ -144,19 +144,36 @@ function moreButton(context, key, total, shown, initial) {
     ${escape(context.t("showMoreCount", { count: total - shown }))}</button></div>`;
 }
 
-function limitedPickCards(entries, key, context, stripClass = "", spInitial = 12) {
-  const { shown, initial } = castLimit(context, key, entries.length, spInitial);
+function limitedPickCards(entries, key, context, stripClass = "", spInitial = 12, pcInitial = 15) {
+  const { shown, initial } = castLimit(context, key, entries.length, spInitial, pcInitial);
   return { html: pickCards(entries.slice(0, shown), context, stripClass), more: moreButton(context, key, entries.length, shown, initial) };
 }
 
+const availNowLabel = { ja: "今すぐ案内可", en: "Available now", zh: "现在可预约", th: "ว่างตอนนี้", ko: "지금 가능" };
+
+/* v52: today's shifts start at six cards (three columns x two rows on
+   phones and PC alike) and grow six at a time through the shared "show
+   more" button. The Available now toggle — the chip in the section head,
+   and the green Available pill on any card in this section — filters the
+   grid to casts carrying the green Available pill, judged by the one
+   shared helper (directory.js isAvailableNow — the pill's own v48
+   logic, overnight shifts included). Toggle state is kept per shop in
+   ui.availFilter for the page session only. */
 function shopSchedule(onDuty, context, shopId) {
   const { t, lang, day } = context;
-  const waiting = onDuty.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available").length;
-  const limited = onDuty.length ? limitedPickCards(onDuty, `sched:${shopId}`, context, "sched-strip") : null;
+  const isAvailable = ({ member, shift }) => isAvailableNow(member, shift, context);
+  const waiting = onDuty.filter(isAvailable).length;
+  const availOnly = Boolean(context.ui.availFilter?.[shopId]);
+  const visible = availOnly ? onDuty.filter(isAvailable) : onDuty;
+  const cardContext = { ...context, schedShopId: shopId };
+  const limited = visible.length ? limitedPickCards(visible, `sched:${shopId}`, cardContext, "sched-strip", 6, 6) : null;
   return `<section class="panel shop-schedule"><h2>${t("shopSchedule")}</h2>
     <p class="duty-counts"><span class="duty-chip duty-chip--main">${escape(localLabel(dutyCountLabel, lang))} <strong>${onDuty.length}</strong>${escape(localLabel(peopleUnit, lang))}</span>
-    <span class="duty-chip">${escape(localLabel(waitingCountLabel, lang))} <strong>${waiting}</strong>${escape(localLabel(peopleUnit, lang))}</span></p>
-    ${limited ? limited.html + limited.more : `<p class="muted">${t("emptyToday")}</p>`}</section>`;
+    <span class="duty-chip">${escape(localLabel(waitingCountLabel, lang))} <strong>${waiting}</strong>${escape(localLabel(peopleUnit, lang))}</span>
+    <button type="button" class="duty-chip avail-toggle${availOnly ? " is-on" : ""}" data-action="availToggle" data-shop="${escape(shopId)}"
+      aria-pressed="${availOnly}"><span class="avail-dot" aria-hidden="true"></span>${escape(localLabel(availNowLabel, lang))}</button></p>
+    ${limited ? limited.html + limited.more
+      : `<p class="muted">${t(availOnly ? "noAvailableNow" : "emptyToday")}</p>`}</section>`;
 }
 
 function shopReviews(reviews, context, entry) {
