@@ -1,0 +1,98 @@
+/* v48: availability pill placement & states, shop tab bar on phones.
+   The pill used to sit below the favourite button (v46: top 50px), right at
+   face/eye level on the card photo. It now forms one top-right cluster with
+   the favourite button: pill immediately to the LEFT of the heart, same row.
+   States come from directory.js availabilityPill():
+   available = solid green, upcoming = soft green with green dot and text,
+   ended = gray. Shop grids use smaller favourite buttons (24/26px), so the
+   pill offset shrinks to match. Ranking cards (v18 put the pill bottom-left)
+   join the same cluster. Text-only cards keep the pill in flow (v6 rule). */
+.feed-card .card-earliest {
+  top: 8px;
+  right: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 58px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-earliest .avail-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22b573;
+}
+.card-earliest--available {
+  background: #129a52;
+  color: #fff;
+  box-shadow: 0 1px 5px rgba(6, 80, 40, .35);
+}
+.card-earliest--available .avail-dot { background: #d8ffe9; }
+.card-earliest--upcoming {
+  background: rgba(255, 255, 255, .95);
+  color: #0d7a3f;
+  border: 1px solid #2fb56e;
+}
+.card-earliest--ended {
+  background: rgba(43, 41, 48, .78);
+  color: #d9d6de;
+  box-shadow: none;
+}
+.card-earliest--ended .avail-dot { background: #9a95a3; }
+.rank-list .feed-card .card-earliest {
+  top: 8px;
+  bottom: auto;
+  left: auto;
+  right: 50px;
+}
+.shop-page .shop-cast-grid .card-earliest,
+.shop-page .sched-strip .card-earliest {
+  right: 38px;
+  max-width: calc(100% - 44px);
+}
+.shop-page .now-strip .card-earliest { right: 40px; max-width: calc(100% - 46px); }
+
+/* ---------- Shop tabs: peek + fade + 44px targets (phones) ----------
+   The sticky positioning moves from the nav (v35) to a wrapper so the
+   right-edge fade can sit over the scroll area. z-index stays 40, below
+   the site header (60, v38), so the hamburger menu / language switcher
+   never get covered again. PC keeps the connected square tab look. */
+.shop-tabs-wrap {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 40;
+  background: #fff;
+  margin: 2px 0 16px;
+  box-shadow: 0 10px 14px -12px rgba(90, 10, 45, .35);
+}
+.shop-page .shop-tabs {
+  position: static;
+  margin: 0;
+  padding-top: 8px;
+  box-shadow: none;
+  scroll-behavior: smooth;
+}
+.shop-page .shop-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 860px) {
+  .shop-tabs-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 30px;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), #fff 80%);
+    pointer-events: none;
+  }
+  .shop-page .shop-tabs { padding-right: 26px; }
+  /* Slightly tighter tabs on phones so the first screen ends mid-tab:
+     the next tab peeks by a clear margin instead of a 3px sliver. */
+  .shop-page .shop-tabs a { padding: 9px 9px; font-size: .8rem; }
+}

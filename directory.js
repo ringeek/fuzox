@@ -38,11 +38,48 @@ export function areaFilters({ t, area, url }) {
   </nav>`;
 }
 
+/* v48: availability pill state. Judged from the day's shift and the current
+   JST time (context.day, built by japanTime). States:
+   - available: within the shift and bookable now (at/after availableFrom)
+     -> solid green pill, "available now" copy.
+   - upcoming: shift still to come, or bookable only from a later time
+     -> soft green pill, "available from {time}" copy (earliest bookable slot).
+   - ended: today's shift is over -> gray pill, "ended" copy.
+   Overnight shifts (end <= start, e.g. 18:00-02:00, or an end past 24:00
+   such as 26:00) roll the end into the next day, so they never read as
+   ended during the evening. No shift for the day -> no pill. */
+function availabilityPill(member, shift, context) {
+  const { t, wallet, day, selectedDay = day } = context;
+  if (!shift) return "";
+  const toMin = (value) => {
+    const [hour, minute] = String(value).split(":").map(Number);
+    return hour * 60 + (minute || 0);
+  };
+  const start = toMin(shift.start);
+  let end = toMin(shift.end);
+  if (end <= start) end += 1440;
+  const availFrom = toMin(shift.availableFrom ?? shift.start);
+  const isToday = selectedDay.date === day.date;
+  const now = isToday ? toMin(day.time) : -1;
+  if (isToday && end < 1440 && now >= end) {
+    return `<span class="card-earliest card-earliest--ended"><span class="avail-dot" aria-hidden="true"></span>${t("ended")}</span>`;
+  }
+  if (shift.status === "booked") return "";
+  const earliest = bookingTimes(member, selectedDay.date, day, wallet.reservations)[0];
+  if (!isToday || now < availFrom) {
+    const time = earliest ?? shift.availableFrom ?? shift.start;
+    return `<span class="card-earliest card-earliest--upcoming"><span class="avail-dot" aria-hidden="true"></span>${t("availableFrom", { time })}</span>`;
+  }
+  return `<span class="card-earliest card-earliest--available"><span class="avail-dot" aria-hidden="true"></span>${t("available")}</span>`;
+}
+
 export function castCard(member, shift, context) {
   const { t, lang, url, wallet, day, selectedDay = day } = context;
   const name = personName(member, lang);
   const status = shift ? shiftStatus(shift, selectedDay.date === day.date ? day.time : "00:00") : {};
-  const statusBadge = ["booked", "withGuest", "ended"].includes(status.key)
+  /* v48: the ended state moved to the availability pill (gray), so the
+     top-left badge no longer duplicates it. */
+  const statusBadge = ["booked", "withGuest"].includes(status.key)
     ? `<span class="badge badge--${status.key}">${t(status.key)}</span>`
     : "";
   const earliest = shift && bookingTimes(member, selectedDay.date, day, wallet.reservations)[0];
@@ -54,7 +91,7 @@ export function castCard(member, shift, context) {
       ${source ? photo({ src: source, alt: t("photoAlt", { name }), label: t("photo"), thumb: true }) : ""}
       <div class="card-badges">${statusBadge}${member.isNew ? `<span class="badge badge--new">${t("new")}</span>` : ""}
         ${context.showDuty && shift ? `<span class="badge badge--duty">${t("onDutyBadge")}</span>` : ""}</div>
-      ${earliest ? `<span class="card-earliest">${t("availableFrom", { time: earliest })}</span>` : ""}
+      ${availabilityPill(member, shift, context)}
     </a>
     <div class="card-info">
       <div class="card-identity">

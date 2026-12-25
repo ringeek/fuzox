@@ -24,6 +24,312 @@ function readProfile() {
   return { name: "", avatar: 0 };
 }
 
+/* v48: sign-in. Static hosting has no backend, so this is the front-end
+   plus a config receptacle for real provider connections. While every
+   config value below is empty the page runs in demo mode: choosing a
+   provider or completing the email code flow only creates a local session
+   in this browser (localStorage), nothing is sent anywhere, and the UI
+   says so. To go live later, fill in the provider ids / email endpoint
+   and wire the buttons to the provider SDKs at the marked spots. */
+export const AUTH_PROVIDER_CONFIG = {
+  google: { clientId: "" },
+  apple: { clientId: "", redirectUri: "" },
+  facebook: { appId: "" },
+  line: { channelId: "" },
+  email: { endpoint: "" },
+  /* WhatsApp has no Google-style consumer OAuth. Sign-in is by phone
+     number + a code delivered over WhatsApp/SMS, which in production runs
+     on the WhatsApp Business Platform: a registered business number
+     (phoneNumberId under a WhatsApp Business Account) sending an approved
+     authentication template message. Fill these in to wire it up. */
+  whatsapp: { businessAccountId: "", phoneNumberId: "", authTemplate: "" },
+};
+/* LINE is the fourth provider: it is a standard sign-in option for the
+   site's home market and for Thai/Taiwanese visitors, matching the
+   languages the site already ships. */
+export const AUTH_PROVIDERS = [
+  { id: "google", name: "Google", mark: "G" },
+  { id: "apple", name: "Apple", mark: "A" },
+  { id: "facebook", name: "Facebook", mark: "f" },
+  { id: "line", name: "LINE", mark: "L" },
+];
+const authKey = "fuzox.auth.v1";
+const pendingKey = "fuzox.auth.pending.v1";
+
+export function authIsDemo() {
+  return !Object.values(AUTH_PROVIDER_CONFIG)
+    .some((entry) => Object.values(entry).some((value) => Boolean(value)));
+}
+
+function readAuth() {
+  try {
+    const session = JSON.parse(localStorage.getItem(authKey));
+    if (session && typeof session.provider === "string") return session;
+  } catch { /* No stored session. */ }
+  return null;
+}
+
+function writeAuth(session) {
+  try {
+    if (session) localStorage.setItem(authKey, JSON.stringify(session));
+    else localStorage.removeItem(authKey);
+  } catch { /* Storage may be unavailable; the visit still works. */ }
+}
+
+/* Providers shown in the linked-accounts list: the four OAuth-style
+   providers plus WhatsApp (phone-number based, see AUTH_PROVIDER_CONFIG). */
+const LINKABLE_PROVIDERS = [...AUTH_PROVIDERS, { id: "whatsapp", name: "WhatsApp", mark: "W" }];
+
+function providerName(id) {
+  return LINKABLE_PROVIDERS.find((provider) => provider.id === id)?.name ?? id;
+}
+
+function openAuth({ render, lang }, startAt) {
+  const a = accountText(lang);
+  const dialog = document.querySelector(".mp-auth");
+  if (!dialog) return;
+  const finish = (session) => {
+    writeAuth(session);
+    dialog.close();
+    render('[data-action="authOpen"]');
+  };
+  const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
+  const chooseStep = () => {
+    dialog.innerHTML = `<form method="dialog">
+      <div class="mp-line"><h2 id="mp-auth-title">${a("loginTitle")}</h2>
+        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+      <p class="mp-auth-lead">${a("loginLead")}</p>
+      <div class="mp-auth-providers">${AUTH_PROVIDERS.map((provider) => `
+        <button type="button" class="mp-auth-provider mp-auth-provider--${provider.id}" data-provider="${provider.id}">
+          <span class="mp-auth-mark" aria-hidden="true">${provider.mark}</span>${provider.name}
+        </button>`).join("")}
+        <button type="button" class="mp-auth-provider mp-auth-provider--whatsapp" data-whatsapp>
+          <span class="mp-auth-mark" aria-hidden="true">W</span>${a("whatsappContinue")}
+        </button></div>
+      <p class="mp-auth-or" role="separator">${a("orDivider")}</p>
+      <label class="mp-auth-field">${a("emailLabel")}
+        <input type="email" autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
+      <p role="alert"></p>
+      <button type="submit" class="button button--primary">${a("sendCode")}</button>
+      ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
+    </form>`;
+    dialog.querySelector(".mp-close").onclick = () => dialog.close();
+    dialog.querySelectorAll("[data-provider]").forEach((button) => {
+      button.onclick = () => {
+        /* Real connection point: with a client id configured, hand off to
+           the provider's sign-in flow here instead of the demo session. */
+        finish({ provider: button.dataset.provider, email: null,
+          linked: { [button.dataset.provider]: true }, at: Date.now() });
+      };
+    });
+    dialog.querySelector("[data-whatsapp]").onclick = phoneStep;
+    const form = dialog.querySelector("form");
+    const email = dialog.querySelector("input[type=email]");
+    const error = dialog.querySelector("[role=alert]");
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const value = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        error.textContent = a("invalidEmail");
+        email.focus();
+        return;
+      }
+      /* Demo: the code is generated locally and shown on the next step;
+         nothing is sent to the address. With an email endpoint configured,
+         POST the address there and drop the on-screen code. */
+      const code = newCode();
+      try { sessionStorage.setItem(pendingKey, JSON.stringify({ email: value, code })); } catch { /* ignore */ }
+      codeStep({ kind: "email", target: value, code });
+    };
+  };
+  const phoneStep = () => {
+    dialog.innerHTML = `<form method="dialog">
+      <div class="mp-line"><h2 id="mp-auth-title">${a("phoneTitle")}</h2>
+        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+      <p class="mp-auth-lead">${a("phoneLead")}</p>
+      <label class="mp-auth-field">${a("phoneLabel")}
+        <input type="tel" autocomplete="tel" inputmode="tel" placeholder="+81 90 0000 0000"></label>
+      <p role="alert"></p>
+      <button type="submit" class="button button--primary">${a("sendCode")}</button>
+      <button type="button" class="button button--dark mp-auth-back">${a("back")}</button>
+      ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
+    </form>`;
+    dialog.querySelector(".mp-close").onclick = () => dialog.close();
+    dialog.querySelector(".mp-auth-back").onclick = chooseStep;
+    const input = dialog.querySelector("input[type=tel]");
+    const error = dialog.querySelector("[role=alert]");
+    dialog.querySelector("form").onsubmit = (event) => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (value.replace(/\D/g, "").length < 8) {
+        error.textContent = a("invalidPhone");
+        input.focus();
+        return;
+      }
+      /* Demo: no WhatsApp/SMS message is sent. In production this POSTs
+         the number to the backend, which sends the code through the
+         WhatsApp Business Platform authentication template. */
+      const code = newCode();
+      try { sessionStorage.setItem(pendingKey, JSON.stringify({ phone: value, code })); } catch { /* ignore */ }
+      codeStep({ kind: "whatsapp", target: value, code });
+    };
+    input.focus();
+  };
+  const codeStep = ({ kind, target, code }) => {
+    dialog.innerHTML = `<form method="dialog">
+      <div class="mp-line"><h2 id="mp-auth-title">${a("codeTitle")}</h2>
+        <button type="button" class="mp-close" aria-label="×">${glyph("close")}</button></div>
+      <p class="mp-auth-lead">${a(kind === "whatsapp" ? "codeLeadWhatsApp" : "codeLead")}</p>
+      <p class="mp-auth-codebox">${a("demoCodeLabel")}: <strong>${code}</strong></p>
+      <label class="mp-auth-field">${a("codeLabel")}
+        <input type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="123456"></label>
+      <p role="alert"></p>
+      <button type="submit" class="button button--primary">${a("verify")}</button>
+      <button type="button" class="button button--dark mp-auth-back">${a("back")}</button>
+    </form>`;
+    dialog.querySelector(".mp-close").onclick = () => dialog.close();
+    dialog.querySelector(".mp-auth-back").onclick = kind === "whatsapp" ? phoneStep : chooseStep;
+    const input = dialog.querySelector("input");
+    const error = dialog.querySelector("[role=alert]");
+    dialog.querySelector("form").onsubmit = (event) => {
+      event.preventDefault();
+      if (input.value.trim() !== code) {
+        error.textContent = a("invalidCode");
+        input.focus();
+        return;
+      }
+      try { sessionStorage.removeItem(pendingKey); } catch { /* ignore */ }
+      if (kind === "whatsapp") {
+        const existing = readAuth();
+        if (existing) {
+          /* Linking to a signed-in account: keep the main provider. */
+          finish({ ...existing, phone: existing.provider === "whatsapp" ? target : existing.phone,
+            linked: { ...(existing.linked ?? {}), whatsapp: target } });
+        } else {
+          finish({ provider: "whatsapp", email: null, phone: target,
+            linked: { whatsapp: target }, at: Date.now() });
+        }
+      } else {
+        finish({ provider: "email", email: target, linked: {}, at: Date.now() });
+      }
+    };
+    input.focus();
+  };
+  if (startAt === "whatsapp") phoneStep();
+  else chooseStep();
+  dialog.showModal();
+}
+
+function authSection({ lang, a }) {
+  const session = readAuth();
+  if (!session) {
+    return `<section class="mp-card mp-auth-card" aria-label="${a("loginTitle")}">
+      <h2>${a("loginTitle")}</h2>
+      <p class="mp-auth-lead">${a("loginCta")}</p>
+      <button type="button" class="button button--primary" data-action="authOpen">${a("login")}</button>
+      ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
+    </section>
+    <dialog class="mp-editor mp-auth" aria-labelledby="mp-auth-title"></dialog>`;
+  }
+  const identity = session.provider === "email"
+    ? `${a("viaEmail")} · ${escape(session.email ?? "")}`
+    : session.provider === "whatsapp"
+      ? `${a("viaWhatsApp")} · ${escape(session.phone ?? "")}`
+      : `${providerName(session.provider)} · ${a("loggedInAs")}`;
+  return `<section class="mp-card mp-auth-card" aria-label="${a("loginTitle")}">
+    <div class="mp-line"><h2>${a("loggedInAs")}</h2>
+      <button type="button" class="button button--dark" data-action="authLogout">${a("logout")}</button></div>
+    <p class="mp-auth-identity">${identity}</p>
+    <h3 class="mp-auth-linked">${a("linkedTitle")}</h3>
+    <ul class="mp-auth-links">${LINKABLE_PROVIDERS.map((provider) => {
+      const isMain = session.provider === provider.id;
+      const linked = isMain || Boolean(session.linked?.[provider.id]);
+      /* WhatsApp connects through the phone-number flow, not a toggle. */
+      const connectButton = provider.id === "whatsapp" && !linked
+        ? `<button type="button" class="button button--primary" data-action="authWhatsApp">${a("connect")}</button>`
+        : `<button type="button" class="button ${linked ? "button--dark" : "button--primary"}"
+              data-action="authLinkToggle" data-provider="${provider.id}">${a(linked ? "disconnect" : "connect")}</button>`;
+      return `<li><span class="mp-auth-provider-name"><span class="mp-auth-mark mp-auth-mark--${provider.id}" aria-hidden="true">${provider.mark}</span>${provider.name}</span>
+        ${isMain ? `<span class="mp-auth-main">${a("mainLogin")}</span>` : connectButton}
+      </li>`;
+    }).join("")}</ul>
+    ${authIsDemo() ? `<p class="mp-auth-demo">${a("demoNote")}</p>` : ""}
+  </section>
+  <dialog class="mp-editor mp-auth" aria-labelledby="mp-auth-title"></dialog>`;
+}
+
+/* v48: alert (notification) preferences. Settings only: they are stored in
+   this browser (localStorage) and nothing is sent yet. A channel can be
+   enabled only when it is connected to the account (email sign-in, LINE
+   linked, or WhatsApp phone verified); otherwise the row routes the user
+   to the connect flow. Alert types map to data the site already has:
+   favorites + shifts, following + photo diaries, and bookings. */
+const alertsKey = "fuzox.alerts.v1";
+const ALERT_CHANNELS = ["email", "line", "whatsapp"];
+const ALERT_TYPES = [["favShift", "alertFavShift"], ["diaryNew", "alertDiary"], ["booking", "alertBooking"]];
+
+function readAlerts() {
+  const defaults = {
+    channels: { email: false, line: false, whatsapp: false },
+    types: { favShift: true, diaryNew: false, booking: true },
+  };
+  try {
+    const stored = JSON.parse(localStorage.getItem(alertsKey));
+    if (stored) {
+      return { channels: { ...defaults.channels, ...(stored.channels ?? {}) },
+        types: { ...defaults.types, ...(stored.types ?? {}) } };
+    }
+  } catch { /* Defaults also work without storage. */ }
+  return defaults;
+}
+
+function writeAlerts(prefs) {
+  try { localStorage.setItem(alertsKey, JSON.stringify(prefs)); } catch { /* ignore */ }
+}
+
+function channelConnected(session, channel) {
+  if (!session) return false;
+  if (channel === "email") return session.provider === "email" && Boolean(session.email);
+  if (channel === "line") return session.provider === "line" || Boolean(session.linked?.line);
+  if (channel === "whatsapp") return session.provider === "whatsapp" || Boolean(session.linked?.whatsapp);
+  return false;
+}
+
+function toggleButton(kind, key, on) {
+  return `<button type="button" class="mp-toggle${on ? " is-on" : ""}" data-action="alertToggle"
+    data-kind="${kind}" data-key="${key}" aria-pressed="${on}"><span>${on ? "ON" : "OFF"}</span></button>`;
+}
+
+function alertSection({ a }) {
+  const session = readAuth();
+  const prefs = readAlerts();
+  const channelName = { email: a("channelEmail"), line: "LINE", whatsapp: "WhatsApp" };
+  const channelRow = (channel) => {
+    const connected = channelConnected(session, channel);
+    let control;
+    if (connected) {
+      control = toggleButton("channel", channel, Boolean(prefs.channels[channel]));
+    } else if (!session || channel === "email") {
+      control = `<button type="button" class="button button--primary" data-action="authOpen">${a("connect")}</button>`;
+    } else if (channel === "whatsapp") {
+      control = `<button type="button" class="button button--primary" data-action="authWhatsApp">${a("connect")}</button>`;
+    } else {
+      control = `<button type="button" class="button button--primary" data-action="authLinkToggle" data-provider="line">${a("connect")}</button>`;
+    }
+    const name = connected ? channelName[channel]
+      : `${channelName[channel]}<small class="mp-alert-need">${a("alertNeedLink")}</small>`;
+    return `<li><span class="mp-alert-name">${name}</span><span class="mp-alert-ctl">${control}</span></li>`;
+  };
+  return `<section class="mp-card mp-auth-card mp-alerts" aria-label="${a("alertsTitle")}">
+    <h2>${a("alertsTitle")}</h2>
+    <p class="mp-auth-lead">${a("alertsLead")}</p>
+    <ul class="mp-alert-rows">${ALERT_CHANNELS.map(channelRow).join("")}</ul>
+    <ul class="mp-alert-rows">${ALERT_TYPES.map(([key, label]) =>
+      `<li><span class="mp-alert-name">${a(label)}</span><span class="mp-alert-ctl">${toggleButton("type", key, Boolean(prefs.types[key]))}</span></li>`).join("")}</ul>
+    <p class="mp-auth-demo">${a("alertsNote")}</p>
+  </section>`;
+}
+
 async function thumbnail(file) {
   if (!file.type.startsWith("image/")) throw new Error("Invalid image");
   const image = await createImageBitmap(file);
@@ -119,6 +425,34 @@ export function followButton(id, { wallet, lang }) {
 
 export async function accountAction(action, control, context) {
   if (action === "editProfile") return editProfile(context);
+  if (action === "authOpen") return openAuth(context);
+  if (action === "authWhatsApp") return openAuth(context, "whatsapp");
+  if (action === "alertToggle") {
+    const { kind, key } = control.dataset;
+    const prefs = readAlerts();
+    if (kind === "channel" && ALERT_CHANNELS.includes(key)) {
+      if (!channelConnected(readAuth(), key)) return;
+      prefs.channels[key] = !prefs.channels[key];
+    } else if (kind === "type" && ALERT_TYPES.some(([type]) => type === key)) {
+      prefs.types[key] = !prefs.types[key];
+    } else return;
+    writeAlerts(prefs);
+    return context.render(`[data-action="alertToggle"][data-kind="${kind}"][data-key="${key}"]`);
+  }
+  if (action === "authLogout") {
+    writeAuth(null);
+    return context.render('[data-action="authOpen"]');
+  }
+  if (action === "authLinkToggle") {
+    const session = readAuth();
+    const provider = control.dataset.provider;
+    if (!session || !provider || provider === session.provider) return;
+    const linked = { ...(session.linked ?? {}) };
+    if (linked[provider]) delete linked[provider];
+    else linked[provider] = true;
+    writeAuth({ ...session, linked });
+    return context.render(`[data-action="authLinkToggle"][data-provider="${provider}"]`);
+  }
   const id = control.dataset.cast;
   if (!context.members.some((member) => member.id === id)) return;
   control.disabled = true;
@@ -160,6 +494,8 @@ function dashboard({ wallet, lang, t, url, a, link }) {
         <div class="mp-stats">${stats.map(([tab, label, value]) =>
           `<a data-route href="${escape(link(tab))}"><strong>${value}</strong><span>${label}</span></a>`).join("")}</div>
       </section>
+      ${authSection({ lang, a })}
+      ${alertSection({ a })}
       <section class="mp-wallet">
         ${pointArt()}
         <div class="mp-line"><h2>${a("balance")}</h2>

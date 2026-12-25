@@ -342,6 +342,14 @@ function render(focus) {
   }
   const chat = root.querySelector(".chat-log");
   if (chat) chat.scrollTop = chat.scrollHeight;
+  /* v48: bring the active shop tab into view inside its scrollable tab bar. */
+  const activeShopTab = root.querySelector('.shop-tabs a[aria-current="page"]');
+  if (activeShopTab) {
+    const nav = activeShopTab.closest(".shop-tabs");
+    const navRect = nav.getBoundingClientRect();
+    const tabRect = activeShopTab.getBoundingClientRect();
+    nav.scrollLeft += tabRect.left - navRect.left - (nav.clientWidth - tabRect.width) / 2;
+  }
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
 }
 
@@ -516,7 +524,9 @@ root.addEventListener("click", (event) => {
     ensureCurrent();
   } else if (action === "locate") {
     locate();
-  } else if (action === "editProfile" || action === "followToggle") {
+  } else if (action === "editProfile" || action === "followToggle"
+    || action === "authOpen" || action === "authLogout" || action === "authLinkToggle"
+    || action === "authWhatsApp" || action === "alertToggle") {
     accountAction(action, control, context());
   } else if (action === "favoriteToggle") {
     const castId = control.dataset.cast;

@@ -524,9 +524,11 @@ function shopDetail(context) {
     ["access", t("shopTabAccess"), true],
   ].filter(([, , show]) => show);
   const active = tabs.some(([key]) => key === context.tab) ? context.tab : "top";
-  const tabBar = `<nav class="shop-tabs" aria-label="${t("shopTabTop")}">${tabs.map(([key, label]) =>
+  /* v48: the sticky wrapper carries the "more to the right" fade; the nav
+     itself scrolls horizontally and the active tab is centred on render. */
+  const tabBar = `<div class="shop-tabs-wrap"><nav class="shop-tabs" aria-label="${t("shopTabTop")}">${tabs.map(([key, label]) =>
     `<a href="${escape(url("shop", { shop: entry.id, tab: key }))}" data-route
-      ${active === key ? 'aria-current="page"' : ""}>${escape(label)}</a>`).join("")}</nav>`;
+      ${active === key ? 'aria-current="page"' : ""}>${escape(label)}</a>`).join("")}</nav></div>`;
   const castLimitState = castLimit(context, `cast:${entry.id}`, cast.length);
   const sortedCast = sortCastEntries(cast, context.ui.castSort);
   const castSection = `<section class="region-list shop-cast">
