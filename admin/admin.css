@@ -3,7 +3,7 @@
   --adm-bg: #f2f0f5;
   --adm-panel: #ffffff;
   --adm-ink: #241b2e;
-  --adm-muted: #7a7186;
+  --adm-muted: #5f5670;
   --adm-line: #e3dde9;
   --adm-side: #171221;
   --adm-side-ink: #cfc6dd;
@@ -619,4 +619,16 @@ tr.focus-row td { background: #fdf0f5; }
   .cms-item { flex-wrap: wrap; }
   .cms-btns { flex-direction: row; flex-wrap: wrap; }
   .search-hit { flex-wrap: wrap; }
+}
+
+/* ---------- v47: 管理画面の読みやすさ（コントラスト＋フォーカス可視化） ---------- */
+/* --adm-muted は上の :root で #7a7186 → #5f5670 に変更済み:
+   背景 #f2f0f5 上のコントラスト 4.09 → 6.08、白パネル上 4.63 → 6.88。
+   暗色サイドバー（〜760px）で --adm-muted を使う .nav-sec は明色の --adm-side-ink に寄せる。 */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--adm-accent); outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .nav-sec { color: var(--adm-side-ink); }
 }
