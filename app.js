@@ -276,7 +276,7 @@ function mobileNav({ t, view, wallet }) {
   const links = [
     ["diary", "diary", "diary", ["diary"]],
     ["ranking", "ranking", "ranking", ["ranking"]],
-    ["goods", "goods", "goods", ["goods", "gacha"]],
+    ["gacha", "gacha", "gacha", ["gacha"]],
     ["today", "meet", "cast", ["today", "roster", "detail", "booking", "regions", "region"]],
     ["messages", "messages", "message", ["messages"]],
     ["account", "account", "account", ["account", "points"]],
