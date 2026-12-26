@@ -154,6 +154,9 @@
 .mp-section { display: flex; flex-direction: column; margin-top: 7px; gap: 10px; min-width: 0; }
 .mp-section h2 { padding-left: 2px; margin-bottom: 2px; }
 .mp-tiles { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* v56: the goods tile was removed from 購入・特典 (3 tiles left), so a lone
+   last tile spans the full row instead of leaving an empty grid cell. */
+[data-mp="benefits"] .mp-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .mp-tile, .mp-rows a { display: flex; align-items: center; font-weight: 700; gap: 12px; }
 .mp-tile { min-height: 68px; border-radius: 15px; padding: 10px 11px; gap: 9px; font-size: .82rem; }
 .mp-dot {

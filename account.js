@@ -448,7 +448,7 @@ function dashboard({ wallet, lang, t, url, a, link }) {
     ["favorites", t("favorites"), wallet.favorites.length],
   ];
   const perks = [
-    ["video", a("videos"), link("videos")], ["goods", t("goods"), url("goods")],
+    ["video", a("videos"), link("videos")],
     ["coupon", t("coupon"), link("coupons")], ["gacha", t("gacha"), url("gacha")],
   ];
   const activity = [

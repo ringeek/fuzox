@@ -8,7 +8,7 @@ import { rankingPage } from "./ranking.js";
 import { featuredShopSection } from "./shops.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
-export const filterKeys = ["available", "new", "shooting", "goods"];
+export const filterKeys = ["available", "new", "shooting"];
 
 /* Deterministic shop mix for the home feed: shuffle inside each shop group
    with a fixed seed, then deal the groups round-robin (featured shops first)
@@ -154,7 +154,8 @@ function homeSlots(cards, context) {
   const insert = {
     shops: () => featuredShopSection(context.shops, context),
     shorts: () => clipStrip(context),
-    goods: () => goodsStrip(context),
+    /* v56: the "new goods" strip is no longer inserted on the home feed
+       (goods is undecided; the goods page itself stays reachable by URL). */
     recruitment: () => promo("recruitment", context, "promo--slot"),
     partner: () => promo("partner", context, "promo--slot"),
   };
