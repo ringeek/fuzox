@@ -555,7 +555,7 @@ function reservations(context) {
 }
 
 function purchaseHistory(context) {
-  const { wallet, members, t, lang, tab, a } = context;
+  const { wallet, members, shops, t, lang, tab, a } = context;
   const points = tab === "points";
   const items = wallet.history.slice().reverse()
     .filter((event) => !points || event.type === "points" || event.type === "gacha")
@@ -564,13 +564,20 @@ function purchaseHistory(context) {
   return `<ol class="history-list">${items.map((event) => {
     const date = new Date(event.timestamp);
     const when = dateLabel(date, lang, { dateStyle: "medium", timeStyle: "short" });
-    const member = event.type === "gacha" ? members.find(({ id }) => id === event.cast) : null;
+    const member = event.type === "gacha" || event.type === "courseGacha" ? members.find(({ id }) => id === event.cast) : null;
+    const cgShop = event.type === "courseGacha" ? shops?.find(({ id }) => id === event.shop) : null;
     const title = event.type === "points" ? t("pointPack", { count: event.points })
-      : event.type === "gacha" ? t("historyDraw") : event.type === "video" ? t("video") : t("goods");
+      : event.type === "gacha" ? t("historyDraw") : event.type === "courseGacha" ? t("historyCourseGacha")
+      : event.type === "video" ? t("video") : t("goods");
     const description = event.type === "points" ? t("historyPoints", { count: event.points })
-      : event.type === "gacha" ? `${member ? personName(member, lang) : event.cast}${member ? shopBracketText(member, context) : ""} · ${t(event.result)} · ${rewardRarity(event)}` : event.name ?? "";
+      : event.type === "gacha" ? `${member ? personName(member, lang) : event.cast}${member ? shopBracketText(member, context) : ""} · ${t(event.result)} · ${rewardRarity(event)}`
+      : event.type === "courseGacha" ? [cgShop ? shopDisplayName(cgShop, lang) : event.shop,
+          t(event.kind === "omakase" ? "cgOmakase" : "cgChance"),
+          event.free ? t("cgFreeTicket") : member ? personName(member, lang) : t("cgCourseTicket")].filter(Boolean).join(" · ")
+      : event.name ?? "";
     const amount = points ? (event.type === "points" ? `+${event.points} P` : `−${event.cost} P`)
       : event.type === "gacha" ? t("pointsSpent", { count: event.cost })
+      : event.type === "courseGacha" && event.free ? t("cgFreeLabel")
       : Number.isFinite(event.price) ? currency(event.price, lang) : "";
     return `<li class="record" data-history-type="${escape(event.type)}">
       <div><strong>${escape(title)}</strong><span>${escape(description)}</span>
@@ -599,9 +606,34 @@ function collection(context) {
   return rows + buttonLink(url("gacha"), t("gacha"));
 }
 
-function coupons({ shops, lang, url, a }) {
+/* v54: owned course-gacha tickets (wallet.courseTickets) lead the
+   coupons subpage; the sample coupons below them stay as before. */
+function courseTickets(context) {
+  const { wallet, shops, members, lang, t, url } = context;
+  const tickets = (wallet.courseTickets ?? []).slice().reverse();
+  if (!tickets.length) return "";
+  return `<h3 class="cg-owned-title">${escape(t("cgMyTickets"))}</h3>
+  <ul class="mp-examples cg-tickets">${tickets.map((ticket) => {
+    const shop = shops.find((item) => item.id === ticket.shopId);
+    const member = ticket.castId ? members.find((item) => item.id === ticket.castId) : null;
+    const expired = Date.now() > ticket.expiresAt;
+    const title = ticket.free ? t("cgFreeTicket")
+      : ticket.kind === "omakase" ? t("cgOmakaseTicket") : t("cgCourseTicket");
+    return `<li class="${expired ? "cg-ticket--expired" : ""}">
+      <div class="mp-line"><strong>${escape(title)}</strong>
+        <b>${ticket.free ? escape(t("cgFreeLabel")) : escape(currency(ticket.price, lang))}</b></div>
+      ${shop ? `<a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(shopDisplayName(shop, lang))}</a>` : ""}
+      ${member ? `<div>${memberLink(member.id, context)}</div>` : ""}
+      <small>${escape(t("couponExpires", { date: dateLabel(new Date(ticket.expiresAt), lang, { dateStyle: "long" }) }))}
+        ${expired ? ` · ${escape(t("ticketExpired"))}` : ""}</small>
+    </li>`;
+  }).join("")}</ul>`;
+}
+
+function coupons(context) {
+  const { shops, lang, url, a } = context;
   const examples = shops.filter((shop) => shop.featured).slice(0, 3);
-  return `<ul class="mp-examples">${examples.map((shop, i) => {
+  return `${courseTickets(context)}<ul class="mp-examples">${examples.map((shop, i) => {
     const valid = new Date();
     valid.setUTCDate(valid.getUTCDate() + 14 * (i + 1));
     return `<li>

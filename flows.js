@@ -6,6 +6,7 @@ import { localLabel } from "./shops.js";
 import { noPhoto } from "./directory.js";
 import { calendarAction, calendarFields } from "./booking-calendar.js";
 import { drawPool, drawRewards, drawSettingChanged, gachaPage } from "./gacha.js";
+import { courseAction } from "./course-gacha.js";
 import { paymentLabel, paymentOptions } from "./payment.js";
 import { bookingTimes, japanTime, nextDates, shiftForDate } from "./schedule.js";
 import { pointPacks, stockFor } from "./wallet.js";
@@ -330,6 +331,7 @@ export function flowChange(control, context) {
     render('[data-field="collectionOrder"]');
   }
   if (control.checked && control.name === "payment" && paymentLabel(control.value, context.t)) {
+    if (ui.cg?.step === "confirm") { ui.cg.method = control.value; render('[name="payment"]:checked'); return; }
     if (context.view === "points") ui.pointMethod = control.value;
     if (context.view === "booking" && ui.booking?.step === 2 && !ui.booking.busy) ui.booking.method = control.value;
     render('[name="payment"]:checked');
@@ -382,6 +384,8 @@ export async function flowAction(action, control, context) {
     });
     ui.notice = pack.points;
     render(`[data-pack="${pack.points}"]`);
+  } else if (action.startsWith("course")) {
+    await courseAction(action, control, context);
   } else if (action === "draw") {
     await drawRewards(control, context);
   } else if (action === "drawPool" || action === "drawFree") {

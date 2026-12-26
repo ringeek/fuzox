@@ -1,0 +1,113 @@
+/* v54: per-shop course gacha — price rows on the machine cards, the
+   purchase / draw / result panel, and owned course tickets in My Page. */
+
+.cg-desc {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.cg-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.cg-regular { color: var(--muted); font-size: .85rem; }
+.cg-regular s { text-decoration-thickness: 2px; }
+
+.cg-final { font-size: .9rem; }
+.cg-final strong { color: var(--pink-ink); font-size: 1.25rem; font-weight: 900; }
+
+.cg-save {
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+  border: 1px solid var(--pink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: .8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cg-free-badge {
+  background: linear-gradient(120deg, #ffedb5, #ffd76e);
+  color: #6b4e00;
+  border: 2px solid #e3a008;
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.cg-free-note {
+  color: #6b4e00;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.cg-panel { margin-top: 18px; }
+.cg-panel h3 { margin-top: 0; }
+.cg-panel-shop { font-weight: 700; margin: 4px 0 10px; }
+.cg-panel .payment-options { margin-top: 12px; }
+.cg-panel .button-row { margin-top: 14px; }
+
+.shop-cg { margin-top: 26px; }
+.shop-cg > h2 { font-size: 1.15rem; margin: 0 0 12px; }
+
+.cg-drawing { text-align: center; }
+.cg-drawing-machine {
+  width: 110px;
+  height: 110px;
+  animation: cg-shake .45s ease-in-out infinite;
+}
+.cg-drawing-photos {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 10px;
+}
+.cg-drawing-photos .gx-tilt { animation: cg-pulse 0.9s ease-in-out infinite alternate; }
+.cg-drawing-photos .gx-tilt--1 { animation-delay: .3s; }
+.cg-drawing-photos .gx-tilt--2 { animation-delay: .6s; }
+
+@keyframes cg-shake {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes cg-pulse {
+  from { transform: scale(1) rotate(-4deg); }
+  to { transform: scale(1.1) rotate(4deg); }
+}
+
+.cg-win {
+  color: var(--pink-ink);
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-align: center;
+  margin: 6px 0 12px;
+}
+
+.cg-your-cast { font-weight: 800; text-align: center; margin: 0 0 8px; }
+
+.cg-result-cast {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.cg-result-cast .photo { width: 120px; flex: none; }
+.cg-result-cast strong { display: block; font-size: 1.25rem; }
+.cg-result-cast span { color: var(--muted); }
+
+.cg-ticket { margin-top: 10px; }
+.cg-ticket > strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
+
+.cg-owned-title { margin: 4px 0 10px; font-size: 1rem; }
+.cg-tickets li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.cg-tickets li:last-child { border-bottom: 0; }
+.cg-ticket--expired { opacity: .55; }

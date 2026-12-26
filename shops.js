@@ -3,6 +3,7 @@ import { accountText } from "./account-ui.js";
 import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
 import { castCard, isAvailableNow, sortCastEntries, sortControl } from "./directory.js";
+import { shopCourseGachaSection } from "./course-gacha.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 
@@ -562,6 +563,7 @@ function shopDetail(context) {
     ${shopSchedule(onDuty, context, entry.id)}
     ${availableNow(cast, context, entry.id)}
     ${managerPicks(cast, context)}
+    ${shopCourseGachaSection(entry, context)}
     ${shopRankingSection(entry, cast, context)}
     ${castSection}
     ${shopRates(entry, context)}

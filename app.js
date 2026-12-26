@@ -6,6 +6,7 @@ import { diaryAction, diaryPostPage } from "./diary.js";
 import { assetURL, breadcrumbs, buttonLink, escape, homeSegment, icon, pageTitle } from "./components.js";
 import { areas, footer, legalPages, rosterPage } from "./directory.js";
 import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
+import { courseAction } from "./course-gacha.js";
 import { cancelDraw } from "./gacha.js";
 import { feedPage, feedViews, filterKeys, homeCards, homeDate } from "./home.js";
 import { messages } from "./i18n.js";
@@ -106,7 +107,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {} };
+  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
@@ -183,6 +184,7 @@ function go(address, focus = "#page-title") {
   failedNeeds.clear();
   lazyError = false;
   cancelDraw(ui);
+  ui.cg = null;
   const scroll = window.scrollY;
   const strip = root.querySelector(".filter-chips, .area-filters")?.scrollLeft;
   if (address !== location.pathname + location.search) history.pushState(null, "", address);
@@ -589,6 +591,10 @@ root.addEventListener("click", (event) => {
     return;
   } else if (diaryAction(action, control, context())) {
     return;
+  } else if (action.startsWith("course")) {
+    /* v54: course gacha machines also live on shop pages, which are not
+       flow views; flow views reach the same handler via flowAction. */
+    courseAction(action, control, context());
   } else if (route.view === "messages") {
     chatAction(action, context());
   } else if (flowViews.includes(route.view)) {
@@ -646,6 +652,7 @@ root.addEventListener("change", (event) => {
     go(url("today", { ...route, date: event.target.value }), '[data-field="homeDate"]');
   }
   if (flowViews.includes(route.view)) flowChange(event.target, context());
+  else if (event.target.name === "payment" && ui.cg) flowChange(event.target, context());
 });
 
 root.addEventListener("submit", (event) => {
@@ -679,6 +686,7 @@ window.addEventListener("popstate", () => {
   failedNeeds.clear();
   lazyError = false;
   cancelDraw(ui);
+  ui.cg = null;
   const previous = route;
   route = readRoute();
   if (route.view === "diary" && previous.view !== "diary") diaryAutoPending = true;

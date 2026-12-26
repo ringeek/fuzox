@@ -1,4 +1,5 @@
 import { assetURL, avatar, breadcrumbs, buttonLink, escape, homeSegment, pageTitle, personName, photo, photoSource, shopBracket, shopBracketText } from "./components.js";
+import { courseGachaSection } from "./course-gacha.js";
 import { noPhoto } from "./directory.js";
 import { drawSettings, syncDrawSetting, unlockAudio } from "./gacha-effects.js";
 import { makeDrawStage } from "./gacha-stage.js";
@@ -211,6 +212,8 @@ export function gachaPage(context) {
         }) : ""}
       </div>
     </section>
+
+    ${courseGachaSection(context)}
 
     <section class="gx-section" aria-labelledby="gx-cast-title">
       <h2 id="gx-cast-title">${t("castGacha")}</h2>
