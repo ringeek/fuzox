@@ -177,7 +177,7 @@ export function footer({ t, url }) {
     <div class="container footer-inner">
       <span class="wordmark footer-mark">FU<span>ZOX</span></span>
       <nav aria-label="${t("footerNav")}">
-        ${[["shops", "shops"], ["regions", "browseRegions"], ["columns", "columns"], ...legalPages.map((key) => [key, key])].map(([key, label]) =>
+        ${[["shops", "shops"], ["regions", "browseRegions"], ["columns", "columns"], ["contact", "contactTitle"], ...legalPages.map((key) => [key, key])].map(([key, label]) =>
           `<a href="${escape(url(key))}" data-route>${t(label)}</a>`).join("")}
       </nav>
     </div>

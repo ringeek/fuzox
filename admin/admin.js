@@ -74,6 +74,7 @@ const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
 const LS_LIMITED = "fuzox.admin.limited.v1";
 const LS_USERFLAGS = "fuzox.support.userFlags.v1";
+const LS_AI = "fuzox.admin.aiConfig.v1";
 const SS_SESSION = "fuzox.admin.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
@@ -514,7 +515,7 @@ const ROLE_LABELS = { staff: "スタッフ", leader: "リーダー", owner: "オ
 const ROLE_VIEWS = {
   staff: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report"],
   leader: ["top", "bookhome", "ledger", "newbooking", "driver", "shifts", "diary", "reviews", "support", "report",
-    "casts", "customers", "performance", "analytics", "prices", "coupons", "events", "pr", "mail", "inquiry", "blog", "news"],
+    "casts", "customers", "performance", "analytics", "prices", "coupons", "events", "pr", "mail", "inquiry", "blog", "news", "ai"],
   owner: null, /* null = 全画面 */
 };
 function canView(key) {
@@ -613,7 +614,7 @@ const NAV = [
     ["shopinfo", "お店情報"], ["news", "お知らせ"], ["blog", "店舗ブログ"], ["prices", "料金表"], ["coupons", "クーポン"], ["events", "イベント"], ["pr", "PR投稿"], ["mail", "メール配信"],
   ] },
   { sec: "サポート", items: [
-    ["report", "違反通報"], ["support", "運営への相談"], ["inquiry", "サポート問い合わせ"],
+    ["report", "違反通報"], ["support", "運営への相談"], ["inquiry", "サポート問い合わせ"], ["ai", "AI予約・自動返信"],
   ] },
   { sec: "設定", items: [
     ["feeset", "予約・料金設定"], ["api", "API連携設定"],
@@ -716,7 +717,7 @@ function renderApp() {
     top: viewTop, analytics: viewAnalytics, shifts: viewShifts, casts: viewCastInfo, diary: viewDiary, reviews: viewReviews,
     bookhome: viewBookHome, ledger: viewLedger, customers: viewCustomers, performance: viewPerformance, newbooking: viewNewBooking, driver: viewDriver,
     shopinfo: viewShopInfo, news: viewNews, blog: viewBlog, prices: viewPrices, coupons: viewCoupons, events: viewEvents, pr: viewPr, mail: viewMail,
-    report: viewReport, support: viewSupport, inquiry: viewInquiry, feeset: viewSettings, api: viewApi,
+    report: viewReport, support: viewSupport, inquiry: viewInquiry, ai: viewAi, feeset: viewSettings, api: viewApi,
   };
   if (VIEWS[state.view] && !canView(state.view)) {
     content.innerHTML = `<h2>${esc(VIEW_TITLES[state.view] || "")}</h2><div class="panel"><p class="empty">この画面は「${esc(ROLE_LABELS[state.role] || "")}」権限では使えません。<br>必要な場合は、権限のある方に操作してもらうか、ログアウトして権限を選び直してください。</p></div>`;
@@ -1207,11 +1208,12 @@ function viewDiary(el, cur) {
       <div class="field wide"><label>本文</label><textarea name="body" required placeholder="本文を入力"></textarea></div>
       <div class="field wide"><label>投稿の支援（スタッフ代行・音声入力）</label>
         <div class="st-row">
-          <button class="btn sub small" type="button" id="diary-voice">音声入力</button>
+          <button class="btn sub small" type="button" id="diary-voice">本文を音声で書く</button>
+          <button class="btn sub small" type="button" id="diary-voice-title">タイトルを音声で書く</button>
           <button class="btn sub small" type="button" id="diary-draft">下書き補助（テンプレート挿入）</button>
           <span class="hint" id="diary-voice-note"></span>
         </div>
-        <p class="hint">音声入力はブラウザの音声認識（Web Speech API）で話した内容を本文に書き起こします。下書き補助は定型の骨組みを本文に挿入します。どちらも<strong>自動投稿はされません</strong>。内容を確認・編集してから「投稿する」を押してください（スタッフが代行入力した場合も、本人の確認を取ってから投稿してください）。</p>
+        <p class="hint">音声入力はブラウザの音声認識（Web Speech API）で話した内容を本文・タイトルに書き起こします。長い話でも自動で区切りながら書き起こします。下書き補助は定型の骨組みを本文に挿入します。どちらも<strong>自動投稿はされません</strong>。内容を確認・編集してから「投稿する」を押してください（スタッフが代行入力した場合も、本人の確認を取ってから投稿してください）。</p>
       </div>
     </div>
     <button class="btn" type="submit">投稿する</button><span class="saved-flash" id="diary-saved"></span>
@@ -1259,39 +1261,73 @@ function viewDiary(el, cur) {
     document.getElementById("diary-saved").textContent = "投稿しました（管理画面内）";
     setTimeout(() => renderApp(), 600);
   });
-  /* v57: 音声入力（Web Speech API）。話した内容を本文へ流し込むだけの
-     投稿支援で、自動投稿はしない。非対応ブラウザでは無効化して明示する。 */
+  /* v57→v59: 音声入力（Web Speech API）。話した内容を本文・タイトルへ流し込む
+     だけの投稿支援で、自動投稿はしない。非対応ブラウザでは無効化して明示する。
+     v59: 長い話でも continuous+interim で自動区切り、リトライ付き。 */
   const voiceBtn = document.getElementById("diary-voice");
+  const voiceTitleBtn = document.getElementById("diary-voice-title");
   const voiceNote = document.getElementById("diary-voice-note");
   const bodyField = el.querySelector('textarea[name="body"]');
+  const titleField = el.querySelector('input[name="title"]');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     voiceBtn.disabled = true;
+    voiceTitleBtn.disabled = true;
     voiceNote.textContent = "このブラウザは音声入力（Web Speech API）に未対応のため、音声入力は使えません。";
   } else {
     let recog = null;
-    voiceBtn.addEventListener("click", () => {
-      if (recog) { recog.stop(); return; }
-      recog = new SR();
-      recog.lang = "ja-JP";
-      recog.interimResults = false;
-      recog.continuous = false;
-      voiceBtn.textContent = "音声入力中…（停止）";
-      voiceNote.textContent = "聞き取り中です。話し終わったら自動で本文に入ります。";
-      recog.addEventListener("result", (ev) => {
-        const text = [...ev.results].map((r) => r[0] && r[0].transcript).filter(Boolean).join("");
-        if (text) bodyField.value = (bodyField.value ? bodyField.value.replace(/\s*$/, "") + "\n" : "") + text;
-      });
-      recog.addEventListener("error", (ev) => {
-        voiceNote.textContent = "音声入力でエラーが発生しました（" + String(ev.error || "unknown") + "）。";
-      });
-      recog.addEventListener("end", () => {
-        recog = null;
-        voiceBtn.textContent = "音声入力";
-        if (voiceNote.textContent.startsWith("聞き取り中")) voiceNote.textContent = "書き起こしました。内容を確認・編集してから投稿してください。";
-      });
-      try { recog.start(); } catch { recog = null; voiceBtn.textContent = "音声入力"; }
-    });
+    let stoppedByUser = false;
+    const appendTo = (target, text) => {
+      if (!text) return;
+      target.value = target.value ? String(target.value).replace(/\s*$/, "") + "\n" + text : text;
+    };
+    const startRecog = (target, label) => {
+      stoppedByUser = false;
+      const make = () => {
+        const r = new SR();
+        r.lang = "ja-JP";
+        r.interimResults = true;
+        r.continuous = true;
+        let interim = "";
+        r.addEventListener("result", (ev) => {
+          let finalText = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const res = ev.results[i];
+            if (res.isFinal) finalText += res[0] && res[0].transcript;
+            else interim += res[0] && res[0].transcript;
+          }
+          interim = "";
+          if (finalText) appendTo(target, finalText);
+        });
+        r.addEventListener("error", (ev) => {
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+            voiceNote.textContent = "マイクを使えるようにしてください（ブラウザの許可）。";
+            stoppedByUser = true;
+          }
+        });
+        r.addEventListener("end", () => {
+          if (!stoppedByUser) {
+            try { r.start(); } catch { /* 一度きりの起動失敗 */ }
+          }
+        });
+        return r;
+      };
+      recog = make();
+      voiceBtn.textContent = label + "（停止）";
+      voiceNote.textContent = "聞き取り中です。話し終わったら「停止」を押してください。";
+      try { recog.start(); } catch { recog = null; voiceBtn.textContent = label; }
+    };
+    const stopRecog = () => {
+      if (!recog) return;
+      stoppedByUser = true;
+      try { recog.stop(); } catch { /* 既に停止 */ }
+      recog = null;
+      voiceBtn.textContent = "本文を音声で書く";
+      voiceTitleBtn.textContent = "タイトルを音声で書く";
+      if (voiceNote.textContent.startsWith("聞き取り中")) voiceNote.textContent = "書き起こしました。内容を確認・編集してから投稿してください。";
+    };
+    voiceBtn.addEventListener("click", () => { recog ? stopRecog() : startRecog(bodyField, "本文を音声で書く…"); });
+    voiceTitleBtn.addEventListener("click", () => { recog ? stopRecog() : startRecog(titleField, "タイトルを音声で書く…"); });
   }
   /* v57: 下書き補助。既存日記の文体に沿った定型の骨組みを本文へ挿入する
      だけの支援で、自動投稿はしない。 */
@@ -1911,7 +1947,7 @@ function openShiftEditor(cast, date, shop, onDone) {
 
 /* ---------- 予約管理（v28） ---------- */
 const BOOK_KINDS = ["優良", "普通", "要注意", "NG"];
-const BOOK_ROUTES = ["電話", "サイト", "来店", "紹介", "その他"];
+const BOOK_ROUTES = ["電話", "サイト", "キャスト本人ページ", "来店", "紹介", "その他"];
 function viewBookHome(el, cur) {
   const shop = cur.base;
   const casts = allCasts(shop.id);
@@ -3791,6 +3827,62 @@ function viewSupport(el, cur) {
     }
     saveThreads(all);
     renderApp();
+  });
+}
+
+/* ---------- v59: AI予約・自動返信 ----------
+   設定は LS_AI（fuzox.admin.aiConfig.v1）に保存。公開サイトの ai.js の
+   AI_CONFIG とは別物で、ここから「公開反映用エクスポート」のJSONを公開
+   側に適用する方式（画面内に注記）。デモ（疑似）：サンプル予約リクエスト
+   を判定し、下書き返信を表示する。予約の確定は「新規受付」から手動。 */
+function loadAiCfg() { return window.__fuzoxAiAdmin ? window.__fuzoxAiAdmin.load() : {}; }
+function saveAiCfg(cfg) { if (window.__fuzoxAiAdmin) window.__fuzoxAiAdmin.save(cfg); }
+function viewAi(el, cur) {
+  const shop = cur.base;
+  const cfg = loadAiCfg();
+  const sample = "12/30 19:00に60分で予約できますか？指名は〇〇でお願いします。";
+  const intent = window.__fuzoxAiAdmin ? window.__fuzoxAiAdmin.detectBookingIntent(sample) : false;
+  const draft = window.__fuzoxAiAdmin
+    ? window.__fuzoxAiAdmin.demoReply({ castName: ja(shop.name, shop.id), dateText: "12/30 19:00", intent: intent ? "booking" : "question", autoBooking: !!cfg.autoBooking })
+    : "";
+  el.innerHTML = `<h2>AI予約・自動返信</h2>
+  <p class="notice"><strong>デモ（疑似）です。</strong>実際のAIサーバーには接続していません。エンドポイントとAPIキーを設定し、「公開反映用エクスポート」のJSONを公開サイトの ai.js の AI_CONFIG に適用すると、本番の自動返信・自動翻訳が有効になります。予約の確定は「新規受付」から手動で行ってください。</p>
+  <form class="panel" id="ai-form">
+    <div class="form-grid">
+      <div class="field wide"><label>AIエンドポイント（予約返信・自動翻訳共通）</label><input name="endpoint" value="${esc(cfg.endpoint||'')}" placeholder="https://example.com/fuzox/ai"></div>
+      <div class="field wide"><label>APIキー</label><input name="apiKey" type="password" value="${esc(cfg.apiKey||'')}" placeholder="sk-…"></div>
+      <div class="field"><label>予約の自動確定</label><select name="autoBooking"><option value="false" ${!cfg.autoBooking ? "selected" : ""}>OFF（確認後に確定）</option><option value="true" ${cfg.autoBooking ? "selected" : ""}>ON（AIが確定）</option></select></div>
+      <div class="field"><label>自動翻訳</label><select name="translate"><option value="true" ${cfg.translate !== false ? "selected" : ""}>ON</option><option value="false" ${cfg.translate === false ? "selected" : ""}>OFF</option></select></div>
+      <div class="field wide"><label>備考</label><input name="note" value="${esc(cfg.note||'')}" placeholder="例：英語の予約リクエストは優先対応"></div>
+    </div>
+    <button class="btn" type="submit">保存する</button><span class="saved-flash" id="ai-flash"></span>
+  </form>
+  <div class="panel"><h3 style="margin-top:0">デモ：予約リクエストの自動返信プレビュー</h3>
+    <p class="hint">サンプル予約リクエストと、上記設定で生成される自動返信の下書きを表示します。</p>
+    <div class="chat-bubble" style="background:#f2eef6">${esc(sample)}</div>
+    <p class="hint" style="margin:8px 0 4px">判定結果：${intent ? "予約意向" : "一般的な質問"}</p>
+    <div class="chat-bubble" style="background:#e8f6ee;max-width:100%">${esc(draft)}</div>
+    <button class="btn sub small" type="button" id="ai-export" style="margin-top:12px">公開反映用エクスポート（JSON）</button>
+    <span class="saved-flash" id="ai-export-flash"></span>
+  </div>`;
+  document.getElementById("ai-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    saveAiCfg({
+      endpoint: String(fd.get("endpoint") || "").trim(),
+      apiKey: String(fd.get("apiKey") || "").trim(),
+      autoBooking: fd.get("autoBooking") === "true",
+      translate: fd.get("translate") !== "false",
+      note: String(fd.get("note") || "").trim(),
+    });
+    document.getElementById("ai-flash").textContent = "保存しました";
+    setTimeout(() => renderApp(), 500);
+  });
+  document.getElementById("ai-export").addEventListener("click", () => {
+    const cfg = loadAiCfg();
+    const payload = window.__fuzoxAiAdmin.buildPublishExport(cfg);
+    downloadText("fuzox-ai-" + shop.id + ".json", JSON.stringify(payload, null, 2), "application/json");
+    document.getElementById("ai-export-flash").textContent = "エクスポートしました";
   });
 }
 

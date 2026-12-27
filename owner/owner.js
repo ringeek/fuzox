@@ -135,6 +135,7 @@ const NAV = [
   ["inbox", "通報・相談"],
   ["userflags", "ユーザーフラグ"],
   ["options", "オプションプラン"],
+  ["linebot", "LINEボット（学習デモ）"],
 ];
 function renderApp() {
   root.innerHTML = `<div class="own-shell">
@@ -156,7 +157,7 @@ function renderApp() {
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.operator = ""; renderLogin(); });
   const content = document.getElementById("owner-content");
-  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent, inbox: viewInbox, userflags: viewUserFlags, options: viewOptionPlans }[state.view] || viewDashboard)(content);
+  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent, inbox: viewInbox, userflags: viewUserFlags, options: viewOptionPlans, linebot: viewLineBot }[state.view] || viewDashboard)(content);
 }
 
 /* ---------- 運営ダッシュボード ---------- */
@@ -678,6 +679,100 @@ function viewOptionPlans(el) {
       <button class="btn ghost" type="button" disabled>申込（準備中）</button>
     </div>`).join("")}
   </div>`;
+}
+
+/* ---------- v59: LINEボット（学習デモ） ----------
+   女の子たちのLINEやり取りを学習してボットが返信する機能のデモ。
+   - 学習データは localStorage の fuzox.owner.lineBot.v1 に保存。
+   - 「学習データ追加」でキャスト名・パターン・定型文を登録する。
+   - 「ボットで返信する」は登録パターンの先頭一致（デモ用簡易マッチ）。
+   - 実際の学習はAIエンドポイント（/admin/ のAI予約・自動返信と同一の
+     AI_CONFIG）に接続して本番化する想定。 */
+const LS_LINEBOT = "fuzox.owner.lineBot.v1";
+function lineBotData() {
+  const v = loadJSON(LS_LINEBOT, null);
+  return v && typeof v === "object" ? v : { entries: [] };
+}
+function lineBotSave(data) { saveJSON(LS_LINEBOT, data); }
+function lineBotMatch(text, entries) {
+  const t = String(text || "").toLocaleLowerCase();
+  for (const e of entries) {
+    if (!e.enabled) continue;
+    const keys = Array.isArray(e.patterns) ? e.patterns : [];
+    for (const p of keys) {
+      const key = String(p || "").toLocaleLowerCase();
+      if (key && t.includes(key)) return e;
+    }
+  }
+  return null;
+}
+function viewLineBot(el) {
+  const data = lineBotData();
+  const entries = data.entries || [];
+  el.innerHTML = `<h2>LINEボット（学習デモ）</h2>
+  <p class="notice">女の子たちのLINEやり取りを学習してボットが返信する機能の<strong>デモ</strong>です。学習データは<strong>このブラウザ内（localStorage）</strong>に保存されます。実際の学習はAIエンドポイント（/admin/ の「AI予約・自動返信」と同一のAI_CONFIG）に接続して本番化する想定です。</p>
+  <div class="panel"><h3 style="margin-top:0">学習データ追加</h3>
+    <form id="linebot-form" class="form-grid">
+      <div class="field"><label>キャスト名</label><input name="cast" placeholder="例：みかな"></div>
+      <div class="field wide"><label>パターン（カンマ区切り）</label><input name="patterns" placeholder="例：予約、何時、料金"></div>
+      <div class="field wide"><label>定型返信</label><input name="reply" placeholder="例：はい！19時からです♡"></div>
+      <button class="btn" type="submit">追加する</button><span class="saved-flash" id="linebot-flash"></span>
+    </form>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">学習データ一覧（${entries.length}件）</h3>
+  ${entries.length ? `<div class="table-wrap"><table class="list"><thead><tr><th>キャスト</th><th>パターン</th><th>定型返信</th><th>有効</th><th></th></tr></thead><tbody>
+    ${entries.map((e, i) => `<tr>
+      <td>${esc(e.cast || "—")}</td>
+      <td class="muted">${esc((Array.isArray(e.patterns) ? e.patterns : []).join(", "))}</td>
+      <td>${esc(e.reply || "—")}</td>
+      <td><input type="checkbox" data-linebot-toggle="${i}" ${e.enabled !== false ? "checked" : ""}></td>
+      <td><button class="btn ghost small" data-linebot-del="${i}">削除</button></td>
+    </tr>`).join("")}
+  </tbody></table></div>` : `<p class="empty">まだ学習データはありません。上のフォームから追加してください。</p>`}
+  </div>
+  <div class="panel"><h3 style="margin-top:0">ボット返信プレビュー</h3>
+    <p class="hint">入力したメッセージに対して、登録パターンに一致した返信を表示します（デモ用簡易マッチ）。</p>
+    <form id="linebot-test">
+      <div class="field wide"><input name="msg" placeholder="例：今から予約できますか？" required></div>
+      <div class="chat-bubble" id="linebot-result" style="background:#e8f6ee;max-width:100%;width:100%;display:none"></div>
+      <button class="btn" type="submit">ボットで返信する</button>
+    </form>
+  </div>`;
+  el.querySelector("#linebot-form").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    const cast = String(fd.get("cast") || "").trim();
+    const patterns = String(fd.get("patterns") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const reply = String(fd.get("reply") || "").trim();
+    if (!cast || !patterns.length || !reply) { el.querySelector("#linebot-flash").textContent = "キャスト・パターン・返信をすべて入力してください。"; return; }
+    const d = lineBotData();
+    d.entries.push({ cast, patterns, reply, enabled: true, createdAt: new Date().toISOString() });
+    lineBotSave(d);
+    renderApp();
+  });
+  el.querySelectorAll("[data-linebot-toggle]").forEach((input) => input.addEventListener("change", () => {
+    const d = lineBotData();
+    const i = Number(input.dataset.linebotToggle);
+    d.entries[i].enabled = input.checked;
+    lineBotSave(d);
+  }));
+  el.querySelectorAll("[data-linebot-del]").forEach((btn) => btn.addEventListener("click", () => {
+    const d = lineBotData();
+    const i = Number(btn.dataset.linebotDel);
+    d.entries.splice(i, 1);
+    lineBotSave(d);
+    renderApp();
+  }));
+  el.querySelector("#linebot-test").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const msg = String(new FormData(ev.target).get("msg") || "").trim();
+    const hit = lineBotMatch(msg, entries);
+    const result = el.querySelector("#linebot-result");
+    result.style.display = "block";
+    result.innerHTML = hit
+      ? `<strong>${esc(hit.cast || "ボット")}（学習データ）</strong><br>${esc(hit.reply || "")}`
+      : `<em>（一致する学習データなし）</em><br>はい！確認いたしますね。お待たせします♡`;
+  });
 }
 
 /* ---------- 起動 ---------- */

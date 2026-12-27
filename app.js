@@ -1,5 +1,7 @@
 import { accountAction, accountPage, mountAuthGate } from "./account.js";
+import { aiReply, aiTranslate, isAiEnabled, aiStatusText, aiConfig, AI_ENDPOINTS } from "./ai.js";
 import { chatAction, chatSubmit, markThreadRead } from "./chat.js";
+import { contactPage } from "./contact.js";
 import { installMedia, mediaAction } from "./clips.js";
 import { columnsPage } from "./columns.js";
 import { diaryAction, diaryPostPage } from "./diary.js";
@@ -30,7 +32,8 @@ const shopViews = ["shops", "shop"];
 const columnViews = ["columns", "column"];
 const diaryViews = ["diarypost"];
 const taxonomyViews = ["genre", "category", "tag"];
-const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...legalPages];
+const contactViews = ["contact"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...contactViews, ...legalPages];
 let storageUnavailable = false;
 
 function read(key) {
@@ -107,7 +110,8 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null };
+  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
+  ai: null };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
@@ -199,6 +203,7 @@ function go(address, focus = "#page-title") {
     ui.notice = "";
     if (route.view === "booking" && previous.view !== "booking") ui.booking = null;
     if (route.view === "points" && previous.view !== "points") ui.pointMethod = "";
+    if (route.view !== "messages" || route.cast !== previous.cast) ui.ai = null;
   }
   render(focus);
   const currentStrip = root.querySelector(".filter-chips, .area-filters");
@@ -249,7 +254,7 @@ function header(context) {
           <div class="menu-panel">
             ${languageLinks(context)}
             ${[["regions", "browseRegions"], ["shops", "shops"], ["roster", "rosterTab"], ["gacha", "gacha"], ["columns", "columns"],
-              ["recruitment", "recruit"], ["partner", "partner"]].filter(([target]) => lang === "ja" || target !== "recruitment").map(([target, label]) =>
+              ["recruitment", "recruit"], ["partner", "partner"], ["contact", "contactTitle"]].filter(([target]) => lang === "ja" || target !== "recruitment").map(([target, label]) =>
                 `<a href="${escape(url(target))}" data-route>${t(label)}</a>`).join("")}
           </div>
         </details>
@@ -312,6 +317,7 @@ function innerPage(context) {
   }
   if (view === "roster") return rosterPage(context);
   if (taxonomyViews.includes(view)) return taxonomyPage(context);
+  if (view === "contact") return contactPage(context);
   if (view === "diarypost") return diaryPostPage(context);
   if (feedViews.includes(view)) return feedPage(context);
   if (regionViews.includes(view)) return regionPage(context);
@@ -523,7 +529,7 @@ root.addEventListener("click", (event) => {
   if (action === "gateAccept") {
     stage = "admitted";
     write(ageKey, "confirmed");
-    const isPublic = publicIndexViews.includes(route.view) || ["region", "shop", "detail", "column", "genre", "category", "tag"].includes(route.view);
+    const isPublic = publicIndexViews.includes(route.view) || ["region", "shop", "detail", "column", "genre", "category", "tag", "contact"].includes(route.view);
     if (!isPublic || (route.view === "today" && (route.date || route.filter || route.query || route.area !== preferredRegion))) {
       history.replaceState(null, "", url("today"));
       route = readRoute();

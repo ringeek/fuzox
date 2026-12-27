@@ -4414,3 +4414,139 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   }
   .fixed-cta { bottom: var(--nav-space); }
 }
+/* ===== v61.css ===== */
+/* FUZOX v61 — shop chat-contact (WhatsApp/Telegram), AI auto-reply +
+   auto-translate. New view: ?view=contact (registered in app.js). */
+.contact-row {
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline, #e6e0ea);
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .15s ease, background .15s ease;
+}
+.contact-row + .contact-row { margin-top: 8px; }
+.contact-row:hover { border-color: var(--pink-ink, #d14b8f); }
+.contact-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 18px;
+  color: #fff;
+  flex: none;
+}
+.contact-row--whatsapp .contact-glyph { background: #25d366; }
+.contact-row--telegram .contact-glyph { background: #229ed9; }
+.contact-row--tel .contact-glyph { background: var(--pink-ink, #d14b8f); }
+.contact-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.contact-copy strong { font-size: .95rem; }
+.contact-copy small { font-size: .78rem; opacity: .7; }
+
+.shop-head-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  margin: 12px 0;
+}
+.shop-head-contact .contact-row { flex: 1 1 220px; margin-top: 0; }
+.contact-shop-all {
+  flex: 0 0 auto;
+  align-self: center;
+  font-size: .85rem;
+  padding: 10px 14px;
+}
+
+.contact-intro { margin-bottom: 18px; }
+.contact-shop { margin-bottom: 16px; }
+.contact-shop h2 { font-size: 1.05rem; margin-bottom: 10px; }
+.contact-shop h2 a { color: inherit; text-decoration: none; }
+.contact-alt { margin-top: 18px; }
+
+.cta-chat-link {
+  font-size: .82rem;
+  padding: 8px 12px;
+}
+
+/* ---- AI panel in the chat thread ---- */
+.chat-ai-status {
+  font-size: .74rem;
+  opacity: .65;
+  margin: 8px 2px 0;
+}
+.ai-panel {
+  border: 1px dashed var(--pink-ink, #d14b8f);
+  background: #fff7fb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0 0;
+}
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ai-row .badge {
+  font-size: .68rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eee2f2;
+  color: #7a3a86;
+}
+.ai-row .ai-badge--booking {
+  background: #d9f2e3;
+  color: #1e6b3f;
+}
+.ai-draft {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ai-actions .button { font-size: .82rem; padding: 8px 12px; }
+
+/* ===== v62.css ===== */
+/* v59: show the bottom nav as an always-on fixed footer on PC too.
+   v58 restored the designed PC opt-out at the end of the cascade
+   (.mobile-nav display: none, --nav-space: 0px at min-width 880px),
+   but the user asked for the footer on PC as well (2026-12-28), so
+   this file supersedes only that PC block; the small-screen rules
+   from v58 stay untouched. On PC the bar itself stays a full-width
+   band (the dark translucent bar from feed.css), while
+   .bottom-nav-inner is already capped at min(100%, 690px) and
+   centered, so the items do not stretch across wide viewports.
+   --nav-space returns to the feed.css value so the existing body
+   bottom padding and #app min-height account for the bar again, and
+   the shop fixed CTA bar stacks directly above the nav through its
+   existing bottom: var(--nav-space) (re-asserted here for clarity).
+   Stacking: header/menu 60 > nav 50 > sticky bars (shop tabs 40);
+   the fullscreen reel dialog paints in the top layer above the nav. */
+@media (min-width: 880px) {
+  :root { --nav-space: calc(63px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-nav {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .fixed-cta { bottom: var(--nav-space); }
+}

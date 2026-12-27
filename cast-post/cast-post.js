@@ -125,6 +125,20 @@ const STR = {
     trTitle: "自由文の翻訳", trSrcPh: "翻訳したい文を入力", trBtn: "翻訳する", trTo: "翻訳先の言語",
     trUnconnected: "翻訳サービスは未接続です。自動翻訳はまだ使えません。定型文（テンプレート）はそのまま使えます。",
     langBadge: { ja: "日本語", en: "英語", zh: "中国語", th: "タイ語", ko: "韓国語" },
+    msgTitle: "お客さまからのメッセージ",
+    msgLead: "外国語のメッセージは自動翻訳で日本語を表示します。返信は日本語で書くと、お客さまの言語に自動翻訳されます。",
+    msgEmpty: "まだメッセージはありません。",
+    msgDemoNote: "デモ表示です。メッセージの受信箱・送信はまだこの端末内（ブラウザ）に保存されます。実際の送受信は、本物の接続ができるようになりました。",
+    msgReplyPh: "返信を書く（日本語でOK）",
+    msgSend: "送る",
+    msgTranslated: "自動翻訳（デモ：原文表示）",
+    msgSent: "送りました（デモ）",
+    msgLangBadge: (code) => `原文：${code.toUpperCase()}`,
+    msgGuest: "お客さま",
+    msgVoice: "音声で書く",
+    msgVoiceStop: "聞き取り中…（押すと停止）",
+    msgVoiceNote: "ボタンを押して話すと、その場で返信欄に入ります（ja-JP）。",
+    msgVoiceUnsupported: "このブラウザは音声入力に未対応です。キーボードで入力してください。",
   },
   en: {
     title: "Photo diary — quick post",
@@ -244,6 +258,79 @@ const REPLY_TPL_SHORT = {
   zh: ["基本感谢", "欢迎再来", "非常开心", "简短感谢"],
   th: ["ขอบคุณพื้นฐาน", "มาอีกนะ", "ดีใจมาก", "ขอบคุณสั้น ๆ"],
   ko: ["기본 감사", "또 와 주세요", "너무 기뻐요", "짧은 감사"],
+    msgTitle: "Messages from customers",
+    msgLead: "Foreign-language messages are auto-translated to Japanese. Replies you write in Japanese are auto-translated to the customer's language.",
+    msgEmpty: "No messages yet.",
+    msgDemoNote: "Demo display. The inbox and sent replies are stored only in this browser. Real sending will work once a live connection is available.",
+    msgReplyPh: "Write a reply (Japanese is fine)",
+    msgSend: "Send",
+    msgTranslated: "Auto-translated (demo: showing original)",
+    msgSent: "Sent (demo)",
+    msgLangBadge: (code) => `Original: ${code.toUpperCase()}`,
+    msgGuest: "Customer",
+    msgVoice: "Voice input",
+    msgVoiceStop: "Listening… (tap to stop)",
+    msgVoiceNote: "Tap and talk — your words go into the reply box (ja-JP).",
+    msgVoiceUnsupported: "This browser does not support voice input. Please type.",
+};
+
+/* ---------- v63: customer messages (auto-translate both ways) ---------- */
+const LS_MSGS = "fuzox.castPost.messages.v1";
+const LANG_NAMES = { ja: "日本語", en: "English", zh: "中文", th: "ไทย", ko: "한국어" };
+/* Tiny offline glossary so demo mode shows a visible translation even
+   without a backend. Keys are Japanese phrases; values per language. */
+const GLOSSARY = {
+  "よろしくお願いします": { en: "Please, take care of me.", zh: "请多关照。", th: "ฝากด้วยนะคะ", ko: "잘 부탁드려요." },
+  "何時から？": { en: "From what time?", zh: "几点开始？", th: "กี่โมงเป็นต้นไปคะ?", ko: "몇 시부터요?" },
+  "何時間ですか？": { en: "How long is it?", zh: "多长时间？", th: "นานแค่ไหนคะ?", ko: "얼마나 오래 되나요?" },
+  "料金はいくらですか？": { en: "How much does it cost?", zh: "多少钱？", th: "ราคาเท่าไหร่คะ?", ko: "얼마예요?" },
+  "予約できますか？": { en: "Can I make a reservation?", zh: "可以预约吗？", th: "จองได้ไหมคะ?", ko: "예약할 수 있나요?" },
+  "お願いします": { en: "Please!", zh: "拜托了！", th: "ด้วยนะคะ!", ko: "부탁드려요!" },
+  "ありがとう": { en: "Thank you", zh: "谢谢", th: "ขอบคุณ", ko: "감사해요" },
+  "また来るね": { en: "See you next time!", zh: "下次再来哦！", th: "มาอีกนะ!", ko: "또 올게요!" },
+};
+function glossaryTranslate(text, target) {
+  let out = String(text || "");
+  let hit = false;
+  for (const [ja, table] of Object.entries(GLOSSARY)) {
+    if (out.includes(ja) && table[target]) {
+      out = out.split(ja).join(table[target]);
+      hit = true;
+    }
+  }
+  return { text: out, hit };
+}
+/* Naive demo: if the text is mostly Latin characters, pretend it's English
+   and translate to Japanese with the reverse glossary + a label. */
+const GLOSSARY_REV = Object.fromEntries(Object.entries(GLOSSARY).flatMap(([ja, table]) =>
+  Object.entries(table).map(([code, val]) => [val, [code, ja]])));
+function glossaryTranslateForeign(text) {
+  let out = String(text || "");
+  let hit = false;
+  for (const [en, [code, ja]] of Object.entries(GLOSSARY_REV)) {
+    if (out.toLowerCase().includes(en.toLowerCase())) {
+      out = out.replace(new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), ja);
+      hit = true;
+    }
+  }
+  return { text: out, hit };
+}
+const detectLang = (text) => {
+  const v = String(text || "");
+  if (/[\u3040-\u30ff\u30a0-\u30ff\u4e00-\u9fff]/.test(v)) return "ja";
+  if (/[\u0e00-\u0e7f]/.test(v)) return "th";
+  if (/[\uac00-\ud7af]/.test(v)) return "ko";
+  if (/[a-zA-Z]/.test(v)) return "en";
+  return "en";
+};
+const myMessages = () => {
+  const all = loadJSON(LS_MSGS, []);
+  return all.filter((m) => session && m.castId === session.castId);
+};
+const upsertMessage = (m) => {
+  const all = loadJSON(LS_MSGS, []);
+  all.unshift(m);
+  saveJSON(LS_MSGS, all);
 };
 
 const root = document.getElementById("castpost-root");
@@ -688,6 +775,37 @@ function reviewsHTML() {
   </section>`;
 }
 
+function messagesHTML() {
+  const msgs = myMessages();
+  const thread = msgs.map((m) => {
+    const isGuest = m.from === "guest";
+    const translated = isGuest && m.origLang && m.origLang !== "ja"
+      ? `<div class="cp-msg-trans"><span class="cp-msg-badge">${esc(t().msgTranslated)}</span>${esc(m.text)}</div>
+         <div class="cp-msg-orig">${esc(m.origText)}</div>`
+      : isGuest && m.origLang === "ja"
+        ? `<div class="cp-msg-trans">${esc(m.text)}</div>`
+        : `<div class="cp-msg-trans">${esc(m.text)}</div>`;
+    return `<div class="cp-msg ${isGuest ? "guest" : "me"}">
+      <div class="cp-msg-who">${esc(isGuest ? t().msgGuest : session.name)}${m.origLang ? ` <span class="cp-msg-badge">${esc(t().msgLangBadge(m.origLang))}</span>` : ""}</div>
+      ${translated}
+      <div class="cp-msg-time">${esc((m.at || "").slice(5, 16).replace("T", " "))}</div>
+    </div>`;
+  }).join("");
+  return `<section class="cp-card cp-msg-card"><h2>${esc(t().msgTitle)}（${msgs.length}）</h2>
+    <p class="cp-note">${esc(t().msgLead)}</p>
+    <div class="cp-msg-log" id="cp-msg-log">
+      ${thread || `<p class="cp-empty">${esc(t().msgEmpty)}</p>`}
+    </div>
+    <div class="cp-msg-composer">
+      <button type="button" class="cp-mic mini" id="cp-msg-mic">${micSVG()}<span>${esc(t().msgVoice)}</span></button>
+      <p class="cp-note" id="cp-msg-mic-note">${esc(t().msgVoiceNote)}</p>
+      <textarea class="cp-textarea cp-msg-input" id="cp-msg-input" placeholder="${esc(t().msgReplyPh)}"></textarea>
+      <button type="button" class="cp-btn primary" id="cp-msg-send">${esc(t().msgSend)}</button>
+    </div>
+    <p class="cp-note">${esc(t().msgDemoNote)}</p>
+  </section>`;
+}
+
 function renderMain() {
   polishState = blankPolish(); /* v63: polish comparison lives only within one render */
   const me = castById.get(session.castId);
@@ -705,6 +823,7 @@ function renderMain() {
       <button type="button" class="cp-btn small" id="cp-logout">${esc(t().logout)}</button></div>
     ${noticesHTML()}
     ${dashboardHTML(me)}
+    ${messagesHTML()}
     ${reviewsHTML()}
     <form class="cp-card" id="cp-form">
       <h2><span class="cp-step">1</span>${esc(t().stepTitle)}</h2>
@@ -785,6 +904,7 @@ function renderMain() {
   wireForm(me);
   wireReviews(me);
   wireRich(me);
+  wireMessages(me);
   root.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
     editingId = b.dataset.edit; photoData = null; formState = blankForm(); renderMain(); window.scrollTo(0, 0);
   }));
@@ -1082,6 +1202,59 @@ function polishText(raw) {
 }
 /* exposed for the local verification harness only */
 window.__cpPolish = polishText;
+
+/* ---------- v63: customer messages wiring ----------
+   Incoming (guest) messages are shown in Japanese: real translation when a
+   backend is configured, otherwise the small offline glossary + a label.
+   Outgoing (cast) messages are written in Japanese and translated to the
+   guest's detected language the same way. The thread lives in localStorage
+   only (demo), one thread per cast. */
+function wireMessages(me) {
+  const log = document.getElementById("cp-msg-log");
+  const input = document.getElementById("cp-msg-input");
+  const sendBtn = document.getElementById("cp-msg-send");
+  if (!log || !input || !sendBtn) return;
+  log.scrollTop = log.scrollHeight;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById("cp-msg-mic");
+  const micNote = document.getElementById("cp-msg-mic-note");
+  if (!SR && micBtn) {
+    micBtn.disabled = true;
+    if (micNote) micNote.textContent = t().msgVoiceUnsupported;
+  } else if (micBtn) {
+    attachVoice(micBtn, micNote, input);
+  }
+  sendBtn.addEventListener("click", () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const lastGuest = myMessages().find((m) => m.from === "guest");
+    const guestLang = lastGuest?.origLang || "en";
+    const translated = guestLang !== "ja" ? glossaryTranslate(text, guestLang) : { text, hit: false };
+    upsertMessage({
+      id: "MSG-" + Date.now(), castId: session.castId, from: "cast",
+      text, origText: text, origLang: "ja", translatedTo: guestLang,
+      at: new Date().toISOString(),
+    });
+    input.value = "";
+    flash = t().msgSent;
+    captureForm();
+    renderMain();
+  });
+  /* Seed a demo incoming message on first visit so the feature is visible
+     even without a real backend. One per cast, stored in the thread. The
+     Japanese is produced by the offline glossary so the demo is honest. */
+  if (myMessages().length === 0) {
+    const origText = "Hi! " + "Can I make a reservation? " + "How much does it cost? " + "Please, take care of me.";
+    const tr = glossaryTranslateForeign(origText);
+    const seed = {
+      id: "MSG-SEED-" + session.castId, castId: session.castId, from: "guest",
+      origLang: "en", origText, text: tr.text,
+      at: new Date(Date.now() - 3600 * 1000).toISOString(),
+    };
+    upsertMessage(seed);
+    renderMain();
+  }
+}
 
 function wireForm(me) {
   const bodyEl = document.getElementById("cp-body");

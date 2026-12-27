@@ -6,6 +6,7 @@ import { castCard, isAvailableNow, sortCastEntries, sortControl } from "./direct
 import { shopCourseGachaSection } from "./course-gacha.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
+import { shopContactRows } from "./contact.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -289,8 +290,20 @@ function shopHead(entry, context) {
         data-shop="${escape(entry.id)}" aria-pressed="${kept}">${kept ? "✓ " : "☆ "}${escape(t(kept ? "keptShop" : "keepShop"))}</button>
       <a class="button button--light" href="${escape(url("account", { tab: "shops" }))}" data-route>${escape(accountText(lang)("myShops"))}</a>
     </div>
+    ${shopContactRow(entry, context)}
     ${shopNotices(entry, context, 3)}
   </section>`;
+}
+
+/* v59: shop chat-contact row (WhatsApp / Telegram). Data comes from
+   shops.json (shop.whatsapp / shop.telegram); nothing is shown when
+   neither is published. */
+function shopContactRow(entry, context) {
+  const rows = shopContactRows(entry, context);
+  if (!rows) return "";
+  return `<div class="shop-head-contact">${rows}
+    <a class="button button--light contact-shop-all" href="${escape(context.url("contact", { shop: entry.id }))}" data-route>${context.t("contactTitle")}</a>
+  </div>`;
 }
 
 /* v36: the shop trail now goes through the shared breadcrumb component

@@ -1,5 +1,10 @@
 import { avatar, breadcrumbs, dateLabel, escape, homeSegment, icon, pageTitle, personName, shopBracket } from "./components.js";
+import { aiStatusText } from "./ai.js";
 import { japanTime, shiftForDate } from "./schedule.js";
+
+/* v59: auto-translate + AI auto-reply. `ui.ai` holds { pending, busy }
+   while the async work runs; nothing auto-posts until the user confirms
+   the draft (aiConfirm) or skips it (aiDismiss). */
 
 function messageText(message, t) {
   if (message.notice) return t("demoWelcome");
@@ -124,6 +129,7 @@ export function messagesPage(context) {
       <ol class="chat-log" aria-label="${escape(t("conversation", { name }))}" aria-live="polite">
         ${rows || `<li class="chat-date"><span>${t("startChat")}</span></li>`}
       </ol>
+      <p class="chat-ai-status" role="status">${aiStatusText(t)}</p>
       <form data-form="message" class="chat-composer">
         <button type="button" class="chat-tool" data-action="chatPlaceholder" aria-label="${t("sticker")}">☺</button>
         <button type="button" class="chat-tool" data-action="chatPlaceholder" aria-label="${t("photo")}">${icon("photo")}</button>
@@ -131,9 +137,35 @@ export function messagesPage(context) {
         <textarea name="text" id="message-input" rows="2" maxlength="500" required placeholder="${t("messageInput")}"></textarea>
         <button class="button button--primary" type="submit">${t("send")}</button>
       </form>
+      ${aiPanel(context)}
       <p class="chat-notice" aria-live="polite" hidden></p>
     </section>
   </main>`;
+}
+
+/* v59: the AI panel shows up while a translate / auto-reply is pending
+   or in-flight. It never auto-posts; the user confirms. */
+function aiPanel(context) {
+  const { t, member, ui, wallet } = context;
+  const ai = ui?.ai;
+  if (!member || !ai || (!ai.pending && !ai.busy)) return "";
+  const history = wallet.conversations[member.id] ?? [];
+  const last = history.at(-1);
+  if (!last || !last.text) return "";
+  const draft = ai.pending?.draft ?? "";
+  const intent = ai.pending?.intent ?? "";
+  return `<section class="panel ai-panel" aria-live="polite">
+    <div class="ai-row"><strong>${ai.busy ? t("aiWorking") : t("aiDraft")}</strong>
+      ${ai.pending?.translated ? `<span class="badge ai-badge">${t("aiTranslateNote")}</span>` : ""}
+      ${intent === "booking" ? `<span class="badge ai-badge ai-badge--booking">${t("aiBookingBadge")}</span>` : ""}
+    </div>
+    <p class="ai-draft">${escape(draft || (ai.busy ? "…" : ""))}</p>
+    ${!ai.busy && ai.pending ? `<div class="button-row ai-actions">
+      <button class="button button--primary" type="button" data-action="aiConfirm">${t("aiSend")}</button>
+      <button class="button button--light" type="button" data-action="aiRegenerate">${t("aiRetry")}</button>
+      <button class="button button--light" type="button" data-action="aiDismiss">${t("aiSkip")}</button>
+    </div>` : ""}
+  </section>`;
 }
 
 export async function markThreadRead({ cast, wallet, transact, render }) {
@@ -145,16 +177,72 @@ export async function markThreadRead({ cast, wallet, transact, render }) {
   if (route.get("view") === "messages" && route.get("cast") === cast && document.activeElement?.id !== "message-input") render();
 }
 
-export function chatAction(action, { t }) {
-  if (action !== "chatPlaceholder") return;
-  const notice = document.querySelector(".chat-notice");
-  if (notice) {
-    notice.hidden = false;
-    notice.textContent = t("comingSoon");
+export function chatAction(action, context) {
+  const { t, member, ui, wallet, transact, render } = context;
+  if (action === "chatPlaceholder") {
+    const notice = document.querySelector(".chat-notice");
+    if (notice) {
+      notice.hidden = false;
+      notice.textContent = t("comingSoon");
+    }
+    return true;
   }
+  /* v59: AI auto-reply draft controls. The draft is never auto-posted;
+     the user confirms (aiConfirm), regenerates (aiRegenerate) or skips. */
+  if (action === "aiConfirm") {
+    const draft = ui?.ai?.pending?.draft;
+    if (!draft || !member) return true;
+    const sentAt = Date.now();
+    transact((state) => {
+      state.conversations[member.id] ??= [];
+      state.conversations[member.id].push({ text: draft, sentAt, readAt: sentAt + 1, reply: true, ai: true });
+    }).then(() => {
+      ui.ai = { pending: null, busy: false };
+      render("#message-input");
+    });
+    return true;
+  }
+  if (action === "aiRegenerate") {
+    if (!member || ui?.ai?.busy) return true;
+    ui.ai = { ...(ui.ai || {}), busy: true, pending: null };
+    render();
+    const history = wallet.conversations[member.id] ?? [];
+    runAiAuto(member, history, t, context).then((result) => {
+      ui.ai = { pending: result && { draft: result.draft, intent: result.intent, translated: result.translated }, busy: false };
+      render("#message-input");
+    }).catch(() => {
+      ui.ai = { pending: null, busy: false };
+      render();
+    });
+    return true;
+  }
+  if (action === "aiDismiss") {
+    ui.ai = { pending: null, busy: false };
+    render("#message-input");
+    return true;
+  }
+  return false;
 }
 
-export async function chatSubmit(form, { member, area, url, go, transact, render }) {
+/* v59: run the auto-reply pipeline (translate + intent + canned reply)
+   for the latest incoming message in a thread. Returns { draft, intent,
+   translated, demo } or null. */
+export async function runAiAuto(member, history, t, context) {
+  const last = history?.at(-1);
+  if (!last?.text) return null;
+  const { aiReply, aiTranslate } = await import("./ai.js");
+  const lang = context?.lang ?? "en";
+  let translated = false;
+  if (lang !== "ja") {
+    const tr = await aiTranslate(last.text, "ja");
+    if (tr.demo === false && tr.text) translated = true;
+  }
+  const reply = await aiReply({ cast: member.id, lang, history, autoBooking: true });
+  return { draft: reply.text, intent: reply.intent, demo: reply.demo, translated };
+}
+
+export async function chatSubmit(form, context) {
+  const { member, area, url, go, transact, render, ui, t, wallet } = context;
   if (form.dataset.form === "messageSearch") {
     go(url("messages", { area, query: new FormData(form).get("query").trim() }), "#message-search");
     return;
@@ -166,8 +254,23 @@ export async function chatSubmit(form, { member, area, url, go, transact, render
   await transact((state) => {
     const sentAt = Date.now();
     state.conversations[member.id] ??= [];
-    state.conversations[member.id].push({ text, sentAt, readAt: sentAt + 1 }, { reply: true, sentAt: sentAt + 1 });
+    state.conversations[member.id].push({ text, sentAt, readAt: sentAt + 1 });
   });
   const route = new URLSearchParams(location.search);
-  if (route.get("view") === "messages" && route.get("cast") === member.id) render("#message-input");
+  const inThread = route.get("view") === "messages" && route.get("cast") === member.id;
+  if (inThread) render("#message-input");
+  /* v59: after the guest sends, run the auto-reply pipeline. The reply is
+     staged as a draft (never auto-posted); the user confirms it. */
+  if (inThread && ui) {
+    ui.ai = { pending: null, busy: true };
+    render();
+    const history = wallet.conversations[member.id] ?? [];
+    runAiAuto(member, history, t, context).then((result) => {
+      ui.ai = { pending: result && { draft: result.draft, intent: result.intent, translated: result.translated }, busy: false };
+      render("#message-input");
+    }).catch(() => {
+      ui.ai = { pending: null, busy: false };
+      render();
+    });
+  }
 }

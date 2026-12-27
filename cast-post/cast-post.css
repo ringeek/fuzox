@@ -194,3 +194,27 @@ body {
   border: 2px solid var(--cp-line); border-radius: 10px; background: #fff; padding: 0;
 }
 .cp-emoji:active { background: var(--cp-bg); border-color: var(--cp-pink); }
+/* v63: customer messages (auto-translate both ways, demo) */
+.cp-msg-card { border-color: #e8def8; }
+.cp-msg-log {
+  max-height: 320px; overflow-y: auto; padding: 10px;
+  background: #faf7fc; border-radius: 12px; margin: 10px 0;
+}
+.cp-msg { margin: 10px 0; }
+.cp-msg-who { font-size: 13px; font-weight: 800; color: var(--cp-muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cp-msg-guest .cp-msg-trans, .cp-msg.me .cp-msg-trans {
+  background: #fff; border: 1.5px solid var(--cp-line); border-radius: 14px;
+  padding: 10px 12px; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.cp-msg.me .cp-msg-trans { border-color: #f4c6de; background: #fff5fa; }
+.cp-msg-orig {
+  font-size: 13px; color: var(--cp-muted); margin-top: 4px; font-style: italic;
+  border-left: 3px solid var(--cp-line); padding-left: 8px;
+}
+.cp-msg-badge {
+  font-size: 11px; font-weight: 800; background: #e8def8; color: #5e35b1;
+  border-radius: 999px; padding: 1px 8px;
+}
+.cp-msg-time { font-size: 11px; color: var(--cp-muted); margin-top: 3px; text-align: right; }
+.cp-msg-composer { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.cp-msg-input { min-height: 90px; }
