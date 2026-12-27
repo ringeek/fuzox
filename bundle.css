@@ -4357,3 +4357,31 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   font-size: .9rem;
   background: linear-gradient(transparent, rgba(10, 4, 16, .75));
 }
+
+/* ===== v58.css ===== */
+/* v58: bottom nav fixed-footer consolidation.
+   The mobile bottom nav's fixed positioning was declared in styles.css,
+   while feed.css later in the bundle re-declared .mobile-nav with no
+   media query. Equal specificity + later order also defeated the
+   (min-width: 880px) opt-out in styles.css: on PC the mobile nav was
+   rendered as a fixed bottom bar and --nav-space stayed at 63px.
+   Re-assert the small-screen fixed footer and the PC opt-out at the end
+   of the cascade. Stacking: header and its menu stay on top (z-index
+   60, v38); the nav sits above sticky bars (shop tabs z-index 40) and
+   the shop fixed CTA bar stacks directly above the nav. */
+@media (max-width: 879.98px) {
+  .mobile-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .fixed-cta { bottom: var(--nav-space); }
+}
+
+@media (min-width: 880px) {
+  :root { --nav-space: 0px; }
+  .mobile-nav { display: none; }
+}
