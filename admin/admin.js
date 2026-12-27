@@ -41,6 +41,7 @@ const LS_SHOP = "fuzox.admin.shopOverrides.v1";
 const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
 const LS_CASTPOST = "fuzox.castPost.v1"; /* v60: cast-post page entries */
+const LS_CAST_REPLIES = "fuzox.castPost.replies.v1"; /* v61: cast-post thank-you replies, keyed "shopId:reviewIndex" */
 const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
 const LS_API = "fuzox.admin.apiLink.v1";
 const LS_ORDER = "fuzox.admin.castOrder.v1";
@@ -356,6 +357,16 @@ function saveReviewAdmin(shopId, data) {
 function addedReviews(shopId) {
   return loadJSON(LS_REVIEW_ADD, []).filter((r) => r.shopId === shopId);
 }
+/* v61: 本人用ページ（cast-post）で本人が書いた「ありがとう返信」。
+   キーは "shopId:実データindex" で、実データの口コミにだけ紐づく。 */
+function castRepliesAll() { return loadJSON(LS_CAST_REPLIES, {}); }
+function castReplyFor(shopId, idx) { return castRepliesAll()[shopId + ":" + idx] || null; }
+function castRepliesForShop(shopId) {
+  return Object.entries(castRepliesAll())
+    .filter(([, v]) => v && v.shopId === shopId)
+    .map(([key, v]) => ({ key, index: v.idx, castId: v.castId || "", author: v.author || "", text: v.text || "", at: v.at || "" }))
+    .sort((a, b) => a.index - b.index);
+}
 function saveAddedReviews(shopId, list) {
   const rest = loadJSON(LS_REVIEW_ADD, []).filter((r) => r.shopId !== shopId);
   saveJSON(LS_REVIEW_ADD, [...list, ...rest]);
@@ -373,7 +384,7 @@ function managedReviews(shopId) {
     const key = String(idx);
     if (adm.deleted[key]) return;
     const st = adm.states[key] || {};
-    out.push({ key, added: false, idx, reviewer: r.reviewer || "", reviewerAge: r.reviewerAge || "", date: r.date || "", usage: r.usage || "", score: r.score, title: r.title || "", body: r.body || "", castName: r.castName || "", castId: r.castId || r.cast || "", status: st.status || "approved", reply: st.reply || null });
+    out.push({ key, added: false, idx, reviewer: r.reviewer || "", reviewerAge: r.reviewerAge || "", date: r.date || "", usage: r.usage || "", score: r.score, title: r.title || "", body: r.body || "", castName: r.castName || "", castId: r.castId || r.cast || "", status: st.status || "approved", reply: st.reply || null, castReply: castReplyFor(shopId, idx) });
   });
   return out;
 }
@@ -447,17 +458,18 @@ function buildPublishExport(shop) {
   const hidden = allCasts(shop.id).filter((c) => castHidden(c)).map((c) => c.id);
   const blog = blogPosts(shop.id).map((p) => ({ id: p.id, title: p.title, body: p.body, image: p.image ? "(アップロード画像)" : "", date: (p.updatedAt || p.createdAt || "").slice(0, 10), status: p.status }));
   const news = newsPosts(shop.id).map((p) => ({ id: p.id, date: (p.startAt || p.createdAt || "").slice(0, 10), title: p.title, body: p.body, pin: !!p.pin, startAt: p.startAt || "", endAt: p.endAt || "", status: p.status }));
+  const castReplies = castRepliesForShop(shop.id);
   return {
     format: "fuzox-publish-changes/v1",
     generated_at: new Date().toISOString(),
     shop: { id: shop.id, name: ja(shop.name, shop.id) },
-    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。",
-    reviews: { deleted, states, added: addedReviews(shop.id) },
+    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。reviews.castReplies は reviews.json の該当店舗 items の index 位置の口コミへ、本人返信（reply とは別に castReply: {text, author, at}）として反映してください。公開側の口コミ返信表示（v39 の reply 表示の仕組み）で本人の返信として表示される前提です。",
+    reviews: { deleted, states, added: addedReviews(shop.id), castReplies },
     casts: { added, hidden },
     limited: { shopEnabled: limitedShopEnabled(shop), castOptIn: allCasts(shop.id).filter((c) => limitedCastOptIn(c)).map((c) => c.id) },
     blog: { published: blog.filter((p) => p.status === "published"), drafts: blog.filter((p) => p.status !== "published") },
     news,
-    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, addedCasts: added.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
+    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, castReplies: castReplies.length, addedCasts: added.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
   };
 }
 function downloadPublishExport(shop) {
@@ -1279,11 +1291,13 @@ function viewReviews(el, cur) {
         <strong>${esc(r.title || "（タイトルなし）")}</strong>
         <span class="badge ${stClass}">${stLabel}</span>
         ${r.reply ? `<span class="badge ok">返信済み</span>` : ""}
+        ${r.castReply ? `<span class="badge ok">本人返信</span>` : ""}
         ${r.added ? `<span class="badge gray">手動登録</span>` : ""}
       </div>
       <div class="meta">${esc(r.reviewer || "")}${r.reviewerAge ? "（" + esc(r.reviewerAge) + "）" : ""} ・ ${esc(r.date || "")}${r.usage ? " ・ " + esc(r.usage) : ""}${castNameOf(r) ? " ・ 対象：" + esc(castNameOf(r)) : ""}</div>
       <p style="margin:6px 0 0">${esc(r.body || "")}</p>
       ${r.reply ? `<div class="reply-box"><span class="badge">店舗からの返信</span><p>${esc(r.reply.text)}</p><span class="hint">${esc((r.reply.at || "").slice(0, 10))}</span></div>` : ""}
+      ${r.castReply ? `<div class="reply-box"><span class="badge">本人返信（${esc(r.castReply.author || "")}）</span><p>${esc(r.castReply.text)}</p><span class="hint">${esc((r.castReply.at || "").slice(0, 10))} ・ 本人用ページから（同一ブラウザ内の疑似連携）</span></div>` : ""}
       <div class="rev-actions">
         <button type="button" class="btn sub small" data-reply="${esc(r.key)}">${r.reply ? "返信を編集" : "返信する"}</button>
         ${r.reply ? `<button type="button" class="btn sub small" data-replydel="${esc(r.key)}">返信を削除</button>` : ""}

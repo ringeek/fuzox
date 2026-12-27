@@ -96,3 +96,50 @@ body {
 .cp-post-actions { display: flex; gap: 10px; margin-top: 10px; }
 .cp-post-actions .cp-btn { margin-top: 0; }
 .cp-empty { color: var(--cp-muted); }
+
+/* ---------- v61: dashboard / reviews / post settings ---------- */
+.cp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cp-stat {
+  background: var(--cp-bg); border: 2px solid var(--cp-line); border-radius: 14px;
+  padding: 12px 10px; text-align: center;
+}
+.cp-stat-num { font-size: 26px; font-weight: 800; color: var(--cp-pink-dark); line-height: 1.2; }
+.cp-stat-label { font-size: 14px; color: var(--cp-muted); font-weight: 700; }
+.cp-review { border-top: 2px solid var(--cp-line); padding: 14px 0 6px; }
+.cp-review:first-of-type { border-top: none; padding-top: 2px; }
+.cp-review-head { display: flex; align-items: center; gap: 8px; }
+.cp-score { color: #b8860b; font-weight: 800; white-space: nowrap; }
+.cp-review-title { flex: 1; min-width: 0; }
+.cp-heart {
+  margin-left: auto; flex: none; width: 52px; height: 52px; border-radius: 999px;
+  border: 2px solid var(--cp-line); background: #fff; color: #c9a7ba;
+  font-size: 26px; line-height: 1; cursor: pointer;
+}
+.cp-heart.on { color: var(--cp-pink); border-color: var(--cp-pink); background: #fdeef6; }
+.cp-review-meta { color: var(--cp-muted); font-size: 14px; margin-top: 2px; }
+.cp-review-body { margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word; }
+.cp-reply-box {
+  background: #fdeef6; border: 2px solid var(--cp-line); border-radius: 12px;
+  padding: 10px 12px; margin: 0 0 10px;
+}
+.cp-reply-box p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.cp-reply-editor { margin-top: 4px; }
+.cp-tpls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.cp-tpl {
+  border: 2px solid var(--cp-pink); color: var(--cp-pink-dark); background: #fff;
+  border-radius: 999px; padding: 10px 16px; font-size: 15px; font-weight: 700;
+  cursor: pointer; min-height: 48px;
+}
+.cp-mic.mini { min-height: 60px; font-size: 17px; border-radius: 14px; margin-bottom: 4px; }
+.cp-mic.mini svg { width: 26px; height: 26px; }
+.cp-badge.sched { background: #e8def8; color: #5e35b1; }
+.cp-badge.followers { background: #e0f2f1; color: #00695c; }
+.cp-check { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; min-height: 48px; cursor: pointer; }
+.cp-check input { width: 26px; height: 26px; accent-color: var(--cp-pink); flex: none; }
+.cp-vis-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.cp-radio {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 150px;
+  border: 2px solid var(--cp-line); border-radius: 12px; padding: 12px 14px;
+  font-weight: 700; cursor: pointer; min-height: 56px;
+}
+.cp-radio input { width: 24px; height: 24px; accent-color: var(--cp-pink); flex: none; }
