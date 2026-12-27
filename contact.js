@@ -52,7 +52,14 @@ function shopTelLink(shop, t) {
 
 export function shopContactRows(shop, context) {
   const { lang, t } = context;
-  return [shopWhatsAppLink(shop, lang), shopTelegramLink(shop, lang), shopTelLink(shop, t)].filter(Boolean).join("");
+  const kakao = String(shop.kakao ?? "").trim();
+  const kakaoLink = kakao
+    ? `<a class="contact-row contact-row--kakao" href="https://kakaokn.com/${escape(kakao)}" target="_blank" rel="noopener">
+      <span class="contact-glyph" aria-hidden="true">K</span>
+      <span class="contact-copy"><strong>KakaoTalk</strong><small>${t("contactKakao")}</small></span>
+    </a>`
+    : "";
+  return [shopWhatsAppLink(shop, lang), shopTelegramLink(shop, lang), kakaoLink, shopTelLink(shop, t)].filter(Boolean).join("");
 }
 
 /* The contact view. When the shop param is present, its own contact rows

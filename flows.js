@@ -231,6 +231,25 @@ function detail(context) {
           <button class="button button--light" type="button" data-action="detailShare">${t("share")}</button>
           ${buttonLink(url("gacha", { cast: member.id }), t("gachaStock", { count: stockFor(member, wallet) }), "dark")}
         </div>
+        ${(() => {
+          /* v64: foreign-guest booking channels (WhatsApp / Telegram /
+             KakaoTalk / LINE) shown above the Book & Message CTA.
+             Data from the cast's shop (shops.json). Shown only when at
+             least one channel is published. */
+          const { shops } = context;
+          const shop = shops?.find(({ id }) => id === member.shopId);
+          if (!shop) return "";
+          const wa = String(shop.whatsapp ?? "").replace(/[^0-9]/g, "");
+          const tg = String(shop.telegram ?? "").replace(/^@/, "").trim();
+          const kakao = String(shop.kakao ?? "").trim();
+          const line = String(shop.line ?? "").trim();
+          const links = [];
+          if (wa) links.push(`<a class="button button--light sns-book" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="${t("contactWhatsapp")}">${t("contactWhatsapp")}</a>`);
+          if (tg) links.push(`<a class="button button--light sns-book" href="https://t.me/${escape(tg)}" target="_blank" rel="noopener" aria-label="${t("contactTelegram")}">${t("contactTelegram")}</a>`);
+          if (kakao) links.push(`<a class="button button--light sns-book" href="https://kakaokn.com/${escape(kakao)}" target="_blank" rel="noopener" aria-label="KakaoTalk">KakaoTalk</a>`);
+          if (line) links.push(`<a class="button button--light sns-book" href="https://lin.ee/${escape(line)}" target="_blank" rel="noopener" aria-label="LINE">LINE</a>`);
+          return links.length ? `<div class="sns-book-row">${links.join("")}</div>` : "";
+        })()}
         ${profile(member, context)}
         ${member.qa?.length ? `<section class="panel cast-qa"><h2>${t("castQa")}</h2><dl>
           ${member.qa.map((item) => `<div><dt>${escape(trField(item, "q", lang))}</dt><dd>${escape(trField(item, "a", lang))}</dd></div>`).join("")}

@@ -1359,7 +1359,9 @@
    "ko": "※표시 가격은 세금 포함입니다. ※각 코스에 1,000엔분의 옵션 요금이 포함됩니다."
   },
   "whatsapp": "819012345001",
-  "telegram": "aiconnect"
+  "telegram": "aiconnect",
+  "kakao": "aiconnect-jp",
+  "line": ""
  },
  {
   "id": "osaka-aiconnect-umeda",
@@ -2359,7 +2361,9 @@
    "ko": "※교통 상황, 차량 상황에 따라 시간에 차이가 생길 수 있습니다. ※여성에 따라 자택, 호텔 대응, 배달 가능 여부가 다릅니다. ※파견 장소, 드라이버 운행 상황에 따라 별도 교통비(변동)가 발생할 수 있습니다."
   },
   "whatsapp": "819012345002",
-  "telegram": "aiconnect-umeda"
+  "telegram": "aiconnect-umeda",
+  "kakao": "aiconnect-umeda-jp",
+  "line": ""
  },
  {
   "id": "osaka-casabianca",
@@ -3189,6 +3193,8 @@
    }
   },
   "whatsapp": "819012345003",
-  "telegram": "casabianca"
+  "telegram": "casabianca",
+  "kakao": "casabianca-jp",
+  "line": ""
  }
 ]

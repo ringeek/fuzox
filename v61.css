@@ -30,6 +30,7 @@
 .contact-row--whatsapp .contact-glyph { background: #25d366; }
 .contact-row--telegram .contact-glyph { background: #229ed9; }
 .contact-row--tel .contact-glyph { background: var(--pink-ink, #d14b8f); }
+.contact-row--kakao .contact-glyph { background: #fae117; color: #3c1e1e; }
 .contact-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .contact-copy strong { font-size: .95rem; }
 .contact-copy small { font-size: .78rem; opacity: .7; }
@@ -104,3 +105,17 @@
   gap: 8px;
 }
 .ai-actions .button { font-size: .82rem; padding: 8px 12px; }
+
+/* v64: SNS booking buttons above the Book & Message CTA on cast detail */
+.sns-book-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+.sns-book-row .sns-book {
+  font-size: .8rem;
+  padding: 8px 12px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
