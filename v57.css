@@ -1,0 +1,59 @@
+/* FUZOX v57 — members-only (locked) section on cast detail pages.
+   Rendered only when the shop master switch and the cast member's own
+   opt-in are both on. Signed-out: photos are heavily blurred behind a
+   lock badge and the whole block links to the sign-in gate. */
+
+.cast-limited .thumbnail-grid .photo--square { aspect-ratio: 1 / 1; }
+
+.limited-lock {
+  position: relative;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #17101f;
+}
+.limited-lock-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.limited-lock-photo { display: block; aspect-ratio: 1 / 1; overflow: hidden; }
+.limited-lock-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: blur(18px) saturate(1.1);
+  transform: scale(1.15);
+}
+.limited-lock-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(16, 8, 24, .82);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  white-space: nowrap;
+}
+.limited-lock-svg { flex: none; }
+.limited-lock-cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 26px 12px 10px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: .9rem;
+  background: linear-gradient(transparent, rgba(10, 4, 16, .75));
+}

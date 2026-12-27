@@ -69,6 +69,13 @@ function readAuth() {
   return null;
 }
 
+/* v57: lightweight signed-in check for member-gated UI (e.g. the
+   members-only section on cast pages). Same local session as the
+   my-page gate; nothing is sent anywhere. */
+export function isSignedIn() {
+  return readAuth() !== null;
+}
+
 function writeAuth(session) {
   try {
     if (session) localStorage.setItem(authKey, JSON.stringify(session));

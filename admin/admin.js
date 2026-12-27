@@ -67,6 +67,8 @@ const LS_NEWS = "fuzox.admin.newsPosts.v1";
 const SS_DEEPLINK = "fuzox.admin.deepLink.v1";
 const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
+const LS_LIMITED = "fuzox.admin.limited.v1";
+const LS_USERFLAGS = "fuzox.support.userFlags.v1";
 const SS_SESSION = "fuzox.admin.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
@@ -81,6 +83,53 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const ja = (obj, fallback = "") => (obj && (obj.ja || obj.en)) || fallback;
 const loadJSON = (key, fallback) => { try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } };
 const saveJSON = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+
+/* ---------- v57: 会員限定コンテンツの設定 ----------
+   店舗マスタースイッチとキャスト本人の参加可否は、このブラウザ内
+   （localStorage）に保存する。公開サイトへの反映は従来どおり
+   「公開反映用エクスポート」のJSONを公開データへ適用した時点で行われる。
+   参加可否はキャスト本人の意向で決めるもので、店が一律にONにはできない。 */
+function limitedStore() { const v = loadJSON(LS_LIMITED, {}); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+function saveLimitedStore(store) { saveJSON(LS_LIMITED, store); }
+function limitedShopEnabled(shop) {
+  const s = limitedStore()[shop.id];
+  return s && typeof s.enabled === "boolean" ? s.enabled : !!shop.limitedEnabled;
+}
+function limitedCastOptIn(cast) {
+  const all = limitedStore();
+  for (const shopId of Object.keys(all)) {
+    const m = all[shopId] && all[shopId].castOptIn;
+    if (m && typeof m[cast.id] === "boolean") return m[cast.id];
+  }
+  return !!cast.limitedOptIn;
+}
+function setLimitedShopEnabled(shopId, enabled) {
+  const all = limitedStore();
+  all[shopId] = { ...(all[shopId] || {}), enabled };
+  saveLimitedStore(all);
+}
+function setLimitedCastOptIn(shopId, castId, optIn) {
+  const all = limitedStore();
+  const cur = all[shopId] || {};
+  cur.castOptIn = { ...(cur.castOptIn || {}), [castId]: optIn };
+  all[shopId] = cur;
+  saveLimitedStore(all);
+}
+
+/* ---------- v57: 悪質ユーザーの共有フラグ（運営コンソールと共有キー） ----------
+   運営が受理したフラグは fuzox.support.userFlags.v1 に入り、同じブラウザの
+   店舗側台帳にも警告バッジとして出る（同一ブラウザ内の疑似連携）。 */
+function userFlags() { const v = loadJSON(LS_USERFLAGS, []); return Array.isArray(v) ? v : []; }
+function userFlagFor(name) {
+  const key = String(name || "").trim();
+  if (!key) return null;
+  return userFlags().find((f) => String(f.userName || "").trim() === key) || null;
+}
+function userFlagBadge(name) {
+  const f = userFlagFor(name);
+  if (!f) return "";
+  return ` <span class="badge ng" title="運営フラグ：${esc(f.reason || "")}${f.comment ? "／" + esc(f.comment) : ""}">⚠ 運営フラグ</span>`;
+}
 const yen = (n) => (Number.isFinite(Number(n)) ? "¥" + Number(n).toLocaleString("ja-JP") : "—");
 const todayKey = () => DAY_KEYS[new Date().getDay()];
 
@@ -401,9 +450,10 @@ function buildPublishExport(shop) {
     format: "fuzox-publish-changes/v1",
     generated_at: new Date().toISOString(),
     shop: { id: shop.id, name: ja(shop.name, shop.id) },
-    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。",
+    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。",
     reviews: { deleted, states, added: addedReviews(shop.id) },
     casts: { added, hidden },
+    limited: { shopEnabled: limitedShopEnabled(shop), castOptIn: allCasts(shop.id).filter((c) => limitedCastOptIn(c)).map((c) => c.id) },
     blog: { published: blog.filter((p) => p.status === "published"), drafts: blog.filter((p) => p.status !== "published") },
     news,
     counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, addedCasts: added.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
@@ -858,7 +908,7 @@ function viewShop(el, cur) {
 function viewCastInfo(el, cur) {
   const tab = tabOf("casts", "list");
   el.innerHTML = `<h2>キャスト情報</h2>
-  ${tabsHTML("casts", [["list", "掲載一覧"], ["hidden", "非掲載一覧"], ["add", "キャスト追加"], ["picks", "おすすめ設定"], ["op", "OP管理"]], tab)}
+  ${tabsHTML("casts", [["list", "掲載一覧"], ["hidden", "非掲載一覧"], ["add", "キャスト追加"], ["picks", "おすすめ設定"], ["op", "OP管理"], ["limited", "会員限定"]], tab)}
   <div id="cast-body"></div>`;
   wireTabs(el, renderApp);
   const body = document.getElementById("cast-body");
@@ -866,6 +916,7 @@ function viewCastInfo(el, cur) {
   else if (tab === "add") viewCastAdd(body, cur);
   else if (tab === "picks") viewPicks(body, cur);
   else if (tab === "op") viewCastOp(body, cur);
+  else if (tab === "limited") viewCastLimited(body, cur);
   else castsList(body, cur, "list");
 }
 function viewCastAdd(el, cur) {
@@ -1012,6 +1063,29 @@ function viewCastOp(el, cur) {
   }));
 }
 
+/* v57: 会員限定コンテンツのキャスト別参加設定。
+   参加するかどうかはキャスト本人の意向で決めるもので、店が一律にONには
+   できない。本人の希望を確認したうえで、1人ずつ切り替える運用とする。 */
+function viewCastLimited(el, cur) {
+  const shop = cur.base;
+  const casts = orderedCasts(shop.id, allCasts(shop.id));
+  const enabled = limitedShopEnabled(shop);
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">会員限定コンテンツ（キャスト別の参加設定）</h3>
+    <p class="notice" style="margin:0 0 10px"><strong>参加はキャスト本人の意向で決まります。</strong>本人が嫌がる場合は必ずOFFのままにしてください。<strong>店が一律にONにすることはできません</strong>（本人の希望を確認してから、1人ずつ切り替えてください）。</p>
+    <p class="hint" style="margin:0 0 10px">店舗マスタースイッチは現在 <strong>${enabled ? "ON" : "OFF"}</strong> です（「設定 ＞ 予約・料金設定 ＞ 会員限定コンテンツ」で変更）。スイッチがOFFの間は、ここで参加ONにしても公開側には表示されません。この設定はこのブラウザ内（localStorage）に保存され、<strong>公開サイトへの反映は「公開反映用エクスポート」のJSONを公開データへ適用した時点</strong>で行われます。</p>
+    <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>本人の参加</th></tr></thead><tbody>
+    ${casts.map((c) => `<tr>
+      <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}</span></span></span></td>
+      <td><label class="switch"><input type="checkbox" data-limited="${esc(c.id)}" ${limitedCastOptIn(c) ? "checked" : ""}><span class="track"></span></label></td>
+    </tr>`).join("")}
+    </tbody></table></div>
+  </div>`;
+  el.querySelectorAll("[data-limited]").forEach((input) => input.addEventListener("change", () => {
+    setLimitedCastOptIn(shop.id, input.dataset.limited, input.checked);
+  }));
+}
+
 function castsList(el, cur, mode) {
   const shopId = cur.base.id;
   const all = orderedCasts(shopId, allCasts(shopId));
@@ -1067,6 +1141,14 @@ function viewDiary(el, cur) {
       <div class="field"><label>写真ファイル名（任意）</label><input name="photo" placeholder="例：D-001.jpg（assets/diary 内の既存ファイル）"></div>
       <div class="field wide"><label>タイトル</label><input name="title" required placeholder="タイトルを入力"></div>
       <div class="field wide"><label>本文</label><textarea name="body" required placeholder="本文を入力"></textarea></div>
+      <div class="field wide"><label>投稿の支援（スタッフ代行・音声入力）</label>
+        <div class="st-row">
+          <button class="btn sub small" type="button" id="diary-voice">音声入力</button>
+          <button class="btn sub small" type="button" id="diary-draft">下書き補助（テンプレート挿入）</button>
+          <span class="hint" id="diary-voice-note"></span>
+        </div>
+        <p class="hint">音声入力はブラウザの音声認識（Web Speech API）で話した内容を本文に書き起こします。下書き補助は定型の骨組みを本文に挿入します。どちらも<strong>自動投稿はされません</strong>。内容を確認・編集してから「投稿する」を押してください（スタッフが代行入力した場合も、本人の確認を取ってから投稿してください）。</p>
+      </div>
     </div>
     <button class="btn" type="submit">投稿する</button><span class="saved-flash" id="diary-saved"></span>
     <p class="hint" style="color:var(--adm-muted);font-size:12px">投稿はこのブラウザ内（localStorage）に保存され、下の一覧に表示されます。公開サイトの日記には反映されません。</p>
@@ -1102,6 +1184,50 @@ function viewDiary(el, cur) {
     saveJSON(LS_DIARY, all);
     document.getElementById("diary-saved").textContent = "投稿しました（管理画面内）";
     setTimeout(() => renderApp(), 600);
+  });
+  /* v57: 音声入力（Web Speech API）。話した内容を本文へ流し込むだけの
+     投稿支援で、自動投稿はしない。非対応ブラウザでは無効化して明示する。 */
+  const voiceBtn = document.getElementById("diary-voice");
+  const voiceNote = document.getElementById("diary-voice-note");
+  const bodyField = el.querySelector('textarea[name="body"]');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    voiceBtn.disabled = true;
+    voiceNote.textContent = "このブラウザは音声入力（Web Speech API）に未対応のため、音声入力は使えません。";
+  } else {
+    let recog = null;
+    voiceBtn.addEventListener("click", () => {
+      if (recog) { recog.stop(); return; }
+      recog = new SR();
+      recog.lang = "ja-JP";
+      recog.interimResults = false;
+      recog.continuous = false;
+      voiceBtn.textContent = "音声入力中…（停止）";
+      voiceNote.textContent = "聞き取り中です。話し終わったら自動で本文に入ります。";
+      recog.addEventListener("result", (ev) => {
+        const text = [...ev.results].map((r) => r[0] && r[0].transcript).filter(Boolean).join("");
+        if (text) bodyField.value = (bodyField.value ? bodyField.value.replace(/\s*$/, "") + "\n" : "") + text;
+      });
+      recog.addEventListener("error", (ev) => {
+        voiceNote.textContent = "音声入力でエラーが発生しました（" + String(ev.error || "unknown") + "）。";
+      });
+      recog.addEventListener("end", () => {
+        recog = null;
+        voiceBtn.textContent = "音声入力";
+        if (voiceNote.textContent.startsWith("聞き取り中")) voiceNote.textContent = "書き起こしました。内容を確認・編集してから投稿してください。";
+      });
+      try { recog.start(); } catch { recog = null; voiceBtn.textContent = "音声入力"; }
+    });
+  }
+  /* v57: 下書き補助。既存日記の文体に沿った定型の骨組みを本文へ挿入する
+     だけの支援で、自動投稿はしない。 */
+  document.getElementById("diary-draft").addEventListener("click", () => {
+    const sel = el.querySelector('select[name="castId"]');
+    const cast = casts.find((c) => c.id === sel.value);
+    const name = cast ? ja(cast.name, "") : "";
+    const tpl = `こんにちは、${name}です♡\n今日も元気に出勤しています！\n来てくれたお兄さん、ありがとうございました♡\n（ここに今日の出来事や感想を書いてください）\n次回の出勤で会えるのを楽しみにしています♡`;
+    bodyField.value = bodyField.value ? bodyField.value.replace(/\s*$/, "") + "\n\n" + tpl : tpl;
+    bodyField.focus();
   });
 }
 
@@ -1806,12 +1932,12 @@ function ledgerList(el, cur) {
   let bookings = mergedBookings(shop.id).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   if (state.ledgerCast) bookings = bookings.filter((b) => b.castId === state.ledgerCast);
   el.innerHTML = `<div class="panel">
-    <p class="hint" style="margin:0 0 10px">サイト予約（このブラウザで予約された分）と、手動受付（新規受付で登録した分）を合わせた一覧です。手動受付分は状態変更・削除ができます。${state.ledgerCast ? "現在は1名のキャストで絞り込んでいます。" : ""}</p>
+    <p class="hint" style="margin:0 0 10px">サイト予約（このブラウザで予約された分）と、手動受付（新規受付で登録した分）を合わせた一覧です。手動受付分は状態変更・削除ができます。${state.ledgerCast ? "現在は1名のキャストで絞り込んでいます。" : ""}運営が受理した悪質ユーザーフラグがあるお客様には、名前の横に「⚠ 運営フラグ」バッジが付きます（運営コンソールと同一ブラウザ内の疑似連携です）。</p>
     ${bookings.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>日時</th><th>キャスト</th><th>お客様</th><th>種別</th><th>経路</th><th>料金</th><th>状態</th><th>区分</th><th></th></tr></thead><tbody>
     ${bookings.map((b) => { const c = casts.find((x) => x.id === b.castId); return `<tr>
       <td>${esc(b.date)} ${esc(b.time || "")}</td>
       <td>${esc(c ? ja(c.name, c.id) : b.castId)}</td>
-      <td>${esc(b.customerName || "—")}</td>
+      <td>${esc(b.customerName || "—")}${userFlagBadge(b.customerName)}</td>
       <td>${esc(b.kind || "—")}</td>
       <td>${esc(b.route || "—")}</td>
       <td>${b.price ? yen(b.price) : "—"}</td>
@@ -1847,12 +1973,12 @@ function viewCustomers(el, cur) {
   const selKey = state.tab.custSel || "";
   const sel = customers.find((c) => customerKey(c) === selKey);
   el.innerHTML = `<h2>顧客台帳</h2>
-  <p class="notice">店舗が受付時に登録したお客様情報の台帳です（このブラウザ内に保存）。公開サイトの会員情報とは連携していません。</p>
+  <p class="notice">店舗が受付時に登録したお客様情報の台帳です（このブラウザ内に保存）。公開サイトの会員情報とは連携していません。運営が受理した悪質ユーザーフラグがあるお客様には、名前の横に「⚠ 運営フラグ」バッジが付きます（運営コンソールと同一ブラウザ内の疑似連携です）。</p>
   <div class="cust-layout">
     <div class="panel">
       <h3 style="margin-top:0">お客様一覧（${customers.length}名）</h3>
       ${customers.length ? customers.map((c) => `<button type="button" class="cust-item ${customerKey(c) === selKey ? "active" : ""}" data-cust="${esc(customerKey(c))}">
-        <strong>${esc(c.name || "（名称未登録）")}</strong>
+        <strong>${esc(c.name || "（名称未登録）")}</strong>${userFlagBadge(c.name)}
         <span class="badge ${c.kind === "NG" ? "ng" : c.kind === "優良" ? "ok" : "gray"}">${esc(c.kind || "普通")}</span>
         <span class="hint">${esc(c.phone || "")} ／ 来店 ${c.visits || 0} 回</span>
       </button>`).join("") : `<p class="empty">まだ登録がありません。下のフォームから新規登録できます。</p>`}
@@ -1871,7 +1997,7 @@ function viewCustomers(el, cur) {
     <div class="panel">
       <h3 style="margin-top:0">お客様詳細</h3>
       ${sel ? `<dl class="kv">
-        <dt>お名前</dt><dd>${esc(sel.name || "—")}</dd>
+        <dt>お名前</dt><dd>${esc(sel.name || "—")}${userFlagBadge(sel.name)}</dd>
         <dt>電話番号</dt><dd>${esc(sel.phone || "—")}</dd>
         <dt>会員番号</dt><dd>${esc(sel.memberNo || "—")}</dd>
         <dt>種別</dt><dd>${esc(sel.kind || "普通")}</dd>
@@ -2747,7 +2873,7 @@ function viewSettings(el, cur) {
   const tab = tabOf("feeset", "fees");
   el.innerHTML = `<h2>予約・料金設定</h2>
   <p class="notice">設定の保存先は<strong>このブラウザ内（localStorage）のみ</strong>です。公開サイトの料金・店舗情報は変更されません（初期値は公開データ）。<br>※ 権限（スタッフ／リーダー／オーナー）によるメニューの切り分けは、この端末の画面表示上の疑似制御です。実運用では別途アカウント管理が必要です。文字サイズはサイドバー下部の「文字サイズ」からいつでも変更できます。</p>
-  ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["pw", "マネージャパスワード"]], tab)}
+  ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["limited", "会員限定コンテンツ"], ["pw", "マネージャパスワード"]], tab)}
   <div id="feeset-body"></div>`;
   wireTabs(el, renderApp);
   const body = document.getElementById("feeset-body");
@@ -2828,6 +2954,20 @@ function viewSettings(el, cur) {
       now.notify = { newBooking: !!fd.get("newBooking"), cancel: !!fd.get("cancel"), review: !!fd.get("review") };
       saveFeeSettings(shop.id, now);
       document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else if (tab === "limited") {
+    const enabled = limitedShopEnabled(shop);
+    const casts = allCasts(shop.id);
+    const optInCount = casts.filter((c) => limitedCastOptIn(c)).length;
+    body.innerHTML = `<div class="panel">
+      <h3 style="margin-top:0">会員限定コンテンツ（店舗マスタースイッチ）</h3>
+      <p class="notice" style="margin:0 0 10px">会員限定コンテンツは、<strong>このスイッチがONで、かつキャスト本人が参加を希望した（オプトインした）場合だけ</strong>、そのキャストの個別ページに「会員限定」セクションが表示されます。ブランド方針などで店舗として行わない場合は、ここをOFFのままにしてください（初期状態はOFFです）。</p>
+      <p><label class="switch"><input type="checkbox" id="limited-master" ${enabled ? "checked" : ""}><span class="track"></span></label> 会員限定コンテンツを有効にする（現在：<strong>${enabled ? "ON" : "OFF"}</strong>）</p>
+      <p class="hint">参加中のキャスト：${optInCount} 名 ／ 在籍 ${casts.length} 名（1人ずつの参加設定は「キャスト情報 ＞ 会員限定」タブで行います）。<br>この設定はこのブラウザ内（localStorage）に保存されます。<strong>公開サイトへの反映は、「公開反映用エクスポート」（設定＞API連携設定）のJSONを公開データへ適用した時点</strong>で行われます。</p>
+    </div>`;
+    document.getElementById("limited-master").addEventListener("change", (e) => {
+      setLimitedShopEnabled(shop.id, e.target.checked);
+      renderApp();
     });
   } else {
     body.innerHTML = `<form class="panel" id="fs-form">

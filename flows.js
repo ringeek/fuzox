@@ -1,5 +1,5 @@
-import { adminCastLinks, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
-import { followButton } from "./account.js";
+import { adminCastLinks, assetURL, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
+import { followButton, isSignedIn } from "./account.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
 import { localLabel } from "./shops.js";
@@ -173,6 +173,41 @@ function detailShopInfo(context) {
   </section>`;
 }
 
+/* v57: members-only (locked) section. Shown ONLY when the shop's
+   master switch (shops.json limitedEnabled) is on AND the cast member
+   herself opted in (cast.json limitedOptIn). For everyone else the
+   section does not exist at all. Photos are the cast's existing diary
+   and profile photos — no new material. Signed-out visitors see the
+   photos heavily blurred behind a lock label; tapping the section
+   leads to the sign-in gate (the account view renders the login gate
+   while signed out). Signed-in members see the photos normally. */
+function limitedSection(context) {
+  const { member, shops, diary, t, lang, url } = context;
+  const shop = memberShop(member, shops);
+  if (!shop?.limitedEnabled || !member.limitedOptIn) return "";
+  const diaryPhotos = (diary ?? [])
+    .filter((post) => post.castId === member.id && /^D-\d+\.jpg$/.test(post.photo ?? ""))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((post) => assetURL(`assets/diary/${post.photo}`));
+  const profilePhotos = member.media.photos.filter(photoSource).map((src) => photoSource(src));
+  const photos = [...new Set([...diaryPhotos, ...profilePhotos])].slice(0, 6);
+  if (!photos.length) return "";
+  const name = personName(member, lang);
+  if (isSignedIn()) {
+    return `<section class="panel cast-limited"><h2>${t("limitedTitle")}</h2>
+      <p class="shop-prose muted">${t("limitedNote")}</p>
+      <ul class="thumbnail-grid">${photos.map((src) => `<li><div class="photo photo--square"><img class="photo-image" src="${escape(src)}" alt="${escape(t("photoAlt", { name }))}" loading="lazy"></div></li>`).join("")}</ul>
+    </section>`;
+  }
+  return `<section class="panel cast-limited cast-limited--locked"><h2>${t("limitedTitle")}</h2>
+    <a class="limited-lock" href="${escape(url("account"))}" data-route aria-label="${t("limitedLoginCta")}">
+      <span class="limited-lock-photos" aria-hidden="true">${photos.map((src) => `<span class="limited-lock-photo"><img src="${escape(src)}" alt="" loading="lazy"></span>`).join("")}</span>
+      <span class="limited-lock-badge"><svg class="limited-lock-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2.25 2.25 0 0 1 1.5 3.95V19a1.5 1.5 0 0 1-3 0v-1.05A2.25 2.25 0 0 1 12 14z"/></svg><span>${t("limitedTitle")}</span></span>
+      <span class="limited-lock-cta">${t("limitedLoginCta")}</span>
+    </a>
+  </section>`;
+}
+
 function detail(context) {
   const { t, day, member, lang, wallet, url } = context;
   if (!member) return missingCast(context);
@@ -210,6 +245,7 @@ function detail(context) {
         ${posts.length ? `<section class="panel"><h2>${t("posts")}</h2><ul class="thumbnail-grid">
           ${posts.map((post) => `<li>${photo({ src: post.thumbnail, label: t(post.type), shape: "square" })}</li>`).join("")}
         </ul></section>` : ""}
+        ${limitedSection(context)}
         ${diaryPosts.length ? `<section class="panel cast-diary"><h2>${t("diaryTitle")}</h2>${diaryFeed(diaryPosts, context, "h3")}</section>` : ""}
         ${castReviews(context)}
       </div>

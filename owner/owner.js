@@ -15,6 +15,7 @@ const LS_HIDDEN_REVIEWS = "fuzox.owner.hiddenReviews.v1";
 const LS_SHORTS = "fuzox.owner.shortsMemo.v1";
 const LS_REPORTS = "fuzox.support.reports.v1";
 const LS_THREADS = "fuzox.support.threads.v1";
+const LS_USERFLAGS = "fuzox.support.userFlags.v1";
 const SS_SESSION = "fuzox.owner.session";
 const WALLET_KEY = "fuzox.wallet.v1";
 const FEATURED_DEFAULT = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
@@ -132,6 +133,8 @@ const NAV = [
   ["bookings", "予約管理"],
   ["content", "コンテンツ管理"],
   ["inbox", "通報・相談"],
+  ["userflags", "ユーザーフラグ"],
+  ["options", "オプションプラン"],
 ];
 function renderApp() {
   root.innerHTML = `<div class="own-shell">
@@ -153,7 +156,7 @@ function renderApp() {
   root.querySelectorAll("nav button[data-view]").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; renderApp(); }));
   document.getElementById("logout-btn").addEventListener("click", () => { sessionStorage.removeItem(SS_SESSION); state.operator = ""; renderLogin(); });
   const content = document.getElementById("owner-content");
-  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent, inbox: viewInbox }[state.view] || viewDashboard)(content);
+  ({ dashboard: viewDashboard, shops: viewShops, casts: viewCasts, reviews: viewReviews, diary: viewDiary, bookings: viewBookings, content: viewContent, inbox: viewInbox, userflags: viewUserFlags, options: viewOptionPlans }[state.view] || viewDashboard)(content);
 }
 
 /* ---------- 運営ダッシュボード ---------- */
@@ -565,6 +568,116 @@ function viewInbox(el) {
     saveThreads(all);
     renderApp();
   });
+}
+
+/* ---------- v57: 悪質ユーザーの共有フラグ ----------
+   店舗からの違反通報（fuzox.support.reports.v1）と連動し、運営が受理した
+   対象ユーザーへ警告フラグを付ける。フラグは共有キー
+   fuzox.support.userFlags.v1 に保存され、同一ブラウザ内の店舗側管理画面
+   （予約台帳・顧客台帳）で名前の横に警告バッジとして表示される疑似連携。
+   理由の選択とコメントは必須（BAD評価方式）。 */
+const FLAG_REASONS = ["イタズラ", "横暴な態度", "無断キャンセル", "その他"];
+function loadUserFlags() { const v = loadJSON(LS_USERFLAGS, []); return Array.isArray(v) ? v : []; }
+function saveUserFlags(list) { saveJSON(LS_USERFLAGS, list); }
+
+function viewUserFlags(el) {
+  const reports = loadReports();
+  const flags = loadUserFlags();
+  el.innerHTML = `<h2>ユーザーフラグ（悪質ユーザー共有）</h2>
+  <p class="notice">店舗からの違反通報をもとに、運営が受理したユーザーへ警告フラグを付けます。フラグは<strong>このブラウザ内（localStorage）の共有キー</strong>に保存され、同じブラウザの店舗側管理画面（予約台帳・顧客台帳）で対象ユーザーの名前の横に警告バッジとして表示されます（同一ブラウザ内の疑似連携で、実サーバー連携は未実装です）。</p>
+  <h3>フラグを付ける</h3>
+  <div class="panel">
+    <form id="flag-form">
+      <div class="toolbar">
+        <div class="field"><label>対象ユーザー名（必須）</label><input name="userName" id="flag-name" required placeholder="台帳・予約に表示される名前"></div>
+        <div class="field"><label>連携する通報（任意）</label><select name="reportId" id="flag-report">
+          <option value="">（連携しない）</option>
+          ${reports.map((r) => `<option value="${esc(r.id)}">${esc(fmtDateTime(r.createdAt))}／${esc(shopName(r.shopId))}／${esc(REPORT_TYPE_LABELS[r.type] || r.type)}／${esc(r.reason || "")}${r.targetLabel ? "／対象：" + esc(r.targetLabel) : ""}</option>`).join("")}
+        </select></div>
+        <div class="field"><label>理由（必須）</label><select name="reason" required>
+          ${FLAG_REASONS.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join("")}
+        </select></div>
+      </div>
+      <div class="field"><label>コメント（必須）</label><textarea name="comment" id="flag-comment" rows="2" required placeholder="フラグを付ける根拠（具体的な内容）を記入してください"></textarea></div>
+      <button class="btn" type="submit">受理してフラグを付ける</button>
+      <span class="saved-flash" id="flag-flash"></span>
+    </form>
+  </div>
+  <h3>通報から取り込む</h3>
+  <div class="panel">
+  ${reports.length ? reports.map((r) => `<div class="review-item">
+      <span class="badge ${r.status === "対応済み" ? "gray" : ""}">${esc(r.status || "受付済み")}</span>
+      <strong>${esc(REPORT_TYPE_LABELS[r.type] || r.type)}／${esc(r.reason || "")}</strong>
+      <div class="meta">${esc(shopName(r.shopId))} ・ ${esc(fmtDateTime(r.createdAt))}${r.targetLabel ? " ・ 対象：" + esc(r.targetLabel) : ""}</div>
+      <p>${esc(r.detail || "")}</p>
+      <button class="btn ghost small" type="button" data-flag-from="${esc(r.id)}">この通報でフラグ登録</button>
+    </div>`).join("") : `<p class="empty">まだ通報はありません。店舗側管理画面の「違反通報」から送信されると、ここに表示されます。</p>`}
+  </div>
+  <h3>フラグ一覧（全 ${flags.length} 件）</h3>
+  <div class="panel">
+  ${flags.length ? flags.map((f) => `<div class="review-item">
+      <span class="badge warn">⚠ フラグ</span> <strong>${esc(f.userName)}</strong>
+      <div class="meta">${esc(f.reason || "")} ・ ${esc(fmtDateTime(f.createdAt))}${f.reportId ? " ・ 通報連携あり" : ""}</div>
+      <p>${esc(f.comment || "")}</p>
+      <button class="btn ghost small" type="button" data-flag-del="${esc(f.id)}">フラグを解除</button>
+    </div>`).join("") : `<p class="empty">フラグはまだありません。</p>`}
+  </div>`;
+  el.querySelectorAll("[data-flag-from]").forEach((b) => b.addEventListener("click", () => {
+    const r = reports.find((x) => x.id === b.dataset.flagFrom);
+    if (!r) return;
+    document.getElementById("flag-report").value = r.id;
+    const nameInput = document.getElementById("flag-name");
+    if (r.targetLabel && !nameInput.value) nameInput.value = r.targetLabel;
+    nameInput.focus();
+    document.getElementById("flag-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  document.getElementById("flag-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const userName = String(fd.get("userName") || "").trim();
+    const reason = String(fd.get("reason") || "");
+    const comment = String(fd.get("comment") || "").trim();
+    if (!userName || !reason || !comment) {
+      document.getElementById("flag-flash").textContent = "ユーザー名・理由・コメントは必須です。";
+      return;
+    }
+    const all = loadUserFlags();
+    all.unshift({ id: "UF-" + Date.now(), userName, reason, comment, reportId: String(fd.get("reportId") || ""), createdAt: new Date().toISOString(), by: state.operator || "" });
+    saveUserFlags(all);
+    /* 受理した通報は「対応済み」に寄せる */
+    const reportId = String(fd.get("reportId") || "");
+    if (reportId) {
+      const reps = loadReports();
+      const item = reps.find((r) => r.id === reportId);
+      if (item) { item.status = "対応済み"; saveReports(reps); }
+    }
+    renderApp();
+  });
+  el.querySelectorAll("[data-flag-del]").forEach((b) => b.addEventListener("click", () => {
+    saveUserFlags(loadUserFlags().filter((f) => f.id !== b.dataset.flagDel));
+    renderApp();
+  }));
+}
+
+/* ---------- v57: オプションプラン（枠組みのみ・モック） ----------
+   店舗が買える有料オプション枠のカタログ。価格はいずれも参考価格
+   （競合実績）で、FUZOX の価格は未定。購入・課金の実処理は行わない。 */
+const OPTION_PLANS = [
+  { name: "限定コンテンツ枠", desc: "会員限定（鍵つき）コンテンツを出せる枠です。店舗のマスタースイッチとキャスト本人の参加（オプトイン）がそろった場合にだけ表示されます。", price: 44000, unit: "／人" },
+  { name: "写真2列表示（ダブルオプション）", desc: "写真の表示を2列レイアウトにする表示オプションです。", price: 55000, unit: "" },
+];
+function viewOptionPlans(el) {
+  el.innerHTML = `<h2>オプションプラン</h2>
+  <p class="notice">店舗向け有料オプション枠のカタログです。表示価格はいずれも<strong>参考価格（競合実績）</strong>で、<strong>FUZOX の価格は未定</strong>です。この画面は枠組みの確認用モックで、購入・課金の実処理は行いません。</p>
+  <div class="opt-grid">
+  ${OPTION_PLANS.map((p) => `<div class="panel opt-card">
+      <h3 style="margin-top:0">${esc(p.name)}</h3>
+      <p class="opt-price">${yen(p.price)}<span class="opt-unit">${esc(p.unit)}</span></p>
+      <p><span class="badge warn">参考価格（競合実績）</span> <span class="badge gray">FUZOX価格は未定</span></p>
+      <p class="hint">${esc(p.desc)}</p>
+      <button class="btn ghost" type="button" disabled>申込（準備中）</button>
+    </div>`).join("")}
+  </div>`;
 }
 
 /* ---------- 起動 ---------- */

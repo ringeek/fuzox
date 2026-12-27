@@ -163,3 +163,9 @@ table.list tr:last-child td { border-bottom: none; }
 .chat-sys .chat-time { text-align: left; }
 .chat-form { display: flex; gap: 10px; padding-top: 12px; align-items: flex-end; }
 .chat-form textarea { flex: 1; padding: 9px 11px; border: 1px solid var(--own-line-strong); border-radius: 8px; resize: vertical; }
+
+/* v57: オプションプラン */
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.opt-card .opt-price { font-size: 26px; font-weight: 800; margin: 6px 0; }
+.opt-card .opt-unit { font-size: 14px; font-weight: 600; color: var(--own-muted); }
+.badge.ng { background: #fbe3e3; color: #a12626; }
