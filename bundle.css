@@ -4536,6 +4536,36 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   min-width: 0;
   flex: 0 1 auto;
 }
+/* Round logo buttons (WhatsApp / Telegram / KakaoTalk / LINE) */
+.sns-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  text-decoration: none;
+  transition: transform .15s ease;
+}
+.sns-logo:active { transform: scale(.92); }
+.sns-logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.sns-logo-icon svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+.sns-logo-whatsapp { background: #25d366; color: #fff; }
+.sns-logo-telegram { background: #229ed9; color: #fff; }
+.sns-logo-kakao { background: #fae117; color: #3c1e1e; }
+.sns-logo-line { background: #06c755; color: #fff; }
 
 /* ===== v62.css ===== */
 /* v59: show the bottom nav as an always-on fixed footer on PC too.
