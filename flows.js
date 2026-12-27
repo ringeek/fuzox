@@ -1,5 +1,6 @@
 import { adminCastLinks, assetURL, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
 import { followButton, isSignedIn } from "./account.js";
+import { shareLink } from "./social.js";
 import { diaryFeed } from "./diary.js";
 import { areaLabel, optionLabel, tagLabel, trField } from "./i18n.js";
 import { localLabel } from "./shops.js";
@@ -227,6 +228,7 @@ function detail(context) {
         <div class="detail-meta"><span>${t(member.area)}</span>${rating(member, context)}${shopBracket(member, context)}</div>
         <div class="button-row">
           <button class="button button--light" type="button" data-action="favorite" aria-pressed="${saved}">${t(saved ? "saved" : "save")}</button>
+          <button class="button button--light" type="button" data-action="detailShare">${t("share")}</button>
           ${buttonLink(url("gacha", { cast: member.id }), t("gachaStock", { count: stockFor(member, wallet) }), "dark")}
         </div>
         ${profile(member, context)}
@@ -398,7 +400,7 @@ export function flowSubmit(form, context) {
 }
 
 export async function flowAction(action, control, context) {
-  const { ui, member, transact, render, t } = context;
+  const { ui, member, transact, render, t, url, lang } = context;
   if (action === "slide" && member) {
     ui.slide = Number(control.dataset.index);
     render(`[data-action="slide"][data-index="${ui.slide}"]`);
@@ -408,6 +410,16 @@ export async function flowAction(action, control, context) {
         ? state.favorites.filter((id) => id !== member.id) : [...state.favorites, member.id];
     });
     render('[data-action="favorite"]');
+  } else if (action === "detailShare" && member) {
+    /* v60: share this cast's own page (personal page). Uses the shared
+       shareLink helper (Web Share API, then clipboard); on copy the
+       button label briefly flips to the existing linkCopied string. */
+    const shareURL = new URL(url("detail", { cast: member.id }), location.href).href;
+    await shareLink(shareURL, personName(member, lang), () => {
+      const label = control.textContent;
+      control.textContent = t("linkCopied");
+      setTimeout(() => { if (control.isConnected) control.textContent = label; }, 2000);
+    });
   } else if (action === "purchase") {
     const pack = pointPacks.find(({ points }) => points === Number(control.dataset.pack));
     const method = ui.pointMethod;

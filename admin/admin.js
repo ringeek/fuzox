@@ -40,6 +40,7 @@ const ASSETS = "../assets/";
 const LS_SHOP = "fuzox.admin.shopOverrides.v1";
 const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
+const LS_CASTPOST = "fuzox.castPost.v1"; /* v60: cast-post page entries */
 const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
 const LS_API = "fuzox.admin.apiLink.v1";
 const LS_ORDER = "fuzox.admin.castOrder.v1";
@@ -1133,6 +1134,9 @@ function castsList(el, cur, mode) {
 function viewDiary(el, cur) {
   const casts = allCasts(cur.base.id);
   const diary = shopDiary(cur.base.id);
+  /* v60: entries the cast members posted themselves from the cast-post
+     page (same browser only, pseudo-linkage). */
+  const castPosts = loadJSON(LS_CASTPOST, []).filter((d) => d.shopId === cur.base.id);
   el.innerHTML = `<h2>写メ日記</h2>
   <form class="panel" id="diary-form">
     <h3 style="margin-top:0">新規投稿（管理画面内のみ・未公開）</h3>
@@ -1153,13 +1157,23 @@ function viewDiary(el, cur) {
     <button class="btn" type="submit">投稿する</button><span class="saved-flash" id="diary-saved"></span>
     <p class="hint" style="color:var(--adm-muted);font-size:12px">投稿はこのブラウザ内（localStorage）に保存され、下の一覧に表示されます。公開サイトの日記には反映されません。</p>
   </form>
-  <div class="panel"><h3 style="margin-top:0">日記一覧（全 ${diary.all.length} 件）</h3>
+  <div class="panel"><h3 style="margin-top:0">キャスト本人用の投稿ページ</h3>
+    <p class="hint" style="margin:0 0 8px">本人がスマホから音声入力で写メ日記を投稿できる専用ページです（疑似ログイン式・未公開）。本人にこのURLを渡してください。本人が<strong>このブラウザ</strong>で投稿した分は、下の一覧に「本人投稿」として表示されます（同一ブラウザ内の疑似連携）。公開サイトへの反映は従来どおりエクスポート経由の手作業適用が前提です。</p>
+    <a class="btn sub small" href="../cast-post/" target="_blank" rel="noopener">本人用投稿ページを開く</a>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">日記一覧（全 ${diary.all.length + castPosts.length} 件）</h3>
   <div class="st-row" style="margin-bottom:8px"><button class="btn sub small" type="button" id="diary-del">チェックした管理画面投稿を削除</button><span class="hint">公開データの日記は削除できません。管理画面から投稿した分のみ削除できます。</span></div>
+  ${castPosts.map((d) => `<div class="review-item">
+      <span class="badge">${d.status === "posted" ? "本人投稿（未公開）" : "本人投稿・下書き"}</span> <strong>${esc(d.title || "")}</strong>
+      <div class="meta">${esc(d.author || "")} ・ ${esc(d.date || "")}</div>
+      ${d.photo ? `<img src="${esc(d.photo)}" alt="" style="max-width:180px;border-radius:8px;margin-top:6px">` : ""}
+      <p style="margin:6px 0 0">${esc(String(d.body || "").slice(0, 160))}${String(d.body || "").length > 160 ? "…" : ""}</p>
+    </div>`).join("")}
   ${diary.all.length ? diary.all.slice(0, 50).map((d) => `<div class="review-item">
       ${d.adminPosted ? `<label style="margin-right:6px"><input type="checkbox" data-diarydel="${esc(d.id)}"></label><span class="badge">管理画面から投稿（未公開）</span> ` : ""}<strong>${esc(d.title || "")}</strong>
       <div class="meta">${esc(d.author || "")} ・ ${esc(d.date || "")}</div>
       <p style="margin:6px 0 0">${esc(String(d.body || "").slice(0, 160))}${String(d.body || "").length > 160 ? "…" : ""}</p>
-    </div>`).join("") : `<p class="empty">日記はまだありません。</p>`}
+    </div>`).join("") : (castPosts.length ? "" : `<p class="empty">日記はまだありません。</p>`)}
   </div>`;
   document.getElementById("diary-del").addEventListener("click", () => {
     const ids = [...el.querySelectorAll("[data-diarydel]:checked")].map((x) => x.dataset.diarydel);
