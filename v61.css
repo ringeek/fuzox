@@ -2,7 +2,6 @@
 /* FUZOX v61 — shop chat-contact (WhatsApp/Telegram), AI auto-reply +
    auto-translate. New view: ?view=contact (registered in app.js). */
 .contact-row {
-.contact-row {
   display: flex;
   align-items: center;
   gap: 12px;
