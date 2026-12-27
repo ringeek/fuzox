@@ -178,3 +178,19 @@ body {
 .cp-translate .cp-row .cp-btn { margin-top: 0; }
 .cp-tr-result { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--cp-pink-dark); }
 .cp-tr-result:empty { margin-top: 0; }
+
+/* v63: diary polish row / before-after diff / emoji palette */
+.cp-polish-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.cp-polish-row .cp-btn { flex: 1 1 120px; margin-top: 0; }
+.cp-diff {
+  margin-top: 12px; border: 2px solid var(--cp-line); border-radius: 12px;
+  background: var(--cp-bg); padding: 6px 12px 12px;
+}
+.cp-diff[hidden] { display: none; }
+.cp-diff-text { white-space: pre-wrap; font-size: 15px; line-height: 1.7; margin: 2px 0 8px; }
+.cp-emoji-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cp-emoji {
+  width: 44px; height: 44px; font-size: 21px; line-height: 1; cursor: pointer;
+  border: 2px solid var(--cp-line); border-radius: 10px; background: #fff; padding: 0;
+}
+.cp-emoji:active { background: var(--cp-bg); border-color: var(--cp-pink); }

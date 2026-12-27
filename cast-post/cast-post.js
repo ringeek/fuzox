@@ -23,6 +23,13 @@
    multilingual thank-you replies: templates in 5 languages the
    reply can be written in as-is, plus a free-text translation slot
    that is explicitly unconnected (no real translation happens).
+   v63 adds: a rule-based diary polish ("整える") that runs entirely
+   on-device — filler-word removal, punctuation completion, gentle
+   paragraph breaks, and at most one mapped emoji per sentence —
+   with a before/after comparison and undo; an emoji palette that
+   inserts at the cursor; and an "AI polish" slot that is explicitly
+   unconnected (a real AI needs a backend, since an API key cannot
+   live on a public site). Polished text is never auto-posted.
    No customer messaging, no real sending or billing. */
 
 const LS_POSTS = "fuzox.castPost.v1";
@@ -84,6 +91,13 @@ const STR = {
     visLabel: "公開範囲", visPublic: "全体公開", visFollowers: "フォロー中のみ",
     badgeSched: (s) => `予約：${s}`, badgeFollowers: "フォロー中のみ",
     draftEn: "英語の型を入れる",
+    polish: "整える（文章をきれいに）", polishUndo: "元に戻す",
+    polishBefore: "整形前", polishAfter: "整形後",
+    polishDone: "整えました。確認して、直すところがあれば直してから投稿してください。",
+    polishNeed: "まず本文を入力してください（音声入力でもOKです）。",
+    emojiLabel: "絵文字",
+    aiPolish: "AIで整形",
+    aiUnconnected: "AI整形サービスは未接続です。実接続にはバックエンドが別途必要です（APIキーは公開サイトに置けないため）。上の「整える」は今すぐ使えます。",
     notices: "お知らせ", noticesEmpty: "新しいお知らせはありません。", markRead: "すべて既読",
     noticeReview: (title) => `新しい口コミが届きました：「${title}」`,
     noticeDiaryLike: (title) => `日記「${title}」にいいねがつきました`,
@@ -158,6 +172,13 @@ const STR = {
     visLabel: "Who can see it", visPublic: "Everyone", visFollowers: "Followers only",
     badgeSched: (s) => `Scheduled: ${s}`, badgeFollowers: "Followers only",
     draftEn: "Insert English template",
+    polish: "Polish (clean up the text)", polishUndo: "Undo",
+    polishBefore: "Before", polishAfter: "After",
+    polishDone: "Polished. Please check it and edit anything before posting.",
+    polishNeed: "Write the body text first (voice input works too).",
+    emojiLabel: "Emoji",
+    aiPolish: "Polish with AI",
+    aiUnconnected: "The AI polishing service is not connected yet. Connecting it needs a separate backend (an API key cannot be placed on a public site). The “Polish” button above works right now.",
     notices: "Notices", noticesEmpty: "No new notices.", markRead: "Mark all read",
     noticeReview: (title) => `New review arrived: "${title}"`,
     noticeDiaryLike: (title) => `Your diary "${title}" got a like`,
@@ -254,6 +275,9 @@ let profFlash = "";
 let wishFlash = "";
 let limFlash = "";
 const blankForm = () => ({ title: "", body: "", sched: false, schedAt: "", visibility: "public" });
+/* v63 state: polish backup / comparison + AI slot note (per render) */
+let polishState = { before: "", after: "", aiShown: false };
+const blankPolish = () => ({ before: "", after: "", aiShown: false });
 
 const nameOf = (c) => (c?.name && (c.name.ja || c.name.en)) || c?.id || "";
 const shopNameOf = (s) => (s?.name && (s.name.ja || s.name.en)) || s?.id || "";
@@ -665,6 +689,7 @@ function reviewsHTML() {
 }
 
 function renderMain() {
+  polishState = blankPolish(); /* v63: polish comparison lives only within one render */
   const me = castById.get(session.castId);
   const shop = shops.find((s) => s.id === session.shopId);
   syncNotices();
@@ -690,6 +715,21 @@ function renderMain() {
       <textarea class="cp-textarea" id="cp-body" placeholder="${esc(t().bodyPh)}" style="margin-top:12px">${esc(editing ? editing.body : formState.body)}</textarea>
       <button type="button" class="cp-btn" id="cp-draft">${esc(t().draftAssist)}</button>
       <button type="button" class="cp-btn" id="cp-draft-en">${esc(t().draftEn)}</button>
+      <div class="cp-polish-row">
+        <button type="button" class="cp-btn" id="cp-polish">${esc(t().polish)}</button>
+        <button type="button" class="cp-btn" id="cp-polish-undo" hidden>${esc(t().polishUndo)}</button>
+        <button type="button" class="cp-btn" id="cp-ai-polish">${esc(t().aiPolish)}</button>
+      </div>
+      <p class="cp-note" id="cp-polish-note"></p>
+      <div class="cp-diff" id="cp-polish-diff" hidden>
+        <p class="cp-label">${esc(t().polishBefore)}</p>
+        <p class="cp-diff-text" id="cp-diff-before"></p>
+        <p class="cp-label">${esc(t().polishAfter)}</p>
+        <p class="cp-diff-text" id="cp-diff-after"></p>
+      </div>
+      <div class="cp-tr-result" id="cp-ai-result">${polishState.aiShown ? esc(t().aiUnconnected) : ""}</div>
+      <p class="cp-label" style="margin-top:16px">${esc(t().emojiLabel)}</p>
+      <div class="cp-emoji-palette" id="cp-emoji-palette">${EMOJI_PALETTE.map((e) => `<button type="button" class="cp-emoji" data-emoji="${e}" aria-label="${e}">${e}</button>`).join("")}</div>
       <h2 style="margin-top:22px"><span class="cp-step">3</span>${esc(t().stepPhoto)}</h2>
       <label class="cp-btn" for="cp-photo" style="text-align:center">${esc(t().photoPick)}</label>
       <input type="file" id="cp-photo" accept="image/*" hidden>
@@ -739,6 +779,7 @@ function renderMain() {
     profileData = null; replyLang = "ja";
     profState = { catch: null, intro: null }; wishState = { date: "", wish: "work" };
     limState = { want: null }; trState = { src: "", lang: "en", shown: false };
+    polishState = blankPolish();
     renderLogin();
   });
   wireForm(me);
@@ -967,6 +1008,81 @@ function wireRich(me) {
   });
 }
 
+/* ---------- v63: rule-based diary polish ("整える") ----------
+   Runs entirely on-device: strips filler words (口癖) that speech
+   recognition leaves behind, completes sentence punctuation, adds a
+   line break every 3 sentences inside long paragraphs, and appends
+   at most one keyword-mapped emoji per sentence (skipped when the
+   sentence already carries an emoji / ♡ / ♪). The result is only
+   placed into the textarea — she reviews and edits before posting. */
+const POLISH_FILLERS = ["えーと", "えっと", "あのー", "そのー", "なんか", "うーん", "んーと"];
+const POLISH_EMOJI = [
+  [/ありがと/, "💖"],
+  [/嬉し|うれし/, "😊"],
+  [/楽し|たのし/, "🎵"],
+  [/おはよう/, "☀️"],
+  [/こんばんは/, "🌙"],
+  [/今日/, "🗓"],
+  [/明日/, "🌈"],
+  [/出勤/, "✨"],
+  [/終わ|おしまい/, "🌙"],
+  [/会(いた|える|え)/, "💕"],
+  [/大好き/, "💖"],
+  [/写真/, "📸"],
+  [/ご(飯|はん)|食べ/, "🍰"],
+  [/寒い/, "❄️"],
+  [/暑い/, "☀️"],
+  [/雨/, "☔"],
+  [/予約/, "📩"],
+  [/眠い|ねむい/, "💤"],
+];
+const EMOJI_PALETTE = ["♡", "💕", "✨", "🎵", "😊", "🥰", "📸", "🌸", "🌙", "☀️", "🍰", "❄️", "☔", "💤", "📩", "🌈"];
+const hasEmojiMark = (s) => /\p{Extended_Pictographic}/u.test(s) || /[♡♥♪]/.test(s);
+
+function stripFillers(s) {
+  const alt = POLISH_FILLERS.join("|");
+  let out = s;
+  /* filler at the start of the text / a line, with its trailing comma */
+  out = out.replace(new RegExp(`(^|\\n)[ \\t]*(?:${alt})[、,]?[ \\t]*`, "g"), "$1");
+  /* filler right after sentence punctuation */
+  out = out.replace(new RegExp(`([。！？!?])[ \\t]*(?:${alt})[、,]?[ \\t]*`, "g"), "$1");
+  /* filler right after a comma */
+  out = out.replace(new RegExp(`、[ \\t]*(?:${alt})[、,]?[ \\t]*`, "g"), "、");
+  return out;
+}
+
+function polishText(raw) {
+  let s = String(raw || "").replace(/\r\n?/g, "\n");
+  s = stripFillers(s);
+  s = s.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n");
+  const paras = s.split("\n").map((line) => line.trim()).filter((line) => line.length);
+  const out = paras.map((line) => {
+    const parts = line.match(/[^。！？!?\n]+[。！？!?]?/g) || [];
+    const sents = [];
+    for (const p of parts) {
+      let sent = p.trim().replace(/\s+/g, " ");
+      if (!sent) continue;
+      sent = sent.replace(/[、,]+$/, "。"); /* trailing comma -> full stop */
+      if (!/[。！？!?]$/.test(sent) && !hasEmojiMark(sent)) sent += "。";
+      if (!hasEmojiMark(sent)) {
+        for (const [re, em] of POLISH_EMOJI) {
+          if (re.test(sent)) { sent += em; break; } /* at most one per sentence */
+        }
+      }
+      sents.push(sent);
+    }
+    if (sents.length >= 4) {
+      const chunks = [];
+      for (let i = 0; i < sents.length; i += 3) chunks.push(sents.slice(i, i + 3).join(""));
+      return chunks.join("\n");
+    }
+    return sents.join("");
+  });
+  return out.join("\n");
+}
+/* exposed for the local verification harness only */
+window.__cpPolish = polishText;
+
 function wireForm(me) {
   const bodyEl = document.getElementById("cp-body");
   const titleEl = document.getElementById("cp-title-in");
@@ -995,6 +1111,58 @@ function wireForm(me) {
     bodyEl.value = bodyEl.value ? bodyEl.value.replace(/\s*$/, "") + "\n\n" + tpl : tpl;
     bodyEl.focus();
   });
+  /* v63: rule-based polish — fills the textarea + before/after
+     comparison in place (no re-render, so focus and scroll stay) */
+  const polishBtn = document.getElementById("cp-polish");
+  if (polishBtn) polishBtn.addEventListener("click", () => {
+    const note = document.getElementById("cp-polish-note");
+    const cur = bodyEl.value;
+    if (!cur.trim()) { if (note) note.textContent = t().polishNeed; bodyEl.focus(); return; }
+    const after = polishText(cur);
+    polishState.before = cur;
+    polishState.after = after;
+    bodyEl.value = after;
+    const diff = document.getElementById("cp-polish-diff");
+    if (diff) {
+      document.getElementById("cp-diff-before").textContent = cur;
+      document.getElementById("cp-diff-after").textContent = after;
+      diff.hidden = false;
+    }
+    const undo = document.getElementById("cp-polish-undo");
+    if (undo) undo.hidden = false;
+    if (note) note.textContent = t().polishDone;
+    bodyEl.focus();
+  });
+  const undoBtn = document.getElementById("cp-polish-undo");
+  if (undoBtn) undoBtn.addEventListener("click", () => {
+    if (polishState.before) bodyEl.value = polishState.before;
+    polishState.before = ""; polishState.after = "";
+    const diff = document.getElementById("cp-polish-diff");
+    if (diff) diff.hidden = true;
+    undoBtn.hidden = true;
+    const note = document.getElementById("cp-polish-note");
+    if (note) note.textContent = "";
+    bodyEl.focus();
+  });
+  /* v63: AI polish slot — explicitly unconnected; the button only
+     surfaces the note, no external call is made */
+  const aiBtn = document.getElementById("cp-ai-polish");
+  if (aiBtn) aiBtn.addEventListener("click", () => {
+    polishState.aiShown = true;
+    const r = document.getElementById("cp-ai-result");
+    if (r) r.textContent = t().aiUnconnected;
+  });
+  /* v63: emoji palette — insert at the cursor in the body textarea */
+  const palette = document.getElementById("cp-emoji-palette");
+  if (palette) palette.querySelectorAll("[data-emoji]").forEach((b) => b.addEventListener("click", () => {
+    const em = b.dataset.emoji;
+    const start = bodyEl.selectionStart ?? bodyEl.value.length;
+    const end = bodyEl.selectionEnd ?? start;
+    bodyEl.value = bodyEl.value.slice(0, start) + em + bodyEl.value.slice(end);
+    bodyEl.focus();
+    const pos = start + em.length;
+    try { bodyEl.setSelectionRange(pos, pos); } catch {}
+  }));
   const photoIn = document.getElementById("cp-photo");
   photoIn.addEventListener("change", () => {
     const file = photoIn.files && photoIn.files[0];
