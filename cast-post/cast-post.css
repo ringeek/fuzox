@@ -143,3 +143,38 @@ body {
   font-weight: 700; cursor: pointer; min-height: 56px;
 }
 .cp-radio input { width: 24px; height: 24px; accent-color: var(--cp-pink); flex: none; }
+
+/* ---------- v62: rich console (dashboard extras / notices / forms) ---------- */
+.cp-sub { font-size: 16px; margin: 20px 0 8px; }
+.cp-dist-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+.cp-dist-star { flex: none; width: 52px; font-weight: 800; color: #b8860b; font-size: 15px; }
+.cp-bar { flex: 1; height: 14px; background: #f6e3ee; border-radius: 999px; overflow: hidden; }
+.cp-bar-fill { display: block; height: 100%; background: var(--cp-pink); border-radius: 999px; min-width: 0; }
+.cp-dist-num { flex: none; width: 36px; text-align: right; font-weight: 800; font-size: 15px; }
+.cp-feed-item { border-top: 2px solid var(--cp-line); padding: 10px 0 4px; }
+.cp-feed-body { margin: 4px 0 6px; color: var(--cp-ink); word-break: break-word; }
+.cp-cal-heads, .cp-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cp-cal-heads { margin-bottom: 4px; }
+.cp-cal-heads span { text-align: center; font-size: 13px; font-weight: 800; color: var(--cp-muted); }
+.cp-cal-cell {
+  position: relative; text-align: center; padding: 7px 0 9px; border-radius: 10px;
+  background: #faf3f7; font-size: 15px; font-weight: 700; min-height: 40px;
+}
+.cp-cal-cell.empty { background: transparent; }
+.cp-cal-cell.on { background: #fbd9ea; color: var(--cp-pink-dark); }
+.cp-cal-cell.today { outline: 3px solid var(--cp-pink); outline-offset: -3px; }
+.cp-cal-wish { position: absolute; right: 4px; bottom: 1px; font-style: normal; font-size: 12px; line-height: 1; }
+.cp-cal-wish.work { color: #137333; }
+.cp-cal-wish.off { color: #b3261e; }
+.cp-notice { border-top: 2px solid var(--cp-line); padding: 10px 0 4px; }
+.cp-notice p { margin: 0; font-weight: 700; }
+.cp-notice.read p { font-weight: 400; color: var(--cp-muted); }
+.cp-badge.unread { background: var(--cp-pink); color: #fff; }
+.cp-badge.lang { background: #e8def8; color: #5e35b1; }
+.cp-tpl.sel { background: var(--cp-pink); color: #fff; }
+.cp-textarea.small { min-height: 84px; }
+.cp-translate { border-top: 2px dashed var(--cp-line); margin-top: 16px; padding-top: 4px; }
+.cp-translate .cp-row .cp-select { flex: 1 1 150px; }
+.cp-translate .cp-row .cp-btn { margin-top: 0; }
+.cp-tr-result { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--cp-pink-dark); }
+.cp-tr-result:empty { margin-top: 0; }

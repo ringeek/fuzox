@@ -42,6 +42,9 @@ const LS_CAST = "fuzox.admin.castOverrides.v1";
 const LS_DIARY = "fuzox.admin.diaryPosts.v1";
 const LS_CASTPOST = "fuzox.castPost.v1"; /* v60: cast-post page entries */
 const LS_CAST_REPLIES = "fuzox.castPost.replies.v1"; /* v61: cast-post thank-you replies, keyed "shopId:reviewIndex" */
+const LS_CP_PROFILEREQ = "fuzox.castPost.profileReq.v1"; /* v62: 本人からのプロフィール変更申請（castId キー） */
+const LS_CP_SHIFTWISH = "fuzox.castPost.shiftWishes.v1"; /* v62: 本人の出勤希望（配列） */
+const LS_CP_LIMITEDWISH = "fuzox.castPost.limitedWish.v1"; /* v62: 本人の限定コンテンツ参加希望（castId キー） */
 const LS_SHIFTS = "fuzox.admin.shiftOverrides.v1";
 const LS_API = "fuzox.admin.apiLink.v1";
 const LS_ORDER = "fuzox.admin.castOrder.v1";
@@ -364,8 +367,31 @@ function castReplyFor(shopId, idx) { return castRepliesAll()[shopId + ":" + idx]
 function castRepliesForShop(shopId) {
   return Object.entries(castRepliesAll())
     .filter(([, v]) => v && v.shopId === shopId)
-    .map(([key, v]) => ({ key, index: v.idx, castId: v.castId || "", author: v.author || "", text: v.text || "", at: v.at || "" }))
+    .map(([key, v]) => ({ key, index: v.idx, castId: v.castId || "", author: v.author || "", text: v.text || "", lang: v.lang || "", at: v.at || "" }))
     .sort((a, b) => a.index - b.index);
+}
+/* ---------- v62: 本人用ページ（cast-post）からの申請・希望（同一ブラウザ内の疑似連携） ---------- */
+const CP_REPLY_LANG_LABEL = { ja: "日本語", en: "英語", zh: "中国語（簡体）", th: "タイ語", ko: "韓国語" };
+function cpProfileRequests(shopId) {
+  const all = loadJSON(LS_CP_PROFILEREQ, {});
+  return Object.values(all && typeof all === "object" && !Array.isArray(all) ? all : {})
+    .filter((r) => r && r.shopId === shopId)
+    .sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+}
+function cpShiftWishes(shopId) {
+  const all = loadJSON(LS_CP_SHIFTWISH, []);
+  return (Array.isArray(all) ? all : [])
+    .filter((w) => w && w.shopId === shopId)
+    .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+}
+function cpLimitedWish(castId) {
+  const all = loadJSON(LS_CP_LIMITEDWISH, {});
+  return (all && typeof all === "object" && !Array.isArray(all) && all[castId]) || null;
+}
+function cpLimitedWishes(shopId) {
+  const all = loadJSON(LS_CP_LIMITEDWISH, {});
+  return Object.values(all && typeof all === "object" && !Array.isArray(all) ? all : {})
+    .filter((w) => w && w.shopId === shopId);
 }
 function saveAddedReviews(shopId, list) {
   const rest = loadJSON(LS_REVIEW_ADD, []).filter((r) => r.shopId !== shopId);
@@ -459,17 +485,20 @@ function buildPublishExport(shop) {
   const blog = blogPosts(shop.id).map((p) => ({ id: p.id, title: p.title, body: p.body, image: p.image ? "(アップロード画像)" : "", date: (p.updatedAt || p.createdAt || "").slice(0, 10), status: p.status }));
   const news = newsPosts(shop.id).map((p) => ({ id: p.id, date: (p.startAt || p.createdAt || "").slice(0, 10), title: p.title, body: p.body, pin: !!p.pin, startAt: p.startAt || "", endAt: p.endAt || "", status: p.status }));
   const castReplies = castRepliesForShop(shop.id);
+  const profileRequests = cpProfileRequests(shop.id);
+  const shiftWishes = cpShiftWishes(shop.id);
+  const castWishes = cpLimitedWishes(shop.id).map((w) => ({ castId: w.castId, author: w.author || "", want: !!w.want, at: w.at || "" }));
   return {
     format: "fuzox-publish-changes/v1",
     generated_at: new Date().toISOString(),
     shop: { id: shop.id, name: ja(shop.name, shop.id) },
-    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。reviews.castReplies は reviews.json の該当店舗 items の index 位置の口コミへ、本人返信（reply とは別に castReply: {text, author, at}）として反映してください。公開側の口コミ返信表示（v39 の reply 表示の仕組み）で本人の返信として表示される前提です。",
+    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。reviews.castReplies は reviews.json の該当店舗 items の index 位置の口コミへ、本人返信（reply とは別に castReply: {text, author, lang, at}）として反映してください。公開側の口コミ返信表示（v39 の reply 表示の仕組み）で本人の返信として表示される前提です。casts.profileRequests は本人からのプロフィール変更申請です。内容を確認のうえ、data/profiles/<castId>.json の profile.ja（キャッチコピーは cast.json の caption.ja）へ手作業で反映してください。casts.shiftWishes は本人の出勤希望です。出勤登録への反映は店舗側の判断で行ってください（希望の提出をもって出勤が確定するものではありません）。limited.castWishes は限定コンテンツへの本人の参加希望です。want が false（参加しない）のキャストは、店舗側の参加設定が ON でも公開データへ反映しないでください（本人の意向が絶対条件です）。",
     reviews: { deleted, states, added: addedReviews(shop.id), castReplies },
-    casts: { added, hidden },
-    limited: { shopEnabled: limitedShopEnabled(shop), castOptIn: allCasts(shop.id).filter((c) => limitedCastOptIn(c)).map((c) => c.id) },
+    casts: { added, hidden, profileRequests, shiftWishes },
+    limited: { shopEnabled: limitedShopEnabled(shop), castOptIn: allCasts(shop.id).filter((c) => limitedCastOptIn(c)).map((c) => c.id), castWishes },
     blog: { published: blog.filter((p) => p.status === "published"), drafts: blog.filter((p) => p.status !== "published") },
     news,
-    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, castReplies: castReplies.length, addedCasts: added.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
+    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, castReplies: castReplies.length, addedCasts: added.length, profileRequests: profileRequests.length, shiftWishes: shiftWishes.length, castWishes: castWishes.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
   };
 }
 function downloadPublishExport(shop) {
@@ -1087,16 +1116,35 @@ function viewCastLimited(el, cur) {
     <h3 style="margin-top:0">会員限定コンテンツ（キャスト別の参加設定）</h3>
     <p class="notice" style="margin:0 0 10px"><strong>参加はキャスト本人の意向で決まります。</strong>本人が嫌がる場合は必ずOFFのままにしてください。<strong>店が一律にONにすることはできません</strong>（本人の希望を確認してから、1人ずつ切り替えてください）。</p>
     <p class="hint" style="margin:0 0 10px">店舗マスタースイッチは現在 <strong>${enabled ? "ON" : "OFF"}</strong> です（「設定 ＞ 予約・料金設定 ＞ 会員限定コンテンツ」で変更）。スイッチがOFFの間は、ここで参加ONにしても公開側には表示されません。この設定はこのブラウザ内（localStorage）に保存され、<strong>公開サイトへの反映は「公開反映用エクスポート」のJSONを公開データへ適用した時点</strong>で行われます。</p>
-    <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>本人の参加</th></tr></thead><tbody>
-    ${casts.map((c) => `<tr>
+    <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>本人希望（本人用ページ）</th><th>本人の参加</th></tr></thead><tbody>
+    ${casts.map((c) => { const w = cpLimitedWish(c.id); return `<tr>
       <td><span class="cast-cell">${castPhoto(c) ? `<img src="${esc(castPhoto(c))}" alt="">` : ""}<span><strong>${esc(ja(c.name, c.id))}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(c.id)}</span></span></span></td>
+      <td>${w ? `${w.want ? "参加したい" : "<strong>参加しない</strong>"}<br><span style="color:var(--adm-muted);font-size:12px">${esc((w.at || "").slice(0, 10))}</span>` : "<span style=\"color:var(--adm-muted)\">未回答</span>"}</td>
       <td><label class="switch"><input type="checkbox" data-limited="${esc(c.id)}" ${limitedCastOptIn(c) ? "checked" : ""}><span class="track"></span></label></td>
-    </tr>`).join("")}
+    </tr>`; }).join("")}
     </tbody></table></div>
   </div>`;
   el.querySelectorAll("[data-limited]").forEach((input) => input.addEventListener("change", () => {
     setLimitedCastOptIn(shop.id, input.dataset.limited, input.checked);
   }));
+}
+
+/* v62: 本人用ページ（cast-post）からのプロフィール変更申請パネル（変更前／変更後） */
+function profileRequestsPanel(shopId) {
+  const reqs = cpProfileRequests(shopId);
+  if (!reqs.length) return "";
+  const nameById = new Map(allCasts(shopId).map((c) => [c.id, ja(c.name, c.id)]));
+  return `<div class="panel" style="margin-bottom:12px">
+    <h3 style="margin-top:0">本人からの変更申請（プロフィール）</h3>
+    <p class="hint" style="margin:0 0 10px">本人用ページからの申請です（このブラウザ内の疑似連携）。公開データへの反映は「公開反映用エクスポート」のJSONを適用した時点で行われます。</p>
+    ${reqs.map((r) => `<div style="border-top:1px solid var(--adm-line);padding:10px 0">
+      <strong>${esc(nameById.get(r.castId) || r.author || r.castId)}</strong> <span style="color:var(--adm-muted);font-size:12px">${esc(r.castId)} ・ ${esc((r.at || "").slice(0, 16).replace("T", " "))}</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px">
+        <div><span class="badge">変更前</span><p style="white-space:pre-wrap;margin:6px 0"><strong>${esc(r.before?.catch || "（なし）")}</strong></p><p style="white-space:pre-wrap;margin:0">${esc(r.before?.intro || "（なし）")}</p></div>
+        <div><span class="badge ok">変更後（申請）</span><p style="white-space:pre-wrap;margin:6px 0"><strong>${esc(r.catch || "（なし）")}</strong></p><p style="white-space:pre-wrap;margin:0">${esc(r.intro || "（なし）")}</p></div>
+      </div>
+    </div>`).join("")}
+  </div>`;
 }
 
 function castsList(el, cur, mode) {
@@ -1107,7 +1155,7 @@ function castsList(el, cur, mode) {
   const casts = mode === "hidden" ? hidden : listed;
   const overrides = loadJSON(LS_CAST, {});
   const focusCast = state.focusCast ? all.find((c) => c.id === state.focusCast) : null;
-  el.innerHTML = `<div class="panel">
+  el.innerHTML = `${mode === "hidden" ? "" : profileRequestsPanel(shopId)}<div class="panel">
   ${focusCast ? `<p class="focus-banner">「${esc(ja(focusCast.name, focusCast.id))}」を表示しています（検索・一般サイトからの移動）。</p>` : ""}
   <p class="hint" style="margin:0 0 10px">掲載中 ${listed.length} 名 ／ 非掲載 ${hidden.length} 名。「本日出勤」の切替とシフトメモ、掲載状態は<strong>このブラウザ内（localStorage）にのみ</strong>保存され、公開サイトのデータは変更されません。</p>
   <div class="table-scroll"><table class="list"><thead><tr><th>キャスト</th><th>年齢</th><th>評価</th><th>本日のシフト</th><th>本日出勤</th><th>シフトメモ</th><th>掲載</th></tr></thead>
@@ -1297,7 +1345,7 @@ function viewReviews(el, cur) {
       <div class="meta">${esc(r.reviewer || "")}${r.reviewerAge ? "（" + esc(r.reviewerAge) + "）" : ""} ・ ${esc(r.date || "")}${r.usage ? " ・ " + esc(r.usage) : ""}${castNameOf(r) ? " ・ 対象：" + esc(castNameOf(r)) : ""}</div>
       <p style="margin:6px 0 0">${esc(r.body || "")}</p>
       ${r.reply ? `<div class="reply-box"><span class="badge">店舗からの返信</span><p>${esc(r.reply.text)}</p><span class="hint">${esc((r.reply.at || "").slice(0, 10))}</span></div>` : ""}
-      ${r.castReply ? `<div class="reply-box"><span class="badge">本人返信（${esc(r.castReply.author || "")}）</span><p>${esc(r.castReply.text)}</p><span class="hint">${esc((r.castReply.at || "").slice(0, 10))} ・ 本人用ページから（同一ブラウザ内の疑似連携）</span></div>` : ""}
+      ${r.castReply ? `<div class="reply-box"><span class="badge">本人返信（${esc(r.castReply.author || "")}）</span>${r.castReply.lang ? ` <span class="badge">${esc(CP_REPLY_LANG_LABEL[r.castReply.lang] || r.castReply.lang)}</span>` : ""}<p>${esc(r.castReply.text)}</p><span class="hint">${esc((r.castReply.at || "").slice(0, 10))} ・ 本人用ページから（同一ブラウザ内の疑似連携）</span></div>` : ""}
       <div class="rev-actions">
         <button type="button" class="btn sub small" data-reply="${esc(r.key)}">${r.reply ? "返信を編集" : "返信する"}</button>
         ${r.reply ? `<button type="button" class="btn sub small" data-replydel="${esc(r.key)}">返信を削除</button>` : ""}
@@ -1450,15 +1498,34 @@ function timePresetList() {
 function viewShifts(el, cur) {
   const tab = tabOf("shifts", "register");
   el.innerHTML = `<h2>出勤情報</h2>
-  ${tabsHTML("shifts", [["register", "出勤登録"], ["order", "並び順変更"], ["confirm", "出勤確認"], ["now", "今すぐ案内可"]], tab)}
+  ${tabsHTML("shifts", [["register", "出勤登録"], ["order", "並び順変更"], ["confirm", "出勤確認"], ["now", "今すぐ案内可"], ["wish", "本人希望"]], tab)}
   <div id="shift-body"></div>`;
   wireTabs(el, renderApp);
   const body = document.getElementById("shift-body");
   if (tab === "order") viewShiftOrder(body, cur);
   else if (tab === "confirm") viewShiftConfirm(body, cur);
   else if (tab === "now") viewNowAvailable(body, cur);
+  else if (tab === "wish") viewShiftWishes(body, cur);
   else if (isNarrow()) shiftsRegisterSP(body, cur);
   else shiftsRegister(body, cur);
+}
+/* v62: 本人用ページ（cast-post）から届いた出勤希望の一覧（同一ブラウザ内の疑似連携） */
+function viewShiftWishes(el, cur) {
+  const shop = cur.base;
+  const wishes = cpShiftWishes(shop.id);
+  const nameById = new Map(allCasts(shop.id).map((c) => [c.id, ja(c.name, c.id)]));
+  el.innerHTML = `<div class="panel">
+    <h3 style="margin-top:0">本人希望（本人用ページから）</h3>
+    <p class="hint" style="margin:0 0 10px">本人用ページで本人が出した出勤希望です（このブラウザ内の疑似連携）。希望はあくまで希望であり、出勤の確定は「出勤登録」で行ってください。</p>
+    ${wishes.length ? `<div class="table-scroll"><table class="list"><thead><tr><th>日付</th><th>キャスト</th><th>希望</th><th>提出日時</th></tr></thead><tbody>
+    ${wishes.map((w) => `<tr>
+      <td>${esc(w.date || "")}</td>
+      <td><strong>${esc(nameById.get(w.castId) || w.author || w.castId)}</strong><br><span style="color:var(--adm-muted);font-size:12px">${esc(w.castId)}</span></td>
+      <td>${w.wish === "off" ? "休みたい" : "出勤したい"}</td>
+      <td>${esc((w.at || "").slice(0, 16).replace("T", " "))}</td>
+    </tr>`).join("")}
+    </tbody></table></div>` : `<p class="hint">まだ希望は届いていません。</p>`}
+  </div>`;
 }
 function viewShiftOrder(el, cur) {
   const shop = cur.base;

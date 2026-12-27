@@ -1,4 +1,4 @@
-/* FUZOX cast-post (v60 + v61): cast members' own console page.
+/* FUZOX cast-post (v60 + v61 + v62): cast members' own console page.
    Standalone page (not part of the public SPA). Mock sign-in by
    shop + name selection; posts are stored only in this browser
    (localStorage fuzox.castPost.v1) and reach the public site only
@@ -9,13 +9,33 @@
    fuzox.castPost.reactions.v1; replies surface in /admin/ review
    management in the same browser), a small stats dashboard built
    only from real data, and scheduled posts / visibility on diary
-   entries (scheduledAt / visibility fields on fuzox.castPost.v1). */
+   entries (scheduledAt / visibility fields on fuzox.castPost.v1).
+   v62 adds: a richer dashboard (rating distribution, latest-review
+   feed, monthly shift calendar, 7-day diary trend — all computed
+   from real data only), a profile change request (catch copy +
+   introduction, fuzox.castPost.profileReq.v1; surfaces in /admin/
+   cast info as a before/after request), shift wishes
+   (fuzox.castPost.shiftWishes.v1; surfaces in /admin/ shift view),
+   her members-only (v57) opt-in wish (fuzox.castPost.limitedWish.v1;
+   her current shop/cast state is read from the admin store
+   fuzox.admin.limited.v1 in the same browser), a notices list built
+   from same-browser events (fuzox.castPost.notices.v1), and
+   multilingual thank-you replies: templates in 5 languages the
+   reply can be written in as-is, plus a free-text translation slot
+   that is explicitly unconnected (no real translation happens).
+   No customer messaging, no real sending or billing. */
 
 const LS_POSTS = "fuzox.castPost.v1";
 const LS_SESSION = "fuzox.castPost.session.v1";
 const LS_LANG = "fuzox.castPost.lang.v1";
 const LS_REPLIES = "fuzox.castPost.replies.v1";
 const LS_REACTIONS = "fuzox.castPost.reactions.v1";
+const LS_PROFILEREQ = "fuzox.castPost.profileReq.v1";
+const LS_SHIFTWISH = "fuzox.castPost.shiftWishes.v1";
+const LS_LIMITEDWISH = "fuzox.castPost.limitedWish.v1";
+const LS_NOTICES = "fuzox.castPost.notices.v1";
+const LS_ADMIN_LIMITED = "fuzox.admin.limited.v1"; /* read-only: admin-side limited settings */
+const LS_DIARY_VOTES = "fuzox.diaryVotes.v1"; /* read-only: public diary votes */
 
 const STR = {
   ja: {
@@ -63,6 +83,34 @@ const STR = {
     schedError: "予約日時は、今から1週間先までの日時を指定してください。",
     visLabel: "公開範囲", visPublic: "全体公開", visFollowers: "フォロー中のみ",
     badgeSched: (s) => `予約：${s}`, badgeFollowers: "フォロー中のみ",
+    draftEn: "英語の型を入れる",
+    notices: "お知らせ", noticesEmpty: "新しいお知らせはありません。", markRead: "すべて既読",
+    noticeReview: (title) => `新しい口コミが届きました：「${title}」`,
+    noticeDiaryLike: (title) => `日記「${title}」にいいねがつきました`,
+    distTitle: "評価の分布", recentTitle: "直近の口コミ", calTitle: "出勤カレンダー（今月）",
+    trendTitle: "日記投稿の推移（直近7日）", calNote: "※ ピンクの日は週間スケジュールの出勤日です。●＝出勤希望／×＝休み希望",
+    profTitle: "プロフィール編集（変更申請）",
+    profCatch: "キャッチコピー", profIntro: "自己紹介文",
+    profCatchPh: "1行であなたの魅力を", profIntroPh: "自己紹介文を書いてください",
+    profSave: "変更を申請する", profSaved: "変更申請を保存しました。お店の確認後に反映されます。",
+    profNote: "申請はこの端末（ブラウザ）に保存されます。お店が確認して公開データへ反映するまで、公開ページは変わりません。",
+    profPending: "申請中（お店の確認待ち）",
+    profLoadNote: "現在の自己紹介文を読み込めませんでした（空欄から申請できます）。",
+    wishTitle: "出勤の希望", wishDate: "日付", wishWork: "出勤したい", wishOff: "休みたい",
+    wishAdd: "希望を出す", wishEmpty: "まだ希望は出していません。",
+    wishNote: "希望はお店に伝わります。出勤の確定はお店の出勤登録で行われます。",
+    wishSaved: "希望を保存しました。", wishDel: "削除", wishRangeError: "日付は、明日〜30日先までの範囲で選んでください。",
+    limTitle: "会員限定コンテンツへの参加希望",
+    limShopOn: "お店の設定：ON（参加できる状態です）", limShopOff: "お店の設定：OFF（今は参加できません）",
+    limNowOn: "あなたの現在の参加状態：参加中", limNowOff: "あなたの現在の参加状態：参加していません",
+    limWant: "参加したい", limNotWant: "参加しない",
+    limSave: "希望を保存する", limSaved: "希望を保存しました。",
+    limNote: "希望はお店に伝わります。実際の参加は、お店が確認して設定した時点で有効になります。気が変わったらいつでも変更できます。「参加しない」の希望は必ず尊重されます。",
+    limPseudo: "※ 状態表示は、この端末（ブラウザ）内のお店の設定と連動した疑似表示です。",
+    replyLang: "返信の言語",
+    trTitle: "自由文の翻訳", trSrcPh: "翻訳したい文を入力", trBtn: "翻訳する", trTo: "翻訳先の言語",
+    trUnconnected: "翻訳サービスは未接続です。自動翻訳はまだ使えません。定型文（テンプレート）はそのまま使えます。",
+    langBadge: { ja: "日本語", en: "英語", zh: "中国語", th: "タイ語", ko: "韓国語" },
   },
   en: {
     title: "Photo diary — quick post",
@@ -109,7 +157,72 @@ const STR = {
     schedError: "Please pick a scheduled time within the next week.",
     visLabel: "Who can see it", visPublic: "Everyone", visFollowers: "Followers only",
     badgeSched: (s) => `Scheduled: ${s}`, badgeFollowers: "Followers only",
+    draftEn: "Insert English template",
+    notices: "Notices", noticesEmpty: "No new notices.", markRead: "Mark all read",
+    noticeReview: (title) => `New review arrived: "${title}"`,
+    noticeDiaryLike: (title) => `Your diary "${title}" got a like`,
+    distTitle: "Rating breakdown", recentTitle: "Latest reviews", calTitle: "Shift calendar (this month)",
+    trendTitle: "Diary posts (last 7 days)", calNote: "* Pink days are workdays in your weekly schedule. ● = wants to work / × = wants off",
+    profTitle: "Edit profile (change request)",
+    profCatch: "Catch copy", profIntro: "Introduction",
+    profCatchPh: "Your charm in one line", profIntroPh: "Write your introduction",
+    profSave: "Send change request", profSaved: "Request saved. It goes live after the shop reviews it.",
+    profNote: "Requests are stored in this browser. Your public page does not change until the shop reviews and applies the change.",
+    profPending: "Requested (waiting for the shop)",
+    profLoadNote: "Could not load your current introduction (you can still send a request).",
+    wishTitle: "Shift wishes", wishDate: "Date", wishWork: "Want to work", wishOff: "Want a day off",
+    wishAdd: "Send wish", wishEmpty: "No wishes yet.",
+    wishNote: "Wishes are shared with your shop. Shifts are confirmed in the shop's own schedule.",
+    wishSaved: "Wish saved.", wishDel: "Delete", wishRangeError: "Pick a date from tomorrow up to 30 days ahead.",
+    limTitle: "Members-only content — your wish",
+    limShopOn: "Shop setting: ON (you can take part)", limShopOff: "Shop setting: OFF (not available now)",
+    limNowOn: "Your current status: taking part", limNowOff: "Your current status: not taking part",
+    limWant: "I want to take part", limNotWant: "I don't want to take part",
+    limSave: "Save my wish", limSaved: "Wish saved.",
+    limNote: "Your wish is shared with the shop. Taking part starts only after the shop confirms and sets it. You can change your wish anytime, and a 'no' is always respected.",
+    limPseudo: "* Status reflects the shop's settings in this browser (mock linkage).",
+    replyLang: "Reply language",
+    trTitle: "Translate free text", trSrcPh: "Type the text to translate", trBtn: "Translate", trTo: "Target language",
+    trUnconnected: "No translation service is connected yet, so automatic translation is not available. The templates above work as-is.",
+    langBadge: { ja: "Japanese", en: "English", zh: "Chinese", th: "Thai", ko: "Korean" },
   },
+};
+
+/* v62: thank-you reply templates in 5 languages. Picking the
+   reviewer's language writes the reply in that language as-is.
+   ja / en reuse the v61 sets; zh / th / ko are new. */
+const REPLY_LANGS = [
+  { code: "ja", label: "日本語" }, { code: "en", label: "English" },
+  { code: "zh", label: "中文（简体）" }, { code: "th", label: "ไทย" }, { code: "ko", label: "한국어" },
+];
+const REPLY_TPLS = {
+  ja: STR.ja.replyTpls,
+  en: STR.en.replyTpls,
+  zh: [
+    (name, reviewer) => `${reviewer}，谢谢您的评价♡ 我是${name}。期待下次再见到您！`,
+    (name, reviewer) => `${reviewer}，非常感谢♡ 我也非常开心♪ 请再来找${name}玩哦`,
+    (name, reviewer) => `${reviewer}，谢谢您写下这么好的评价♡ ${name}非常开心。下次也请期待哦`,
+    (name, reviewer) => `非常感谢♡ 期待您的再次光临。——${name}`,
+  ],
+  th: [
+    (name, reviewer) => `${reviewer} ขอบคุณสำหรับรีวิวนะคะ♡ ${name}เองค่ะ หวังว่าจะได้เจอกันอีกนะคะ!`,
+    (name, reviewer) => `${reviewer} ขอบคุณมาก ๆ เลยค่ะ♡ สนุกมาก ๆ เลย♪ มาหา${name}อีกนะคะ`,
+    (name, reviewer) => `${reviewer} ขอบคุณสำหรับรีวิวน่ารัก ๆ นะคะ♡ ${name}ดีใจมากเลยค่ะ ครั้งหน้าก็ฝากตัวด้วยนะคะ`,
+    (name, reviewer) => `ขอบคุณมากค่ะ♡ รอต้อนรับครั้งต่อไปนะคะ จาก${name}`,
+  ],
+  ko: [
+    (name, reviewer) => `${reviewer}님, 후기 감사합니다♡ ${name}예요. 다시 만날 수 있기를 기대하고 있을게요!`,
+    (name, reviewer) => `${reviewer}님, 감사했어요♡ 정말 즐거웠어요♪ 또 ${name}를 만나러 와 주세요`,
+    (name, reviewer) => `${reviewer}님, 멋진 후기를 써 주셔서 감사합니다♡ ${name} 너무 기뻐요. 다음에도 기대해 주세요`,
+    (name, reviewer) => `감사했습니다♡ 또 방문해 주시길 기다리고 있을게요. ${name} 드림`,
+  ],
+};
+const REPLY_TPL_SHORT = {
+  ja: STR.ja.tplShort,
+  en: STR.en.tplShort,
+  zh: ["基本感谢", "欢迎再来", "非常开心", "简短感谢"],
+  th: ["ขอบคุณพื้นฐาน", "มาอีกนะ", "ดีใจมาก", "ขอบคุณสั้น ๆ"],
+  ko: ["기본 감사", "또 와 주세요", "너무 기뻐요", "짧은 감사"],
 };
 
 const root = document.getElementById("castpost-root");
@@ -130,6 +243,16 @@ let flash = "";
 let reviewFlash = "";
 let formState = { title: "", body: "", sched: false, schedAt: "", visibility: "public" };
 let replyUI = { key: null, text: "" };
+/* v62 state */
+let profileData = null; /* fetched data/profiles/<castId>.json, tagged with _for */
+let replyLang = "ja";
+let profState = { catch: null, intro: null }; /* null = untouched, prefill from data/request */
+let wishState = { date: "", wish: "work" };
+let limState = { want: null }; /* null = follow the saved wish */
+let trState = { src: "", lang: "en", shown: false };
+let profFlash = "";
+let wishFlash = "";
+let limFlash = "";
 const blankForm = () => ({ title: "", body: "", sched: false, schedAt: "", visibility: "public" });
 
 const nameOf = (c) => (c?.name && (c.name.ja || c.name.en)) || c?.id || "";
@@ -182,6 +305,109 @@ function captureForm() {
     schedAt: document.getElementById("cp-sched-at")?.value ?? "",
     visibility: document.querySelector('input[name="cp-vis"]:checked')?.value || "public",
   };
+  /* v62: keep the rich-console inputs across re-renders too */
+  const pc = document.getElementById("cp-prof-catch");
+  if (pc) profState.catch = pc.value;
+  const pi = document.getElementById("cp-prof-intro");
+  if (pi) profState.intro = pi.value;
+  const wd = document.getElementById("cp-wish-date");
+  if (wd) wishState.date = wd.value;
+  const wr = document.querySelector('input[name="cp-wish"]:checked');
+  if (wr) wishState.wish = wr.value;
+  const lr = document.querySelector('input[name="cp-lim"]:checked');
+  if (lr) limState.want = lr.value === "yes";
+  const ts = document.getElementById("cp-tr-src");
+  if (ts) trState.src = ts.value;
+  const tl = document.getElementById("cp-tr-lang");
+  if (tl) trState.lang = tl.value;
+}
+
+/* ---------- v62: notices / profile requests / shift wishes / limited wish ---------- */
+const myProfileReq = () => loadJSON(LS_PROFILEREQ, {})[session.castId] || null;
+function currentProfile(me) {
+  const loaded = !!(profileData && profileData._for === session.castId && profileData.profile);
+  return {
+    catch: (me?.caption && (me.caption.ja || "")) || "",
+    intro: loaded ? (profileData.profile.ja || "") : "",
+    introLoaded: loaded,
+  };
+}
+function myShiftWishes() {
+  const all = loadJSON(LS_SHIFTWISH, []);
+  return (Array.isArray(all) ? all : [])
+    .filter((w) => w && w.castId === session.castId)
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+}
+const myLimitedWish = () => loadJSON(LS_LIMITEDWISH, {})[session.castId] || null;
+/* her current limited state, mirroring the admin store in this browser */
+function limitedStatus(me) {
+  const al = loadJSON(LS_ADMIN_LIMITED, {});
+  const store = al && typeof al === "object" && !Array.isArray(al) ? al : {};
+  const entry = store[session.shopId];
+  const shop = shops.find((s) => s.id === session.shopId);
+  const shopOn = entry && typeof entry.enabled === "boolean" ? entry.enabled : !!shop?.limitedEnabled;
+  let castOn = null;
+  for (const shopId of Object.keys(store)) {
+    const m = store[shopId] && store[shopId].castOptIn;
+    if (m && typeof m[session.castId] === "boolean") { castOn = m[session.castId]; break; }
+  }
+  if (castOn === null) castOn = !!me?.limitedOptIn;
+  return { shopOn, castOn };
+}
+/* diary votes on her own published diary entries (public-side key) */
+function diaryVoteSig() {
+  const votes = loadJSON(LS_DIARY_VOTES, {});
+  const mine = new Set(diaryData.filter((d) => d.castId === session.castId).map((d) => d.id));
+  const out = {};
+  if (votes && typeof votes === "object") {
+    for (const [pid, kind] of Object.entries(votes)) if (mine.has(pid)) out[pid] = kind;
+  }
+  return out;
+}
+/* generate notices from same-browser events; first run only seeds the
+   known sets so the existing backlog never floods the list */
+function syncNotices() {
+  const revs = myReviews();
+  const keys = revs.map(reviewKeyOf);
+  const sig = diaryVoteSig();
+  const store = loadJSON(LS_NOTICES, null);
+  if (!store || !Array.isArray(store.list) || !Array.isArray(store.seenReviews)) {
+    saveJSON(LS_NOTICES, { seenReviews: keys, voteSig: sig, list: [] });
+    return;
+  }
+  const seen = new Set(store.seenReviews);
+  for (const r of revs) {
+    const k = reviewKeyOf(r);
+    if (!seen.has(k)) {
+      seen.add(k);
+      store.list.unshift({
+        id: "N-" + Date.now() + "-" + k, kind: "review",
+        text: t().noticeReview(r.title || ""), at: new Date().toISOString(), read: false,
+      });
+    }
+  }
+  const prev = store.voteSig || {};
+  for (const [pid, kind] of Object.entries(sig)) {
+    if (kind === "like" && prev[pid] !== "like") {
+      const post = diaryData.find((d) => d.id === pid);
+      store.list.unshift({
+        id: "N-" + Date.now() + "-like-" + pid, kind: "diaryLike",
+        text: t().noticeDiaryLike(post?.title || pid), at: new Date().toISOString(), read: false,
+      });
+    }
+  }
+  store.seenReviews = [...seen];
+  store.voteSig = sig;
+  saveJSON(LS_NOTICES, store);
+}
+function noticesHTML() {
+  const store = loadJSON(LS_NOTICES, { list: [] });
+  const list = Array.isArray(store.list) ? store.list : [];
+  const unread = list.filter((n) => !n.read).length;
+  return `<section class="cp-card"><h2>${esc(t().notices)}${unread ? ` <span class="cp-badge unread">${unread}</span>` : ""}</h2>
+    ${list.length ? list.slice(0, 10).map((n) => `<div class="cp-notice ${n.read ? "read" : ""}"><p>${esc(n.text)}</p><span class="cp-post-date">${esc((n.at || "").slice(0, 10))}</span></div>`).join("") : `<p class="cp-empty">${esc(t().noticesEmpty)}</p>`}
+    ${unread ? `<button type="button" class="cp-btn small" id="cp-notices-read">${esc(t().markRead)}</button>` : ""}
+  </section>`;
 }
 
 function headerHTML() {
@@ -212,15 +438,30 @@ function renderLogin() {
   shopSel.addEventListener("change", fillCast);
   fillCast();
   document.getElementById("cp-lang").addEventListener("click", toggleLang);
-  document.getElementById("cp-login-form").addEventListener("submit", (e) => {
+  document.getElementById("cp-login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const cast = castById.get(castSel.value);
     if (!cast) return;
     session = { castId: cast.id, shopId: shopSel.value, name: nameOf(cast) };
     saveJSON(LS_SESSION, session);
     editingId = null; photoData = null; flash = ""; formState = blankForm();
+    replyUI = { key: null, text: "" }; replyLang = "ja";
+    profState = { catch: null, intro: null }; wishState = { date: "", wish: "work" };
+    limState = { want: null }; trState = { src: "", lang: "en", shown: false };
+    await ensureProfile();
     renderMain();
   });
+}
+
+/* fetch the signed-in cast's separated profile file (introduction text) */
+async function ensureProfile() {
+  if (!session) return;
+  if (profileData && profileData._for === session.castId) return;
+  try {
+    const r = await fetch(`../data/profiles/${session.castId}.json`);
+    if (r.ok) { const d = await r.json(); profileData = { ...d, _for: session.castId }; return; }
+  } catch {}
+  profileData = { _for: session.castId };
 }
 
 function dashboardHTML(me) {
@@ -234,6 +475,142 @@ function dashboardHTML(me) {
       ${tile(t().stShifts, s.shifts)}
     </div>
     <p class="cp-note">${esc(t().stShiftsNote)}</p>
+    ${distHTML()}
+    ${recentHTML()}
+    ${calendarHTML(me)}
+    ${trendHTML()}
+  </section>`;
+}
+
+/* v62: rating distribution from her own reviews (real data only) */
+function distHTML() {
+  const revs = myReviews();
+  if (!revs.length) return "";
+  const buckets = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+  revs.forEach((r) => {
+    const v = Number(r.score);
+    if (v) buckets[Math.min(5, Math.max(1, Math.round(v)))]++;
+  });
+  const max = Math.max(1, ...Object.values(buckets));
+  return `<h3 class="cp-sub">${esc(t().distTitle)}</h3>
+    ${[5, 4, 3, 2, 1].map((star) => `<div class="cp-dist-row"><span class="cp-dist-star">★${star}</span>
+      <span class="cp-bar"><span class="cp-bar-fill" style="width:${Math.round((buckets[star] / max) * 100)}%"></span></span>
+      <span class="cp-dist-num">${buckets[star]}</span></div>`).join("")}`;
+}
+
+/* v62: latest reviews feed (newest first by date) */
+function recentHTML() {
+  const revs = [...myReviews()].sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 3);
+  if (!revs.length) return "";
+  return `<h3 class="cp-sub">${esc(t().recentTitle)}</h3>
+    ${revs.map((r) => `<div class="cp-feed-item">
+      <div class="cp-review-head"><span class="cp-score">★ ${r.score ? Number(r.score).toFixed(1) : "—"}</span>
+      <strong class="cp-review-title">${esc(r.title || "")}</strong></div>
+      <div class="cp-review-meta">${esc(r.reviewer || "")} ・ ${esc(r.date || "")}</div>
+      <p class="cp-feed-body">${esc(String(r.body || "").slice(0, 90))}</p>
+    </div>`).join("")}`;
+}
+
+/* v62: this month's calendar from the weekly schedule + her wishes */
+function calendarHTML(me) {
+  const weekly = me?.schedule?.weekly || {};
+  const dayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const first = new Date(y, m, 1).getDay();
+  const days = new Date(y, m + 1, 0).getDate();
+  const wishes = {};
+  myShiftWishes().forEach((w) => { wishes[w.date] = w.wish; });
+  let cells = "";
+  for (let i = 0; i < first; i++) cells += `<span class="cp-cal-cell empty"></span>`;
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, m, d);
+    const working = !!weekly[dayKeys[dt.getDay()]];
+    const iso = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const w = wishes[iso];
+    cells += `<span class="cp-cal-cell${working ? " on" : ""}${d === now.getDate() ? " today" : ""}">${d}${w ? `<em class="cp-cal-wish ${w === "work" ? "work" : "off"}">${w === "work" ? "●" : "×"}</em>` : ""}</span>`;
+  }
+  const heads = lang === "ja" ? ["日", "月", "火", "水", "木", "金", "土"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  return `<h3 class="cp-sub">${esc(t().calTitle)}</h3>
+    <div class="cp-cal-heads">${heads.map((h) => `<span>${h}</span>`).join("")}</div>
+    <div class="cp-cal">${cells}</div>
+    <p class="cp-note">${esc(t().calNote)}</p>`;
+}
+
+/* v62: diary post counts for the last 7 days (published data + her posts) */
+function trendHTML() {
+  const rows = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const label = `${d.getMonth() + 1}/${d.getDate()}`;
+    const hit = (dateStr) => { const s = String(dateStr || ""); return s === label || s.startsWith(label + " "); };
+    const count = diaryData.filter((x) => x.castId === session.castId && hit(x.date)).length
+      + myPosts().filter((p) => p.status === "posted" && hit(p.date)).length;
+    rows.push({ label, count });
+  }
+  const max = Math.max(1, ...rows.map((r) => r.count));
+  return `<h3 class="cp-sub">${esc(t().trendTitle)}</h3>
+    ${rows.map((r) => `<div class="cp-dist-row"><span class="cp-dist-star">${esc(r.label)}</span>
+      <span class="cp-bar"><span class="cp-bar-fill" style="width:${Math.round((r.count / max) * 100)}%"></span></span>
+      <span class="cp-dist-num">${r.count}</span></div>`).join("")}`;
+}
+
+/* v62: profile change request form */
+function profileHTML(me) {
+  const cur = currentProfile(me);
+  const req = myProfileReq();
+  const catchVal = profState.catch !== null ? profState.catch : (req ? req.catch : cur.catch);
+  const introVal = profState.intro !== null ? profState.intro : (req ? req.intro : cur.intro);
+  return `<section class="cp-card"><h2>${esc(t().profTitle)}</h2>
+    ${req ? `<p><span class="cp-badge sched">${esc(t().profPending)}</span> <span class="cp-post-date">${esc((req.at || "").slice(0, 10))}</span></p>` : ""}
+    ${profFlash ? `<p class="cp-flash">${esc(profFlash)}</p>` : ""}
+    <label class="cp-label" for="cp-prof-catch">${esc(t().profCatch)}</label>
+    <input class="cp-input" id="cp-prof-catch" type="text" placeholder="${esc(t().profCatchPh)}" value="${esc(catchVal)}">
+    <label class="cp-label" for="cp-prof-intro">${esc(t().profIntro)}</label>
+    <textarea class="cp-textarea" id="cp-prof-intro" placeholder="${esc(t().profIntroPh)}">${esc(introVal)}</textarea>
+    ${cur.introLoaded ? "" : `<p class="cp-note">${esc(t().profLoadNote)}</p>`}
+    <button type="button" class="cp-btn primary" id="cp-prof-save">${esc(t().profSave)}</button>
+    <p class="cp-note">${esc(t().profNote)}</p>
+  </section>`;
+}
+
+/* v62: shift wishes form + her list */
+function wishesHTML() {
+  const wishes = myShiftWishes();
+  return `<section class="cp-card"><h2>${esc(t().wishTitle)}</h2>
+    ${wishFlash ? `<p class="cp-flash">${esc(wishFlash)}</p>` : ""}
+    <label class="cp-label" for="cp-wish-date">${esc(t().wishDate)}</label>
+    <input class="cp-input" id="cp-wish-date" type="date" value="${esc(wishState.date)}">
+    <div class="cp-vis-row" style="margin-top:12px">
+      <label class="cp-radio"><input type="radio" name="cp-wish" value="work" ${wishState.wish !== "off" ? "checked" : ""}> ${esc(t().wishWork)}</label>
+      <label class="cp-radio"><input type="radio" name="cp-wish" value="off" ${wishState.wish === "off" ? "checked" : ""}> ${esc(t().wishOff)}</label>
+    </div>
+    <button type="button" class="cp-btn primary" id="cp-wish-add">${esc(t().wishAdd)}</button>
+    <p class="cp-note">${esc(t().wishNote)}</p>
+    ${wishes.length ? wishes.map((w) => `<div class="cp-post">
+      <div class="cp-post-head"><span class="cp-badge ${w.wish === "off" ? "draft" : "posted"}">${esc(w.wish === "off" ? t().wishOff : t().wishWork)}</span>
+      <span class="cp-post-date">${esc(w.date)}</span></div>
+      <div class="cp-post-actions"><button type="button" class="cp-btn small" data-wish-del="${esc(w.id)}">${esc(t().wishDel)}</button></div>
+    </div>`).join("") : `<p class="cp-empty">${esc(t().wishEmpty)}</p>`}
+  </section>`;
+}
+
+/* v62: members-only (v57) — her own wish + current state */
+function limitedHTML(me) {
+  const st = limitedStatus(me);
+  const wish = myLimitedWish();
+  const want = limState.want !== null ? limState.want : (wish ? !!wish.want : false);
+  return `<section class="cp-card"><h2>${esc(t().limTitle)}</h2>
+    ${limFlash ? `<p class="cp-flash">${esc(limFlash)}</p>` : ""}
+    <p class="cp-note" style="margin-top:0">${esc(st.shopOn ? t().limShopOn : t().limShopOff)}<br>${esc(st.castOn ? t().limNowOn : t().limNowOff)}</p>
+    <div class="cp-vis-row">
+      <label class="cp-radio"><input type="radio" name="cp-lim" value="yes" ${want ? "checked" : ""}> ${esc(t().limWant)}</label>
+      <label class="cp-radio"><input type="radio" name="cp-lim" value="no" ${want ? "" : "checked"}> ${esc(t().limNotWant)}</label>
+    </div>
+    <button type="button" class="cp-btn primary" id="cp-lim-save">${esc(t().limSave)}</button>
+    <p class="cp-note">${esc(t().limNote)}</p>
+    <p class="cp-note">${esc(t().limPseudo)}</p>
   </section>`;
 }
 
@@ -255,10 +632,12 @@ function reviewsHTML() {
       </div>
       <div class="cp-review-meta">${esc(r.reviewer || "")}${r.reviewerAge ? `（${esc(r.reviewerAge)}）` : ""} ・ ${esc(r.date || "")}${r.usage ? ` ・ ${esc(r.usage)}` : ""}</div>
       <p class="cp-review-body">${esc(r.body || "")}</p>
-      ${reply ? `<div class="cp-reply-box"><p>${esc(reply.text)}</p><span class="cp-post-date">${esc((reply.at || "").slice(0, 10))}</span></div>` : ""}
+      ${reply ? `<div class="cp-reply-box"><p>${esc(reply.text)}</p><span class="cp-post-date">${esc((reply.at || "").slice(0, 10))}</span>${reply.lang ? ` <span class="cp-badge lang">${esc(t().langBadge[reply.lang] || reply.lang)}</span>` : ""}</div>` : ""}
       ${open ? `<div class="cp-reply-editor">
+        <p class="cp-label" style="margin-top:0">${esc(t().replyLang)}</p>
+        <div class="cp-tpls">${REPLY_LANGS.map((l) => `<button type="button" class="cp-tpl ${replyLang === l.code ? "sel" : ""}" data-reply-lang="${l.code}">${esc(l.label)}</button>`).join("")}</div>
         <p class="cp-note" style="margin:0 0 8px">${esc(t().tplLabel)}</p>
-        <div class="cp-tpls">${t().replyTpls.map((fn, i) => `<button type="button" class="cp-tpl" data-tpl="${i}">${esc(t().tplShort[i])}</button>`).join("")}</div>
+        <div class="cp-tpls">${REPLY_TPLS[replyLang].map((fn, i) => `<button type="button" class="cp-tpl" data-tpl="${i}">${esc(REPLY_TPL_SHORT[replyLang][i])}</button>`).join("")}</div>
         <button type="button" class="cp-mic mini" id="cp-reply-mic">${micSVG()}<span>${esc(t().mic)}</span></button>
         <p class="cp-note" id="cp-reply-mic-note">${esc(t().micNote)}</p>
         <textarea class="cp-textarea" id="cp-reply-text" placeholder="${esc(t().replyPh)}">${esc(replyUI.text)}</textarea>
@@ -267,6 +646,15 @@ function reviewsHTML() {
           ${reply ? `<button type="button" class="cp-btn" data-reply-del="${esc(key)}">${esc(t().replyDel)}</button>` : ""}
         </div>
         <p class="cp-note">${esc(t().replyNote)}</p>
+        <div class="cp-translate">
+          <p class="cp-label">${esc(t().trTitle)}</p>
+          <textarea class="cp-textarea small" id="cp-tr-src" placeholder="${esc(t().trSrcPh)}">${esc(trState.src)}</textarea>
+          <div class="cp-row">
+            <select class="cp-select" id="cp-tr-lang" aria-label="${esc(t().trTo)}">${REPLY_LANGS.map((l) => `<option value="${l.code}" ${trState.lang === l.code ? "selected" : ""}>${esc(l.label)}</option>`).join("")}</select>
+            <button type="button" class="cp-btn" id="cp-tr-btn">${esc(t().trBtn)}</button>
+          </div>
+          <div class="cp-tr-result" id="cp-tr-result">${trState.shown ? esc(t().trUnconnected) : ""}</div>
+        </div>
       </div>` : `<button type="button" class="cp-btn small" data-reply-open="${esc(key)}">${esc(reply ? t().replyEdit : t().replyBtn)}</button>`}
     </article>`;
   };
@@ -279,6 +667,7 @@ function reviewsHTML() {
 function renderMain() {
   const me = castById.get(session.castId);
   const shop = shops.find((s) => s.id === session.shopId);
+  syncNotices();
   const editing = editingId ? loadJSON(LS_POSTS, []).find((p) => p.id === editingId) : null;
   if (editing && !photoData) photoData = editing.photo ?? null;
   const posts = myPosts();
@@ -289,6 +678,7 @@ function renderMain() {
     <div class="cp-who"><div><div class="cp-who-name">${esc(session.name)}</div>
       <div class="cp-who-shop">${esc(shopNameOf(shop))} ・ ${esc(session.castId)}</div></div>
       <button type="button" class="cp-btn small" id="cp-logout">${esc(t().logout)}</button></div>
+    ${noticesHTML()}
     ${dashboardHTML(me)}
     ${reviewsHTML()}
     <form class="cp-card" id="cp-form">
@@ -299,6 +689,7 @@ function renderMain() {
       <p class="cp-note" id="cp-mic-note">${esc(t().micNote)}</p>
       <textarea class="cp-textarea" id="cp-body" placeholder="${esc(t().bodyPh)}" style="margin-top:12px">${esc(editing ? editing.body : formState.body)}</textarea>
       <button type="button" class="cp-btn" id="cp-draft">${esc(t().draftAssist)}</button>
+      <button type="button" class="cp-btn" id="cp-draft-en">${esc(t().draftEn)}</button>
       <h2 style="margin-top:22px"><span class="cp-step">3</span>${esc(t().stepPhoto)}</h2>
       <label class="cp-btn" for="cp-photo" style="text-align:center">${esc(t().photoPick)}</label>
       <input type="file" id="cp-photo" accept="image/*" hidden>
@@ -320,6 +711,9 @@ function renderMain() {
       <p class="cp-flash" id="cp-flash">${esc(flash)}</p>
       <p class="cp-note">${esc(t().publishNote)}</p>
     </form>
+    ${profileHTML(me)}
+    ${wishesHTML()}
+    ${limitedHTML(me)}
     <section class="cp-card"><h2>${esc(t().mine)}</h2>
       ${posts.length ? posts.map((p) => `<article class="cp-post">
         <div class="cp-post-head"><span class="cp-badge ${p.status === "posted" ? "posted" : "draft"}">${esc(p.status === "posted" ? t().badgePosted : t().badgeDraft)}</span>
@@ -336,13 +730,20 @@ function renderMain() {
     </section></div>`;
   flash = "";
   reviewFlash = "";
+  profFlash = "";
+  wishFlash = "";
+  limFlash = "";
   document.getElementById("cp-lang").addEventListener("click", toggleLang);
   document.getElementById("cp-logout").addEventListener("click", () => {
     session = null; saveJSON(LS_SESSION, null); editingId = null; photoData = null; formState = blankForm(); replyUI = { key: null, text: "" };
+    profileData = null; replyLang = "ja";
+    profState = { catch: null, intro: null }; wishState = { date: "", wish: "work" };
+    limState = { want: null }; trState = { src: "", lang: "en", shown: false };
     renderLogin();
   });
   wireForm(me);
   wireReviews(me);
+  wireRich(me);
   root.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
     editingId = b.dataset.edit; photoData = null; formState = blankForm(); renderMain(); window.scrollTo(0, 0);
   }));
@@ -419,19 +820,43 @@ function wireReviews(me) {
     const key = b.dataset.replyOpen;
     const existing = myReplies()[key];
     replyUI = { key, text: existing ? existing.text : "" };
+    replyLang = existing && existing.lang && REPLY_TPLS[existing.lang] ? existing.lang : "ja";
+    trState = { src: "", lang: "en", shown: false };
     renderMain();
   }));
   if (replyUI.key) {
     const rev = myReviews().find((r) => reviewKeyOf(r) === replyUI.key);
     const ta = document.getElementById("cp-reply-text");
     if (ta) ta.addEventListener("input", () => { replyUI.text = ta.value; });
+    root.querySelectorAll("[data-reply-lang]").forEach((b) => b.addEventListener("click", () => {
+      syncReplyText();
+      captureForm();
+      replyLang = b.dataset.replyLang;
+      renderMain();
+    }));
     root.querySelectorAll("[data-tpl]").forEach((b) => b.addEventListener("click", () => {
-      const fn = t().replyTpls[Number(b.dataset.tpl)];
+      const fn = REPLY_TPLS[replyLang][Number(b.dataset.tpl)];
       if (!fn || !ta) return;
-      ta.value = fn(session.name, rev?.reviewer || "");
+      const tplName = replyLang === "ja" ? session.name : (me?.name?.en || session.name);
+      ta.value = fn(tplName, rev?.reviewer || "");
       replyUI.text = ta.value;
       ta.focus();
     }));
+    /* v62: free-text translation slot — no service connected, so the
+       button only surfaces the explicit unconnected note */
+    const trSrc = document.getElementById("cp-tr-src");
+    if (trSrc) trSrc.addEventListener("input", () => { trState.src = trSrc.value; });
+    const trLang = document.getElementById("cp-tr-lang");
+    if (trLang) trLang.addEventListener("change", () => { trState.lang = trLang.value; });
+    const trBtn = document.getElementById("cp-tr-btn");
+    if (trBtn) trBtn.addEventListener("click", () => {
+      if (trSrc) trState.src = trSrc.value;
+      if (trLang) trState.lang = trLang.value;
+      trState.shown = true;
+      syncReplyText();
+      captureForm();
+      renderMain();
+    });
     attachVoice(document.getElementById("cp-reply-mic"), document.getElementById("cp-reply-mic-note"), ta,
       (v) => { replyUI.text = v; });
     root.querySelectorAll("[data-reply-save]").forEach((b) => b.addEventListener("click", () => {
@@ -441,10 +866,11 @@ function wireReviews(me) {
       const all = myReplies();
       all[key] = {
         shopId: session.shopId, idx: Number(key.split(":").pop()), castId: session.castId,
-        author: session.name, text, at: new Date().toISOString(),
+        author: session.name, text, lang: replyLang, at: new Date().toISOString(),
       };
       saveJSON(LS_REPLIES, all);
       replyUI = { key: null, text: "" };
+      trState = { src: "", lang: "en", shown: false };
       reviewFlash = t().replySaved;
       captureForm();
       renderMain();
@@ -454,11 +880,91 @@ function wireReviews(me) {
       delete all[b.dataset.replyDel];
       saveJSON(LS_REPLIES, all);
       replyUI = { key: null, text: "" };
+      trState = { src: "", lang: "en", shown: false };
       reviewFlash = t().replyDeleted;
       captureForm();
       renderMain();
     }));
   }
+}
+
+/* ---------- v62: notices / profile request / shift wishes / limited wish ---------- */
+function wireRich(me) {
+  const readBtn = document.getElementById("cp-notices-read");
+  if (readBtn) readBtn.addEventListener("click", () => {
+    const store = loadJSON(LS_NOTICES, { list: [] });
+    (store.list || []).forEach((n) => { n.read = true; });
+    saveJSON(LS_NOTICES, store);
+    captureForm();
+    renderMain();
+  });
+  const profSave = document.getElementById("cp-prof-save");
+  if (profSave) profSave.addEventListener("click", () => {
+    const cur = currentProfile(me);
+    const all = loadJSON(LS_PROFILEREQ, {});
+    all[session.castId] = {
+      shopId: session.shopId, castId: session.castId, author: session.name,
+      catch: document.getElementById("cp-prof-catch")?.value.trim() ?? "",
+      intro: document.getElementById("cp-prof-intro")?.value.trim() ?? "",
+      before: { catch: cur.catch, intro: cur.intro },
+      at: new Date().toISOString(),
+    };
+    saveJSON(LS_PROFILEREQ, all);
+    profState = { catch: null, intro: null };
+    profFlash = t().profSaved;
+    captureForm();
+    /* captureForm just read the (now stale) profile inputs back in; reset again */
+    profState = { catch: null, intro: null };
+    renderMain();
+  });
+  const wishDate = document.getElementById("cp-wish-date");
+  if (wishDate) {
+    const now = new Date();
+    const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    wishDate.min = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    wishDate.max = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30));
+    wishDate.addEventListener("change", () => { wishState.date = wishDate.value; });
+  }
+  root.querySelectorAll('input[name="cp-wish"]').forEach((r) => r.addEventListener("change", () => { wishState.wish = r.value; }));
+  const wishAdd = document.getElementById("cp-wish-add");
+  if (wishAdd) wishAdd.addEventListener("click", () => {
+    captureForm();
+    const date = wishState.date;
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30).getTime();
+    const picked = date ? new Date(date + "T00:00:00").getTime() : NaN;
+    if (isNaN(picked) || picked < start || picked > end) { wishFlash = t().wishRangeError; renderMain(); return; }
+    const all = loadJSON(LS_SHIFTWISH, []);
+    const list = (Array.isArray(all) ? all : []).filter((w) => !(w.castId === session.castId && w.date === date));
+    list.push({
+      id: "W-" + Date.now(), castId: session.castId, shopId: session.shopId,
+      author: session.name, date, wish: wishState.wish === "off" ? "off" : "work",
+      at: new Date().toISOString(),
+    });
+    saveJSON(LS_SHIFTWISH, list);
+    wishFlash = t().wishSaved;
+    renderMain();
+  });
+  root.querySelectorAll("[data-wish-del]").forEach((b) => b.addEventListener("click", () => {
+    const all = loadJSON(LS_SHIFTWISH, []);
+    saveJSON(LS_SHIFTWISH, (Array.isArray(all) ? all : []).filter((w) => w.id !== b.dataset.wishDel));
+    captureForm();
+    renderMain();
+  }));
+  root.querySelectorAll('input[name="cp-lim"]').forEach((r) => r.addEventListener("change", () => { limState.want = r.value === "yes"; }));
+  const limSave = document.getElementById("cp-lim-save");
+  if (limSave) limSave.addEventListener("click", () => {
+    captureForm();
+    const all = loadJSON(LS_LIMITEDWISH, {});
+    all[session.castId] = {
+      shopId: session.shopId, castId: session.castId, author: session.name,
+      want: limState.want === true, at: new Date().toISOString(),
+    };
+    saveJSON(LS_LIMITEDWISH, all);
+    limFlash = t().limSaved;
+    renderMain();
+  });
 }
 
 function wireForm(me) {
@@ -477,6 +983,15 @@ function wireForm(me) {
     const name = me ? nameOf(me) : session.name;
     if (!titleEl.value.trim()) titleEl.value = t().tplTitle(name);
     const tpl = t().tplBody(name);
+    bodyEl.value = bodyEl.value ? bodyEl.value.replace(/\s*$/, "") + "\n\n" + tpl : tpl;
+    bodyEl.focus();
+  });
+  /* v62: English draft template, available regardless of page language */
+  const draftEnBtn = document.getElementById("cp-draft-en");
+  if (draftEnBtn) draftEnBtn.addEventListener("click", () => {
+    const name = me?.name?.en || (me ? nameOf(me) : session.name);
+    if (!titleEl.value.trim()) titleEl.value = STR.en.tplTitle(name);
+    const tpl = STR.en.tplBody(name);
     bodyEl.value = bodyEl.value ? bodyEl.value.replace(/\s*$/, "") + "\n\n" + tpl : tpl;
     bodyEl.focus();
   });
@@ -579,7 +1094,7 @@ async function boot() {
     root.innerHTML = `<div class="cp-wrap"><p class="cp-note warn" style="margin-top:40px">${esc(t().loadError)}</p></div>`;
     return;
   }
-  if (session && castById.has(session.castId)) renderMain();
+  if (session && castById.has(session.castId)) { await ensureProfile(); renderMain(); }
   else { session = null; renderLogin(); }
 }
 
