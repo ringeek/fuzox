@@ -4385,3 +4385,32 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   :root { --nav-space: 0px; }
   .mobile-nav { display: none; }
 }
+
+/* v59: show the bottom nav as an always-on fixed footer on PC too.
+   v58 restored the designed PC opt-out at the end of the cascade
+   (.mobile-nav display: none, --nav-space: 0px at min-width 880px),
+   but the user asked for the footer on PC as well (2026-12-28), so
+   this file supersedes only that PC block; the small-screen rules
+   from v58 stay untouched. On PC the bar itself stays a full-width
+   band (the dark translucent bar from feed.css), while
+   .bottom-nav-inner is already capped at min(100%, 690px) and
+   centered, so the items do not stretch across wide viewports.
+   --nav-space returns to the feed.css value so the existing body
+   bottom padding and #app min-height account for the bar again, and
+   the shop fixed CTA bar stacks directly above the nav through its
+   existing bottom: var(--nav-space) (re-asserted here for clarity).
+   Stacking: header/menu 60 > nav 50 > sticky bars (shop tabs 40);
+   the fullscreen reel dialog paints in the top layer above the nav. */
+@media (min-width: 880px) {
+  :root { --nav-space: calc(63px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-nav {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .fixed-cta { bottom: var(--nav-space); }
+}
