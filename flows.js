@@ -281,13 +281,6 @@ function detail(context) {
       <div class="container cta-inner"><strong>${fromPrice(member.prices, context)}</strong>
         ${buttonLink(url("booking", { cast: member.id }), t("book"))}
         ${buttonLink(url("messages", { cast: member.id }), t("message"), "light")}
-        ${(() => {
-          const { shops } = context;
-          const shop = shops?.find(({ id }) => id === member.shopId);
-          return shop?.whatsapp
-            ? `<a class="button button--light cta-chat-link" href="https://wa.me/${String(shop.whatsapp).replace(/[^0-9]/g, "")}" target="_blank" rel="noopener">${t("contactWhatsapp")}</a>`
-            : "";
-        })()}
       </div>
     </aside>
   </main>`;
