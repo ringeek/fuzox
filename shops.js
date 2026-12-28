@@ -7,6 +7,7 @@ import { shopCourseGachaSection } from "./course-gacha.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 import { shopContactRows } from "./contact.js";
+import { genreTagline } from "./guide.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -174,6 +175,12 @@ function shopSearchPanel(context, choices) {
   const href = (patch) => escape(url("shops", { ...base, ...patch }));
   const chip = (label, patch, active) => `<a href="${href(patch)}" data-route data-stay="shopFilter"
     class="chip" ${active ? 'aria-current="true"' : ""}>${escape(label)}</a>`;
+  /* v68: genre chips carry the type's one-line explanation under the
+     name, so a first-time visitor is never faced with a bare genre
+     label they cannot decode. */
+  const genreChip = (slug, labels, active) => `<a href="${href({ genre: slug })}" data-route data-stay="shopFilter"
+    class="chip chip--explained" ${active ? 'aria-current="true"' : ""}><span class="chip-main">${escape(localLabel(labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</a>`;
+  const selectedGenre = genre ? genres.find(({ slug }) => slug === genre) : null;
   const areaChip = (id, name, active) => `<a href="${href({ region: id || undefined })}" data-route
     class="chip" ${active ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
   const conditions = [];
@@ -225,7 +232,9 @@ function shopSearchPanel(context, choices) {
     </div>
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("genre")}</span>
-      <div class="chip-row">${chip(t("allGenres"), { genre: undefined }, !genre)}${genres.map(({ slug, labels }) => chip(localLabel(labels, lang), { genre: slug }, genre === slug)).join("")}</div>
+      <div class="chip-row">${chip(t("allGenres"), { genre: undefined }, !genre)}${genres.map(({ slug, labels }) => genreChip(slug, labels, genre === slug)).join("")}</div>
+      ${selectedGenre && genreTagline(selectedGenre.slug, lang) ? `<p class="shop-genre-hint">${escape(genreTagline(selectedGenre.slug, lang))}
+        <a href="${escape(url("guide"))}" data-route>${t("genreAboutCta")} ›</a></p>` : ""}
     </div>
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("priceRange")}</span>
@@ -263,6 +272,7 @@ function shopList(context) {
       ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
       : [homeSegment(context), [null, t("nationalShops")]])}
     ${pageTitle(heading, `<strong class="directory-count">${t("totalCount", { count: matched.length })}</strong>`)}
+    <p class="guide-cta-row"><a href="${escape(url("guide"))}" data-route>${t("firstTimeCta")} ›</a></p>
     ${shopSearchPanel(context, choices)}
     ${searching ? "" : featuredShopSection(matched, context)}
     ${standard.length ? `<ul class="shop-grid v4-shop-grid">${standard.map((shop) => shopCard(shop, context)).join("")}</ul>` : ""}

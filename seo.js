@@ -3,7 +3,7 @@ import { prioritizeShops, shopPriceRange } from "./shops.js";
 import { tagLabel, trField } from "./i18n.js";
 
 export const publishedBase = "https://ringeek.github.io/fuzox/";
-export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category"];
+export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category", "guide"];
 
 /* v45: taxonomy views carry their key in the URL (genre / cat / tag);
    without a routeKeys entry their canonical and hreflang alternates all
@@ -12,7 +12,7 @@ const routeKeys = { detail: "cast", shop: "shop", region: "region", column: "col
 const pageLabels = {
   today: "meet", roster: "rosterTitle", regions: "browseRegions", shops: "nationalShops", columns: "columns",
   ranking: "ranking", gacha: "gacha", diary: "diary", diarypost: "diary", goods: "goods", messages: "messages", account: "account",
-  genre: "taxonomyGenre", category: "taxonomyCategory", tag: "taxonomyTag",
+  genre: "taxonomyGenre", category: "taxonomyCategory", tag: "taxonomyTag", guide: "guideTitle",
   points: "buyPoints", booking: "booking", admin: "admin", recruitment: "recruitment", partner: "partner",
   company: "company", terms: "terms", refunds: "refunds", disclosures: "disclosures",
 };

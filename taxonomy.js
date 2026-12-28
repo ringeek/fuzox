@@ -1,6 +1,7 @@
 import { breadcrumbs, categoryPair, categoryShops, escape, genreShops, homeSegment, memberShop, pageTitle } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { tagLabel } from "./i18n.js";
+import { genreIntroBlock } from "./guide.js";
 import { shiftForDate } from "./schedule.js";
 import { localLabel, prioritizeShops, shopCard } from "./shops.js";
 
@@ -51,6 +52,7 @@ function genrePage(context) {
   return `<main id="main" class="container content-page feed-container taxonomy-page">
     ${breadcrumbs(context, [homeSegment(context), [null, name]])}
     ${pageTitle(name)}
+    ${sample ? genreIntroBlock(context, genre ?? "") : ""}
     ${sample ? shopSection(matched, context) + castSection(castOfShops(matched, context), context)
       : `<p class="empty-state">${t("noRegionalShops")}</p>`}
   </main>`;

@@ -4940,3 +4940,150 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
 .shop-card-link { position: relative; }
 .shop-card .card-earliest { top: 8px; right: 8px; }
 .rank-list .shop-card .card-earliest { display: none; }
+
+/* ===== v68.css ===== */
+/* v68: plain-language help for first-time and international guests.
+   (1) Genre chips and tiles carry a one-line explanation under the
+   genre name, so a bare label nobody can decode never stands alone.
+   (2) The new guide view: how-it-works steps, one card per listed
+   shop type with the practical facts (where / booking / hotel /
+   listed price range / best for), situation picks, and notes for
+   international guests. (3) The genre listing page opens with the
+   same guide summary. (4) "First time?" entries on the home hero
+   and the shop search view. */
+
+/* ---- explained chips: name + one-line description ---- */
+.chip--explained {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  text-align: left;
+}
+.chip--explained .chip-main { font-size: .86rem; font-weight: 800; line-height: 1.25; }
+.chip--explained .chip-sub {
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* the explanation wraps inside the chip instead of stretching it
+   past the row (long English lines on narrow screens) */
+.chip-radio { max-width: 100%; }
+.chip--explained { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.chip--explained .chip-main, .chip--explained .chip-sub { white-space: normal; }
+.chip--explained[aria-current="true"] .chip-sub,
+.chip-radio input:checked + .chip--explained .chip-sub { color: rgb(255 255 255 / .85); }
+
+/* selected-genre hint under the shop search genre chips */
+.shop-genre-hint {
+  margin: 2px 0 0;
+  color: #4c4750;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.shop-genre-hint a { color: var(--pink); font-weight: 800; text-decoration: none; white-space: nowrap; }
+
+/* ---- "First time?" entries ---- */
+.guide-cta-row { margin: 0 0 12px; }
+.guide-cta-row a { color: var(--pink); font-size: .9rem; font-weight: 850; text-decoration: none; }
+.search-hero-guide { margin-left: 18px; color: var(--pink); font-weight: 850; text-decoration: none; }
+
+/* ---- genre tiles: explanation line ---- */
+.search-tile-tagline { line-height: 1.35; }
+
+/* ---- guide page ---- */
+.guide-intro { max-width: 46em; font-size: 1rem; line-height: 1.7; }
+.guide-section { margin-top: 34px; }
+.guide-section > h2 { margin-bottom: 12px; }
+.guide-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guide-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+}
+.guide-step-number {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--pink-fill);
+  color: #fff;
+  font-weight: 900;
+}
+.guide-step h3 { margin: 2px 0 4px; font-size: 1rem; }
+.guide-step p { margin: 0; color: #4c4750; line-height: 1.6; }
+
+.guide-genre-list { display: grid; gap: 16px; }
+.guide-genre-card {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.guide-genre-card h3 { margin: 0 0 4px; font-size: 1.2rem; }
+.guide-genre-tagline { margin: 0 0 8px; color: var(--pink-ink); font-weight: 800; line-height: 1.5; }
+.guide-genre-blurb { margin: 0 0 12px; line-height: 1.7; }
+.guide-genre-actions { margin: 14px 0 0; }
+
+.guide-facts { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--line); }
+.guide-fact {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.guide-fact dt { color: var(--muted); font-size: .8rem; font-weight: 850; letter-spacing: .03em; }
+.guide-fact dd { margin: 0; line-height: 1.55; }
+
+.guide-picks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.guide-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border: 1px solid #f0c9da;
+  border-radius: 14px;
+  background: var(--pink-soft);
+  color: var(--black);
+  text-decoration: none;
+}
+.guide-pick-situation { font-weight: 750; line-height: 1.5; }
+.guide-pick-genre { color: var(--pink-ink); font-weight: 850; white-space: nowrap; }
+
+.guide-notes { display: grid; gap: 8px; margin: 0; padding-left: 1.2em; line-height: 1.7; }
+
+@media (min-width: 720px) {
+  .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-genre-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-genre-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ---- genre page intro block ---- */
+.genre-guide-intro {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  border: 1px solid #f0c9da;
+  border-radius: 16px;
+  background: var(--pink-soft);
+}
+.genre-guide-intro .guide-facts { border-top-color: #f0c9da; }
+.genre-guide-intro .guide-fact { border-bottom-color: #f0c9da; }
+.genre-guide-intro .back-link { color: var(--pink); font-weight: 800; text-decoration: none; }

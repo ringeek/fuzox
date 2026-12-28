@@ -11,6 +11,7 @@ import { flowAction, flowChange, flowPage, flowSubmit } from "./flows.js";
 import { courseAction } from "./course-gacha.js";
 import { cancelDraw } from "./gacha.js";
 import { feedPage, feedViews, filterKeys, homeCards, homeDate } from "./home.js";
+import { guidePage } from "./guide.js";
 import { messages } from "./i18n.js";
 import { defaultRegion, nearestPrefecture } from "./location.js";
 import { rankingPeriods } from "./ranking.js";
@@ -33,7 +34,8 @@ const columnViews = ["columns", "column"];
 const diaryViews = ["diarypost"];
 const taxonomyViews = ["genre", "category", "tag"];
 const contactViews = ["contact"];
-const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...contactViews, ...legalPages];
+const guideViews = ["guide"];
+const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...contactViews, ...guideViews, ...legalPages];
 let storageUnavailable = false;
 
 function read(key) {
@@ -55,6 +57,20 @@ function write(key, value) {
   }
 }
 
+/* v68: on a first visit (no lang parameter, nothing saved) the
+   initial language follows the browser's own language preferences —
+   the first of en/ja/zh/th/ko the browser lists. The detected value
+   is only a default: it is never written to storage, and a saved
+   choice always wins over it (see readRoute's order below). */
+function browserLanguage() {
+  const candidates = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const item of candidates) {
+    const primary = String(item ?? "").toLowerCase().split("-")[0];
+    if (["en", "ja", "zh", "th", "ko"].includes(primary)) return primary;
+  }
+  return null;
+}
+
 function readRoute() {
   const params = new URLSearchParams(location.search);
   const view = params.get("view");
@@ -72,7 +88,7 @@ function readRoute() {
   const tag = params.get("tag");
   const filter = params.get("filter");
   const period = params.get("period");
-  const preferred = params.get("lang") ?? read(langKey);
+  const preferred = params.get("lang") ?? read(langKey) ?? browserLanguage();
   const currentView = views.includes(view) ? view : "today";
   const areaUnset = currentView === "today" ? preferredRegion : "all";
   return {
@@ -329,6 +345,7 @@ function innerPage(context) {
     </div></main>`;
   }
   if (view === "roster") return rosterPage(context);
+  if (guideViews.includes(view)) return guidePage(context);
   if (taxonomyViews.includes(view)) return taxonomyPage(context);
   if (view === "contact") return contactPage(context);
   if (view === "diarypost") return diaryPostPage(context);
