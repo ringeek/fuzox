@@ -84,7 +84,7 @@ function regional(context) {
       : [homeSegment(context), [url("regions"), t("browseRegions")], [null, label(prefecture.name, lang)]])}
     <div class="region-title">
       ${pageTitle(t("prefectureTitle", { name: label(prefecture.name, lang) }))}
-      ${buttonLink(url("shops"), t("nationalShops"), "light")}
+      ${buttonLink(url("shops", { region }), t("nationalShops"), "light")}
     </div>
     <p class="region-intro">${escape(data?.intro ? label(data.intro, lang) : t("prefectureIntro"))}</p>
     ${districts.length ? `<nav class="area-filters" aria-label="${t("district")}">

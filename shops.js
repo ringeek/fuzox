@@ -58,12 +58,87 @@ export function featuredShopSection(shops, context) {
   </section>`;
 }
 
+/* v64: shop search. The shops view is a search view: keyword (shop name,
+   any language, partial match), prefecture, genre, course-price bucket
+   and sort are all URL conditions (app.js readRoute validates them).
+   Price buckets judge the base course price (prices.course); a shop
+   without price data never matches a price condition. */
+export const shopPriceBuckets = {
+  u12000: (course) => course <= 12000,
+  to16000: (course) => course > 12000 && course <= 16000,
+  o16000: (course) => course > 16000,
+};
+
+export function filterShops(shops, { region, genre, query, price, lang }) {
+  const queryText = (query ?? "").trim().toLocaleLowerCase(lang);
+  return shops.filter((shop) => {
+    if (region && shop.prefecture !== region) return false;
+    if (genre && genreSlugOf(shop) !== genre) return false;
+    if (price) {
+      const course = shop.prices?.course;
+      if (!Number.isFinite(course) || !shopPriceBuckets[price]?.(course)) return false;
+    }
+    if (queryText && !Object.values(shop.name ?? {})
+      .some((name) => String(name).toLocaleLowerCase(lang).includes(queryText))) return false;
+    return true;
+  });
+}
+
+export function sortShopResults(shops, { sort, lang }) {
+  if (sort === "rating") return [...shops].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0));
+  if (sort === "reviews") return [...shops].sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || (b.rating ?? 0) - (a.rating ?? 0));
+  if (sort === "name") return [...shops].sort((a, b) => localLabel(a.name, lang).localeCompare(localLabel(b.name, lang), lang));
+  return prioritizeShops(shops);
+}
+
+function shopGenreOptions(shops) {
+  const bySlug = new Map();
+  for (const shop of shops) {
+    const slug = genreSlugOf(shop);
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, shop.genre);
+  }
+  return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
+}
+
+function shopSearchPanel(context, choices) {
+  const { t, lang, url, region, genre, query, price, sort, shops } = context;
+  const genres = shopGenreOptions(shops);
+  return `<form class="shop-search" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
+    <div class="shop-search-fields">
+      <label class="field shop-search-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60"
+        value="${escape(query)}" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
+      <label class="field">${t("area")}<select name="region">
+        <option value="">${t("allAreas")}</option>
+        ${choices.map((item) => `<option value="${item.id}" ${item.id === region ? "selected" : ""}>${escape(localLabel(item.name, lang))}</option>`).join("")}
+      </select></label>
+      <label class="field">${t("genre")}<select name="genre">
+        <option value="">${t("allGenres")}</option>
+        ${genres.map(({ slug, labels }) => `<option value="${slug}" ${slug === genre ? "selected" : ""}>${escape(localLabel(labels, lang))}</option>`).join("")}
+      </select></label>
+      <label class="field">${t("priceRange")}<select name="price">
+        <option value="">${t("allPrices")}</option>
+        ${Object.keys(shopPriceBuckets).map((key) => `<option value="${key}" ${key === price ? "selected" : ""}>${t(`price_${key}`)}</option>`).join("")}
+      </select></label>
+      <label class="field">${t("sortLabel")}<select name="sort" data-field="shopSort">
+        <option value="">${t("shopSortDefault")}</option>
+        ${[["rating", "shopSortRating"], ["reviews", "shopSortReviews"], ["name", "shopSortName"]]
+          .map(([value, key]) => `<option value="${value}" ${value === sort ? "selected" : ""}>${t(key)}</option>`).join("")}
+      </select></label>
+    </div>
+    <div class="button-row"><button class="button button--primary" type="submit">${t("searchShops")}</button>
+      <a class="button button--light" href="${escape(url("shops"))}" data-route>${t("resetFilters")}</a></div>
+  </form>`;
+}
+
 function shopList(context) {
   const { region, regionGroups, shops, t, lang, url } = context;
   const registered = new Set(shops.map((item) => item.prefecture));
   const choices = regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => registered.has(id) || id === region);
-  const visible = region ? shops.filter((shop) => shop.prefecture === region) : shops;
-  const standard = visible.filter((shop) => !shop.featured);
+  /* v64: with any search condition on, the result is one flat grid; with
+     none, the classic layout (featured section + standard grid) stays. */
+  const searching = Boolean(context.query || context.genre || context.price || context.sort);
+  const matched = sortShopResults(filterShops(shops, context), context);
+  const standard = searching ? matched : matched.filter((shop) => !shop.featured);
   const filter = (id, name) => `<a href="${escape(url("shops", { region: id }))}" data-route class="chip"
     ${(region ?? "") === id ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
   const prefecture = region ? regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region) : null;
@@ -71,13 +146,14 @@ function shopList(context) {
     ${breadcrumbs(context, prefecture
       ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
       : [homeSegment(context), [null, t("nationalShops")]])}
-    ${pageTitle(t("nationalShops"), `<strong class="directory-count">${visible.length}</strong>`)}
+    ${pageTitle(t("nationalShops"), `<strong class="directory-count">${matched.length}</strong>`)}
+    ${shopSearchPanel(context, choices)}
     <nav class="area-filters" aria-label="${t("area")}">
       ${filter("", t("allAreas"))}${choices.map((item) => filter(item.id, localLabel(item.name, lang))).join("")}
     </nav>
-    ${featuredShopSection(visible, context)}
+    ${searching ? "" : featuredShopSection(matched, context)}
     ${standard.length ? `<ul class="shop-grid v4-shop-grid">${standard.map((shop) => shopCard(shop, context)).join("")}</ul>` : ""}
-    ${visible.length ? "" : `<p class="empty-state">${t("noRegionalShops")}</p>`}
+    ${matched.length ? "" : `<p class="empty-state">${t(searching ? "noShopsFound" : "noRegionalShops")}</p>`}
   </main>`;
 }
 

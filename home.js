@@ -1,11 +1,11 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, breadcrumbs, dateLabel, escape, homeSegment, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, breadcrumbs, dateLabel, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
-import { featuredShopSection } from "./shops.js";
+import { featuredShopSection, localLabel } from "./shops.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting"];
@@ -221,9 +221,66 @@ export function homeDate(context) {
   return { dates, selectedDay: dates.find(({ date }) => date === context.date) ?? dates[0] };
 }
 
+/* v64: the home page leads with a portal-style search hero — prefecture,
+   genre and keyword in one form — followed by browse tiles for the
+   prefectures and genres that actually have shops. Every option and
+   count comes from shops.json; nothing is listed that has no shop. */
+function shopPrefectures(context) {
+  const live = new Set(context.shops.map((shop) => shop.prefecture));
+  return context.regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => live.has(id));
+}
+
+function shopGenreList(shops) {
+  const bySlug = new Map();
+  for (const shop of shops) {
+    const slug = genreSlugOf(shop);
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, shop.genre);
+  }
+  return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
+}
+
+function searchHero(context) {
+  const { t, lang, url, shops } = context;
+  const prefectures = shopPrefectures(context);
+  const genres = shopGenreList(shops);
+  const inPrefecture = (id) => shops.filter((shop) => shop.prefecture === id).length;
+  const inGenre = (slug) => shops.filter((shop) => genreSlugOf(shop) === slug).length;
+  return `<section class="search-hero">
+    <div class="container search-hero-inner">
+      <h2 class="search-hero-title">${t("searchHeroTitle")}</h2>
+      <p class="search-hero-copy">${t("searchHeroCopy")}</p>
+      <form class="search-hero-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
+        <label class="field">${t("area")}<select name="region">
+          <option value="">${t("allAreas")}</option>
+          ${prefectures.map((item) => `<option value="${item.id}">${escape(localLabel(item.name, lang))}</option>`).join("")}
+        </select></label>
+        <label class="field">${t("genre")}<select name="genre">
+          <option value="">${t("allGenres")}</option>
+          ${genres.map(({ slug, labels }) => `<option value="${slug}">${escape(localLabel(labels, lang))}</option>`).join("")}
+        </select></label>
+        <label class="field search-hero-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
+        <button class="button button--primary search-hero-button" type="submit">${t("searchShops")}</button>
+      </form>
+      <div class="search-browse">
+        <div class="search-browse-block">
+          <h3>${t("searchByArea")}</h3>
+          <div class="search-tiles">${prefectures.map((item) => `<a class="search-tile" href="${escape(url("shops", { region: item.id }))}" data-route>
+            <strong>${escape(localLabel(item.name, lang))}</strong><span>${t("shopCount", { count: inPrefecture(item.id) })}</span></a>`).join("")}</div>
+        </div>
+        <div class="search-browse-block">
+          <h3>${t("searchByGenre")}</h3>
+          <div class="search-tiles">${genres.map(({ slug, labels }) => `<a class="search-tile" href="${escape(url("shops", { genre: slug }))}" data-route>
+            <strong>${escape(localLabel(labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span></a>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
 function home(context) {
   const { dates, selectedDay } = homeDate(context);
   return `<main id="main" class="home-page"><h1 id="page-title" class="sr-only" tabindex="-1">${context.t("feed")}</h1>
+    ${searchHero(context)}
     ${clipWall(context)}
     <div class="container feed-container">
       ${breadcrumbs(context, [[null, context.t("home")]])}

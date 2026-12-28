@@ -4595,3 +4595,75 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   }
   .fixed-cta { bottom: var(--nav-space); }
 }
+
+/* ===== v64.css ===== */
+/* v64: portal search hero on the home page and the shop search panel.
+   The hero is a soft-pink band above the shorts wall: one search form
+   (prefecture / genre / keyword) plus browse tiles whose options and
+   counts all come from shops.json. The shops view gains a bordered
+   search panel above the prefecture chips; on wide screens its fields
+   line up in a row, on phones they stack. */
+.search-hero {
+  background: var(--pink-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 22px 0 20px;
+}
+.search-hero-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.35rem, 4.5vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+.search-hero-copy { margin: 0 0 14px; color: var(--muted); font-size: .92rem; font-weight: 700; }
+.search-hero-form {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.search-hero-form input[type="search"],
+.shop-search input[type="search"] {
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 10px;
+  border: 1px solid #cbc6d0;
+  border-radius: 7px;
+  background: white;
+  color: var(--black);
+}
+.search-hero-button { min-height: 43px; }
+.search-browse { display: grid; gap: 14px; margin-top: 16px; }
+.search-browse-block h3 { margin: 0 0 8px; font-size: .95rem; font-weight: 900; }
+.search-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.search-tile {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  text-decoration: none;
+}
+.search-tile strong { font-size: .95rem; font-weight: 900; overflow-wrap: anywhere; }
+.search-tile span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.search-tile:hover { border-color: var(--pink); }
+
+.shop-search {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+.shop-search-fields { display: grid; gap: 10px; }
+
+@media (min-width: 720px) {
+  .search-hero-form { grid-template-columns: 1fr 1fr 1.5fr auto; align-items: end; }
+  .search-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shop-search-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shop-search-keyword { grid-column: span 2; }
+}

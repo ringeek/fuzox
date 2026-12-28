@@ -93,6 +93,9 @@ function readRoute() {
     target: params.get("target") === "shops" ? "shops" : "cast",
     query: (params.get("q") ?? "").slice(0, 60),
     filter: filterKeys.includes(filter) ? filter : "",
+    /* v64: shop search conditions (shops view only; strict allow-lists). */
+    price: ["u12000", "to16000", "o16000"].includes(params.get("price")) ? params.get("price") : "",
+    sort: ["rating", "reviews", "name"].includes(params.get("sort")) ? params.get("sort") : "",
     lang: ["en", "ja", "zh", "th", "ko"].includes(preferred) ? preferred : "en",
   };
 }
@@ -113,7 +116,7 @@ const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw:
   singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
   ai: null };
 
-function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -132,6 +135,8 @@ function url(view, { area, cast, date, region, shop, column, post, tab, district
   if (filter) params.set("filter", filter);
   if (view === "ranking" && period) params.set("period", period);
   if (view === "ranking" && target) params.set("target", target);
+  if (view === "shops" && price) params.set("price", price);
+  if (view === "shops" && sort) params.set("sort", sort);
   return `${assetURL("")}?${params}`;
 }
 
@@ -657,12 +662,30 @@ root.addEventListener("change", (event) => {
   if (event.target.dataset.field === "homeDate") {
     go(url("today", { ...route, date: event.target.value }), '[data-field="homeDate"]');
   }
+  if (event.target.dataset.field === "shopSort") {
+    /* v64: re-sort the shop search results, keeping the applied conditions. */
+    go(url("shops", { region: route.region ?? undefined, genre: route.genre ?? undefined,
+      query: route.query, price: route.price || undefined, sort: event.target.value || undefined }), '[data-field="shopSort"]');
+  }
   if (flowViews.includes(route.view)) flowChange(event.target, context());
   else if (event.target.name === "payment" && ui.cg) flowChange(event.target, context());
 });
 
 root.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (event.target.dataset.form === "shopSearch") {
+    /* v64: the home hero form and the shops-view search panel share this
+       handler; both land on the shops view with the chosen conditions. */
+    const form = new FormData(event.target);
+    const value = (name) => {
+      const entry = form.get(name);
+      return typeof entry === "string" && entry ? entry : undefined;
+    };
+    go(url("shops", { region: value("region"), genre: value("genre"),
+      query: (form.get("keyword") ?? "").toString().trim(),
+      price: value("price"), sort: value("sort") }), "#page-title");
+    return;
+  }
   if (event.target.dataset.form === "homeFilters") {
     const form = new FormData(event.target);
     go(url("today", { ...route, query: form.get("query").trim(), area: form.get("area") }), '.filter-toggle');
