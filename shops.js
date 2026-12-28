@@ -39,6 +39,36 @@ function coverVariant(id) {
   return hash % 3;
 }
 
+/* v67: shop-level "right now" state, shared by the search view's state
+   toggles and the shop card's Available pill. Judged only with the
+   existing helpers — shiftForDate for today's shift and directory.js
+   isAvailableNow (the cast pill's own logic) — so the filter and the
+   pills on screen always agree. The member index is cached per members
+   array so cards and filtering stay cheap. */
+const memberIndexCache = new WeakMap();
+function memberIndex(members) {
+  let index = memberIndexCache.get(members);
+  if (!index) {
+    index = new Map((members ?? []).map((member) => [member.id, member]));
+    memberIndexCache.set(members, index);
+  }
+  return index;
+}
+
+export function shopCastState(shop, context) {
+  const byId = memberIndex(context.members);
+  let onDuty = false;
+  for (const id of shop.cast ?? []) {
+    const member = byId.get(id);
+    if (!member) continue;
+    const shift = shiftForDate(member, context.day);
+    if (!shift) continue;
+    onDuty = true;
+    if (isAvailableNow(member, shift, context)) return { onDuty, available: true };
+  }
+  return { onDuty, available: false };
+}
+
 export function shopCard(shop, context) {
   const { lang, t, url } = context;
   const title = localLabel(shop.name, lang);
@@ -48,9 +78,15 @@ export function shopCard(shop, context) {
         <strong class="shop-card-cover-name">${escape(title)}</strong>
         <span class="shop-card-cover-area">${escape(localLabel(shop.area, lang))}</span>
       </div>`;
+  /* v67: the same green Available pill the cast cards carry, shown when
+     anyone on this shop's roster is available right now. */
+  const availPill = shopCastState(shop, context).available
+    ? `<span class="card-earliest card-earliest--available shop-card-avail"><span class="avail-dot" aria-hidden="true"></span>${t("available")}</span>`
+    : "";
   return `<li class="shop-card v4-shop-card${source ? "" : " shop-card--text"}" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
     <a href="${escape(url("shop", { shop: shop.id }))}" data-route class="shop-card-link">
       ${source ? photo({ src: source, alt: title, label: t("photo"), shape: "wide" }) : cover}
+      ${availPill}
       <div class="shop-card-copy">
         <strong>${escape(title)}</strong>
         <span>${escape(localLabel(shop.area, lang))}</span>
@@ -84,7 +120,8 @@ export const shopPriceBuckets = {
   o16000: (course) => course > 16000,
 };
 
-export function filterShops(shops, { region, genre, query, price, lang }) {
+export function filterShops(shops, conditions) {
+  const { region, genre, query, price, avail, duty, lang } = conditions;
   const queryText = (query ?? "").trim().toLocaleLowerCase(lang);
   return shops.filter((shop) => {
     if (region && shop.prefecture !== region) return false;
@@ -95,6 +132,13 @@ export function filterShops(shops, { region, genre, query, price, lang }) {
     }
     if (queryText && !Object.values(shop.name ?? {})
       .some((name) => String(name).toLocaleLowerCase(lang).includes(queryText))) return false;
+    /* v67: state toggles, judged by shopCastState (shared with the card
+       pill). Both on = AND. */
+    if (avail || duty) {
+      const state = shopCastState(shop, conditions);
+      if (duty && !state.onDuty) return false;
+      if (avail && !state.available) return false;
+    }
     return true;
   });
 }
@@ -115,34 +159,83 @@ function shopGenreOptions(shops) {
   return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
 }
 
+/* v67: the search panel is chip-first, following the large-portal
+   pattern. Keyword and sort stay in the form — the chip/toggle
+   conditions ride along in hidden inputs so a keyword submit keeps
+   them — while area / genre / price / state are chip links that apply
+   instantly, and the active conditions are repeated as removable chips
+   under the form. The mode tabs put cast search on the same surface. */
 function shopSearchPanel(context, choices) {
-  const { t, lang, url, region, genre, query, price, sort, shops } = context;
+  const { t, lang, url, region, genre, query, price, sort, avail, duty, shops, regionGroups } = context;
   const genres = shopGenreOptions(shops);
-  return `<form class="shop-search" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
+  const base = { region: region ?? undefined, genre: genre ?? undefined,
+    query: query || undefined, price: price || undefined, sort: sort || undefined,
+    avail: avail || undefined, duty: duty || undefined };
+  const href = (patch) => escape(url("shops", { ...base, ...patch }));
+  const chip = (label, patch, active) => `<a href="${href(patch)}" data-route data-stay="shopFilter"
+    class="chip" ${active ? 'aria-current="true"' : ""}>${escape(label)}</a>`;
+  const areaChip = (id, name, active) => `<a href="${href({ region: id || undefined })}" data-route
+    class="chip" ${active ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
+  const conditions = [];
+  if (query) conditions.push({ label: query, dimension: t("shopKeyword"), patch: { query: undefined } });
+  if (region) {
+    const pref = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region);
+    conditions.push({ label: pref ? localLabel(pref.name, lang) : region, dimension: t("area"), patch: { region: undefined } });
+  }
+  if (genre) {
+    const entry = genres.find(({ slug }) => slug === genre);
+    conditions.push({ label: entry ? localLabel(entry.labels, lang) : genre, dimension: t("genre"), patch: { genre: undefined } });
+  }
+  if (price) conditions.push({ label: t(`price_${price}`), dimension: t("priceRange"), patch: { price: undefined } });
+  if (avail) conditions.push({ label: t("availableOnly"), dimension: t("filterState"), patch: { avail: undefined } });
+  if (duty) conditions.push({ label: t("onDutyOnly"), dimension: t("filterState"), patch: { duty: undefined } });
+  return `<nav class="shop-mode-tabs" aria-label="${t("shopSearch")}">
+      <a class="shop-mode-tab" href="${href({})}" data-route aria-current="page">${t("searchByShop")}</a>
+      <a class="shop-mode-tab" href="${escape(url("roster"))}" data-route>${t("searchByCast")}</a>
+    </nav>
+    <form class="shop-search" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
+    <input type="hidden" name="region" value="${escape(region ?? "")}">
+    <input type="hidden" name="genre" value="${escape(genre ?? "")}">
+    <input type="hidden" name="price" value="${escape(price ?? "")}">
+    <input type="hidden" name="avail" value="${escape(avail ?? "")}">
+    <input type="hidden" name="duty" value="${escape(duty ?? "")}">
     <div class="shop-search-fields">
       <label class="field shop-search-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60"
         value="${escape(query)}" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
-      <label class="field">${t("area")}<select name="region">
-        <option value="">${t("allAreas")}</option>
-        ${choices.map((item) => `<option value="${item.id}" ${item.id === region ? "selected" : ""}>${escape(localLabel(item.name, lang))}</option>`).join("")}
-      </select></label>
-      <label class="field">${t("genre")}<select name="genre">
-        <option value="">${t("allGenres")}</option>
-        ${genres.map(({ slug, labels }) => `<option value="${slug}" ${slug === genre ? "selected" : ""}>${escape(localLabel(labels, lang))}</option>`).join("")}
-      </select></label>
-      <label class="field">${t("priceRange")}<select name="price">
-        <option value="">${t("allPrices")}</option>
-        ${Object.keys(shopPriceBuckets).map((key) => `<option value="${key}" ${key === price ? "selected" : ""}>${t(`price_${key}`)}</option>`).join("")}
-      </select></label>
       <label class="field">${t("sortLabel")}<select name="sort" data-field="shopSort">
         <option value="">${t("shopSortDefault")}</option>
         ${[["rating", "shopSortRating"], ["reviews", "shopSortReviews"], ["name", "shopSortName"]]
           .map(([value, key]) => `<option value="${value}" ${value === sort ? "selected" : ""}>${t(key)}</option>`).join("")}
       </select></label>
     </div>
-    <div class="button-row"><button class="button button--primary" type="submit">${t("searchShops")}</button>
-      <a class="button button--light" href="${escape(url("shops"))}" data-route>${t("resetFilters")}</a></div>
-  </form>`;
+    <div class="button-row"><button class="button button--primary" type="submit">${t("searchShops")}</button></div>
+  </form>
+  ${conditions.length ? `<div class="shop-conditions" role="group" aria-label="${t("activeFilters")}">
+    <span class="shop-conditions-label">${t("activeFilters")}</span>
+    ${conditions.map(({ label, dimension, patch }) => `<a class="chip chip--condition" data-route data-stay="shopFilter"
+      href="${href(patch)}" aria-label="${escape(t("removeFilter", { label: dimension }))}">${escape(label)}<span class="chip-x" aria-hidden="true">×</span></a>`).join("")}
+    <a class="shop-conditions-clear" data-route href="${escape(url("shops"))}">${t("clearAllFilters")}</a>
+  </div>` : ""}
+  <div class="shop-filter-groups">
+    <div class="shop-chip-group">
+      <span class="shop-chip-label">${t("area")}</span>
+      <nav class="area-filters" aria-label="${t("area")}">
+        ${areaChip("", t("allAreas"), !region)}${choices.map((item) => areaChip(item.id, localLabel(item.name, lang), region === item.id)).join("")}
+      </nav>
+    </div>
+    <div class="shop-chip-group">
+      <span class="shop-chip-label">${t("genre")}</span>
+      <div class="chip-row">${chip(t("allGenres"), { genre: undefined }, !genre)}${genres.map(({ slug, labels }) => chip(localLabel(labels, lang), { genre: slug }, genre === slug)).join("")}</div>
+    </div>
+    <div class="shop-chip-group">
+      <span class="shop-chip-label">${t("priceRange")}</span>
+      <div class="chip-row">${chip(t("allPrices"), { price: undefined }, !price)}${Object.keys(shopPriceBuckets).map((key) => chip(t(`price_${key}`), { price: key }, price === key)).join("")}</div>
+    </div>
+    <div class="shop-chip-group">
+      <span class="shop-chip-label">${t("filterState")}</span>
+      <div class="chip-row">${chip(t("availableOnly"), { avail: avail ? undefined : "1" }, Boolean(avail))}${chip(t("onDutyOnly"), { duty: duty ? undefined : "1" }, Boolean(duty))}</div>
+    </div>
+  </div>`;
 }
 
 function shopList(context) {
@@ -150,22 +243,27 @@ function shopList(context) {
   const registered = new Set(shops.map((item) => item.prefecture));
   const choices = regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => registered.has(id) || id === region);
   /* v64: with any search condition on, the result is one flat grid; with
-     none, the classic layout (featured section + standard grid) stays. */
-  const searching = Boolean(context.query || context.genre || context.price || context.sort);
+     none, the classic layout (featured section + standard grid) stays.
+     v67: the state toggles count as search conditions too. */
+  const searching = Boolean(context.query || context.genre || context.price || context.sort || context.avail || context.duty);
   const matched = sortShopResults(filterShops(shops, context), context);
   const standard = searching ? matched : matched.filter((shop) => !shop.featured);
-  const filter = (id, name) => `<a href="${escape(url("shops", { region: id }))}" data-route class="chip"
-    ${(region ?? "") === id ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
   const prefecture = region ? regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region) : null;
+  /* v67: the heading follows the "{area} / {genre}" form with the hit
+     count always beside it; with neither condition the generic
+     directory heading stays. */
+  const genreEntry = context.genre ? shopGenreOptions(shops).find(({ slug }) => slug === context.genre) : null;
+  const heading = prefecture && genreEntry
+    ? t("shopsTitleAreaGenre", { area: localLabel(prefecture.name, lang), genre: localLabel(genreEntry.labels, lang) })
+    : prefecture ? t("shopsTitleArea", { area: localLabel(prefecture.name, lang) })
+    : genreEntry ? t("shopsTitleGenre", { genre: localLabel(genreEntry.labels, lang) })
+    : t("nationalShops");
   return `<main id="main" class="container content-page feed-container shops-page">
     ${breadcrumbs(context, prefecture
       ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
       : [homeSegment(context), [null, t("nationalShops")]])}
-    ${pageTitle(t("nationalShops"), `<strong class="directory-count">${matched.length}</strong>`)}
+    ${pageTitle(heading, `<strong class="directory-count">${t("totalCount", { count: matched.length })}</strong>`)}
     ${shopSearchPanel(context, choices)}
-    <nav class="area-filters" aria-label="${t("area")}">
-      ${filter("", t("allAreas"))}${choices.map((item) => filter(item.id, localLabel(item.name, lang))).join("")}
-    </nav>
     ${searching ? "" : featuredShopSection(matched, context)}
     ${standard.length ? `<ul class="shop-grid v4-shop-grid">${standard.map((shop) => shopCard(shop, context)).join("")}</ul>` : ""}
     ${matched.length ? "" : `<p class="empty-state">${t(searching ? "noShopsFound" : "noRegionalShops")}</p>`}

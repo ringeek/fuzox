@@ -4835,3 +4835,108 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   .shops-page .shop-search-fields { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .shops-page .shop-search-keyword { grid-column: span 2; }
 }
+
+/* ===== v67.css ===== */
+/* v67: search-surface redesign, following the large-portal pattern.
+   (1) The active conditions sit in a removable-chip bar under the
+   search form (x removes one condition, "clear all" resets). (2) Area /
+   genre / price / state filters are chip links that apply instantly —
+   selects survive only for keyword (form) and sort. (3) The hero's
+   area / genre selects become chip radio groups with the same look.
+   (4) Shop cards carry the cast cards' green Available pill when anyone
+   on the roster is available right now. */
+
+/* ---- mode tabs: shop search / cast search on one surface ---- */
+.shop-mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  border-bottom: 2px solid var(--line);
+}
+.shop-mode-tab {
+  margin-bottom: -2px;
+  padding: 9px 16px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 850;
+  text-decoration: none;
+}
+.shop-mode-tab[aria-current="page"] { border-bottom-color: var(--pink); color: var(--black); }
+
+/* ---- search form: keyword + sort only ---- */
+.shop-search-fields { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .shop-search-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+@media (min-width: 1180px) {
+  .shops-page .shop-search-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .shops-page .shop-search-keyword { grid-column: auto; }
+}
+
+/* ---- active-condition chips ---- */
+.shop-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #f0c9da;
+  border-radius: 12px;
+  background: var(--pink-soft);
+}
+.shop-conditions-label { color: #4c4750; font-size: .78rem; font-weight: 850; letter-spacing: .05em; }
+.chip--condition {
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 8px 5px 13px;
+  border-color: var(--pink-fill);
+  background: var(--pink-fill);
+  color: #fff;
+}
+.chip-x {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .25);
+  font-size: .82rem;
+  line-height: 1;
+}
+.shop-conditions-clear { margin-left: auto; color: var(--pink); font-size: .82rem; font-weight: 800; }
+
+/* ---- chip filter groups ---- */
+.shop-filter-groups { display: grid; gap: 12px; margin: 0 0 16px; }
+.shop-chip-group { display: grid; gap: 6px; min-width: 0; }
+.shop-chip-label { color: #4c4750; font-size: .78rem; font-weight: 850; letter-spacing: .05em; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.shop-chip-group .area-filters { margin-bottom: 0; }
+
+/* ---- hero chip radios ---- */
+.hero-chip-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.hero-chip-group legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: #4c4750;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .05em;
+}
+.chip-radio { position: relative; display: inline-flex; cursor: pointer; }
+.chip-radio input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.chip-radio input:checked + .chip { border-color: var(--pink-fill); background: var(--pink-fill); color: #fff; }
+.chip-radio input:focus-visible + .chip { box-shadow: 0 0 0 3px rgb(255 46 136 / .35); }
+.search-hero-keyrow { display: grid; gap: 10px; }
+.search-hero-castrow { margin: 10px 0 0; }
+.search-hero-cast { color: var(--pink); font-weight: 850; text-decoration: none; }
+@media (min-width: 720px) {
+  .search-hero-form { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+  .search-hero-keyrow { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+
+/* ---- shop card Available pill ---- */
+.shop-card-link { position: relative; }
+.shop-card .card-earliest { top: 8px; right: 8px; }
+.rank-list .shop-card .card-earliest { display: none; }

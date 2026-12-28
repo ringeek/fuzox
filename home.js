@@ -306,17 +306,26 @@ function searchHero(context) {
       <h2 class="search-hero-title">${t("searchHeroTitle")}</h2>
       <p class="search-hero-copy">${t("searchHeroCopy")}</p>
       <form class="search-hero-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
-        <label class="field">${t("area")}<select name="region">
-          <option value="" ${initialRegion ? "" : "selected"}>${t("allAreas")}</option>
-          ${prefectures.map((item) => `<option value="${item.id}" ${item.id === initialRegion ? "selected" : ""}>${escape(localLabel(item.name, lang))}</option>`).join("")}
-        </select></label>
-        <label class="field">${t("genre")}<select name="genre">
-          <option value="">${t("allGenres")}</option>
-          ${genres.map(({ slug, labels }) => `<option value="${slug}">${escape(localLabel(labels, lang))}</option>`).join("")}
-        </select></label>
-        <label class="field search-hero-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
-        <button class="button button--primary search-hero-button" type="submit">${t("searchShops")}</button>
+        <fieldset class="hero-chip-group">
+          <legend>${t("area")}</legend>
+          <div class="chip-row">
+            <label class="chip-radio"><input type="radio" name="region" value="" ${initialRegion ? "" : "checked"}><span class="chip">${t("allAreas")}</span></label>
+            ${prefectures.map((item) => `<label class="chip-radio"><input type="radio" name="region" value="${item.id}" ${item.id === initialRegion ? "checked" : ""}><span class="chip">${escape(localLabel(item.name, lang))}</span></label>`).join("")}
+          </div>
+        </fieldset>
+        <fieldset class="hero-chip-group">
+          <legend>${t("genre")}</legend>
+          <div class="chip-row">
+            <label class="chip-radio"><input type="radio" name="genre" value="" checked><span class="chip">${t("allGenres")}</span></label>
+            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip">${escape(localLabel(labels, lang))}</span></label>`).join("")}
+          </div>
+        </fieldset>
+        <div class="search-hero-keyrow">
+          <label class="field search-hero-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
+          <button class="button button--primary search-hero-button" type="submit">${t("searchShops")}</button>
+        </div>
       </form>
+      <p class="search-hero-castrow"><a class="search-hero-cast" href="${escape(url("roster"))}" data-route>${t("searchByCast")} ›</a></p>
       <div class="search-hero-locate">
         <button type="button" class="chip" data-action="locate" ${ui.locating ? "disabled" : ""}>${t(ui.locating ? "locating" : "nearby")}</button>
         ${ui.geoStatus === "nearbyResult" && ui.geoArea ? `<span class="search-hero-current">${t("currentLocation", { area: t(ui.geoArea) })}</span>` : ""}

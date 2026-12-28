@@ -96,6 +96,9 @@ function readRoute() {
     /* v64: shop search conditions (shops view only; strict allow-lists). */
     price: ["u12000", "to16000", "o16000"].includes(params.get("price")) ? params.get("price") : "",
     sort: ["rating", "reviews", "name"].includes(params.get("sort")) ? params.get("sort") : "",
+    /* v67: "right now" state toggles (shops view only; "1" or nothing). */
+    avail: params.get("avail") === "1" ? "1" : "",
+    duty: params.get("duty") === "1" ? "1" : "",
     lang: ["en", "ja", "zh", "th", "ko"].includes(preferred) ? preferred : "en",
   };
 }
@@ -116,7 +119,7 @@ const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw:
   singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
   ai: null };
 
-function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, avail, duty, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -137,6 +140,8 @@ function url(view, { area, cast, date, region, shop, column, post, tab, district
   if (view === "ranking" && target) params.set("target", target);
   if (view === "shops" && price) params.set("price", price);
   if (view === "shops" && sort) params.set("sort", sort);
+  if (view === "shops" && avail) params.set("avail", avail);
+  if (view === "shops" && duty) params.set("duty", duty);
   return `${assetURL("")}?${params}`;
 }
 
@@ -527,6 +532,7 @@ root.addEventListener("click", (event) => {
       : link.dataset.stay === "homeChip" ? `[data-filter="${link.dataset.filter}"]`
       : link.dataset.stay === "homeFilter" ? ".filter-toggle"
       : link.dataset.stay === "ranking" ? '.ranking-tabs a[aria-current="page"]'
+      : link.dataset.stay === "shopFilter" ? ".shop-conditions a, .shop-filter-groups [aria-current]"
       : link.closest(".area-filters") ? '.area-filters [aria-current="page"]' : "#page-title";
     go(link.getAttribute("href"), focus);
     return;
@@ -666,9 +672,11 @@ root.addEventListener("change", (event) => {
     go(url("today", { ...route, date: event.target.value }), '[data-field="homeDate"]');
   }
   if (event.target.dataset.field === "shopSort") {
-    /* v64: re-sort the shop search results, keeping the applied conditions. */
+    /* v64: re-sort the shop search results, keeping the applied conditions.
+       v67: the state toggles ride along too. */
     go(url("shops", { region: route.region ?? undefined, genre: route.genre ?? undefined,
-      query: route.query, price: route.price || undefined, sort: event.target.value || undefined }), '[data-field="shopSort"]');
+      query: route.query, price: route.price || undefined, sort: event.target.value || undefined,
+      avail: route.avail || undefined, duty: route.duty || undefined }), '[data-field="shopSort"]');
   }
   if (flowViews.includes(route.view)) flowChange(event.target, context());
   else if (event.target.name === "payment" && ui.cg) flowChange(event.target, context());
@@ -678,7 +686,10 @@ root.addEventListener("submit", (event) => {
   event.preventDefault();
   if (event.target.dataset.form === "shopSearch") {
     /* v64: the home hero form and the shops-view search panel share this
-       handler; both land on the shops view with the chosen conditions. */
+       handler; both land on the shops view with the chosen conditions.
+       v67: the panel form carries the chip/toggle conditions in hidden
+       inputs, so a keyword submit keeps them; the hero form has none of
+       those fields and starts a fresh search, as before. */
     const form = new FormData(event.target);
     const value = (name) => {
       const entry = form.get(name);
@@ -686,7 +697,8 @@ root.addEventListener("submit", (event) => {
     };
     go(url("shops", { region: value("region"), genre: value("genre"),
       query: (form.get("keyword") ?? "").toString().trim(),
-      price: value("price"), sort: value("sort") }), "#page-title");
+      price: value("price"), sort: value("sort"),
+      avail: value("avail"), duty: value("duty") }), "#page-title");
     return;
   }
   if (event.target.dataset.form === "homeFilters") {
