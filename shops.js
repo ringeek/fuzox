@@ -29,13 +29,28 @@ export function shopPriceRange(shop, lang) {
   return shop.maxPrice > base ? `${currency(base, lang)}–${currency(shop.maxPrice, lang)}` : currency(base, lang);
 }
 
+/* v66: shops without a photo get a designed cover (brand gradient,
+   stripe pattern, shop-name typography) in the same 4:3 slot a photo
+   would take, instead of an empty white box. The variant is picked
+   deterministically from the shop id so neighbouring cards differ. */
+function coverVariant(id) {
+  let hash = 0;
+  for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return hash % 3;
+}
+
 export function shopCard(shop, context) {
   const { lang, t, url } = context;
   const title = localLabel(shop.name, lang);
   const source = shop.photos.find(photoSource);
+  const cover = source ? "" : `<div class="shop-card-cover shop-card-cover--v${coverVariant(shop.id)}" aria-hidden="true">
+        <span class="shop-card-cover-genre">${escape(localLabel(shop.genre, lang))}</span>
+        <strong class="shop-card-cover-name">${escape(title)}</strong>
+        <span class="shop-card-cover-area">${escape(localLabel(shop.area, lang))}</span>
+      </div>`;
   return `<li class="shop-card v4-shop-card${source ? "" : " shop-card--text"}" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
     <a href="${escape(url("shop", { shop: shop.id }))}" data-route class="shop-card-link">
-      ${source ? photo({ src: source, alt: title, label: t("photo"), shape: "wide" }) : ""}
+      ${source ? photo({ src: source, alt: title, label: t("photo"), shape: "wide" }) : cover}
       <div class="shop-card-copy">
         <strong>${escape(title)}</strong>
         <span>${escape(localLabel(shop.area, lang))}</span>
@@ -142,7 +157,7 @@ function shopList(context) {
   const filter = (id, name) => `<a href="${escape(url("shops", { region: id }))}" data-route class="chip"
     ${(region ?? "") === id ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
   const prefecture = region ? regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region) : null;
-  return `<main id="main" class="container content-page feed-container">
+  return `<main id="main" class="container content-page feed-container shops-page">
     ${breadcrumbs(context, prefecture
       ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
       : [homeSegment(context), [null, t("nationalShops")]])}

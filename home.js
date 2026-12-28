@@ -1,11 +1,11 @@
 import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, breadcrumbs, dateLabel, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
+import { assetURL, breadcrumbs, dateLabel, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, photoThumbSource, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
 import { diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
-import { featuredShopSection, localLabel } from "./shops.js";
+import { featuredShopSection, localLabel, prioritizeShops } from "./shops.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting"];
@@ -239,12 +239,65 @@ function shopGenreList(shops) {
   return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
 }
 
+/* v66: the hero gains a photo strip assembled from real data only —
+   shop photos first (in recommended order), then the first photo of
+   each cast member belonging to those shops. Decorative: no links. */
+function heroStripPhotos(context) {
+  const picks = [];
+  const seen = new Set();
+  const push = (path) => {
+    if (path && !seen.has(path) && picks.length < 12) { seen.add(path); picks.push(path); }
+  };
+  const ordered = prioritizeShops(context.shops);
+  for (const shop of ordered) {
+    const source = shop.photos.find(photoSource);
+    if (source) push(photoSource(source));
+  }
+  const byId = new Map((context.members ?? []).map((member) => [member.id, member]));
+  for (const shop of ordered) {
+    for (const id of shop.cast ?? []) {
+      const first = byId.get(id)?.media?.photos?.[0];
+      if (first) push(photoThumbSource(first) ?? photoSource(first));
+    }
+  }
+  return picks;
+}
+
+function heroStrip(context) {
+  const picks = heroStripPhotos(context);
+  if (!picks.length) return "";
+  return `<div class="search-hero-strip" aria-hidden="true">${picks.map((path) => `<img src="${escape(path)}" alt="" loading="lazy">`).join("")}</div>`;
+}
+
+/* v66: browse tiles get a media band — a representative photo when the
+   data has one, otherwise a designed gradient band carrying the name
+   in large type (same visual grammar as the no-photo shop cover). */
+function tileMedia(path, label) {
+  return `<span class="search-tile-media">${path
+    ? `<img src="${escape(path)}" alt="" loading="lazy">`
+    : `<span class="search-tile-cover">${escape(label)}</span>`}</span>`;
+}
+
 function searchHero(context) {
   const { t, lang, url, shops, ui, preferredRegion } = context;
   const prefectures = shopPrefectures(context);
   const genres = shopGenreList(shops);
   const inPrefecture = (id) => shops.filter((shop) => shop.prefecture === id).length;
   const inGenre = (slug) => shops.filter((shop) => genreSlugOf(shop) === slug).length;
+  /* v66: representative photos for the browse tiles — a shop photo from
+     the prefecture / genre first, then a cast photo from the area. */
+  const prefecturePhoto = (id) => {
+    const shop = prioritizeShops(shops.filter((item) => item.prefecture === id))
+      .find((item) => item.photos.find(photoSource));
+    if (shop) return photoSource(shop.photos.find(photoSource));
+    const member = (context.members ?? []).find((item) => item.area === id && item.media?.photos?.[0]);
+    return member ? (photoThumbSource(member.media.photos[0]) ?? photoSource(member.media.photos[0])) : null;
+  };
+  const genrePhoto = (slug) => {
+    const shop = prioritizeShops(shops.filter((item) => genreSlugOf(item) === slug))
+      .find((item) => item.photos.find(photoSource));
+    return shop ? photoSource(shop.photos.find(photoSource)) : null;
+  };
   /* v65: the hero's area select starts from the saved preferred region
      (the geolocation result, a manual pick, or the default region). */
   const initialRegion = prefectures.some(({ id }) => id === preferredRegion) ? preferredRegion : "";
@@ -270,16 +323,19 @@ function searchHero(context) {
         <p class="search-hero-privacy">${t("geoPrivacy")}</p>
       </div>
       ${ui.geoStatus === "nearbyFallback" ? `<p class="location-status search-hero-status" role="status">${t("geoFailed")}</p>` : ""}
+      ${heroStrip(context)}
       <div class="search-browse">
         <div class="search-browse-block">
           <h3>${t("searchByArea")}</h3>
           <div class="search-tiles">${prefectures.map((item) => `<a class="search-tile" href="${escape(url("shops", { region: item.id }))}" data-route>
-            <strong>${escape(localLabel(item.name, lang))}</strong><span>${t("shopCount", { count: inPrefecture(item.id) })}</span></a>`).join("")}</div>
+            ${tileMedia(prefecturePhoto(item.id), localLabel(item.name, lang))}
+            <span class="search-tile-body"><strong>${escape(localLabel(item.name, lang))}</strong><span>${t("shopCount", { count: inPrefecture(item.id) })}</span></span></a>`).join("")}</div>
         </div>
         <div class="search-browse-block">
           <h3>${t("searchByGenre")}</h3>
           <div class="search-tiles">${genres.map(({ slug, labels }) => `<a class="search-tile" href="${escape(url("shops", { genre: slug }))}" data-route>
-            <strong>${escape(localLabel(labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span></a>`).join("")}</div>
+            ${tileMedia(genrePhoto(slug), localLabel(labels, lang))}
+            <span class="search-tile-body"><strong>${escape(localLabel(labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span></span></a>`).join("")}</div>
         </div>
       </div>
     </div>

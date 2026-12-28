@@ -1,0 +1,153 @@
+/* v66: UI polish, focused on the search surfaces (home search hero,
+   shops search view, filter parts). (1) Shops without a photo render a
+   designed cover — brand gradient, stripe pattern, shop-name type — in
+   the same 4:3 slot as a photo, so no card reads as a broken white box.
+   (2) The hero and search-panel selects/inputs are custom-styled
+   (chevron, radius, focus ring) while staying native <select> elements,
+   so v64 behaviour and URL parameters are untouched. (3) The hero gets
+   a photo strip assembled from real shop/cast photos, and the browse
+   tiles get media bands. (4) On wide screens the shops view grid goes
+   to four columns and the search panel to one row, for density. */
+
+/* ---- 1. no-photo shop cover ---- */
+.shop-card-cover {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  aspect-ratio: 4 / 3;
+  padding: 12px;
+  overflow: hidden;
+  color: var(--white);
+  background: linear-gradient(140deg, #241a22 0%, #4d1030 58%, #8f1247 115%);
+}
+.shop-card-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg, rgb(255 255 255 / .07) 0 10px, transparent 10px 22px);
+}
+.shop-card-cover::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  right: -12%;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 46 136 / .5), transparent 70%);
+}
+.shop-card-cover--v1 { background: linear-gradient(140deg, #cf155f 0%, #7c0f3c 55%, #1d1520 120%); }
+.shop-card-cover--v2 { background: linear-gradient(140deg, #171219 0%, #33202e 60%, #b71457 130%); }
+.shop-card-cover > * { position: relative; z-index: 1; }
+.shop-card-cover-genre {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--white);
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+.shop-card-cover-name {
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 10px rgb(0 0 0 / .45);
+}
+.shop-card-cover-area { color: #ffd7e8; font-size: .74rem; font-weight: 700; }
+/* v6 centred text-only copies vertically to fill the card; with a cover
+   the copy goes back to a normal top-aligned flow under the cover. */
+.shop-card--text .shop-card-copy { min-height: 0; align-content: start; }
+/* Ranking rows lay the card out sideways with the photo as a column;
+   the cover takes the same column. */
+.rank-list .shop-card-cover { aspect-ratio: auto; height: 100%; padding: 8px; }
+.rank-list .shop-card-cover-name { font-size: .95rem; }
+.rank-list .shop-card--text .shop-card-link:has(> .shop-card-cover) {
+  display: grid;
+  grid-template-columns: minmax(85px, 28%) minmax(0, 1fr);
+}
+
+/* ---- 2. custom selects & inputs (search surfaces only) ---- */
+.search-hero-form select,
+.shop-search select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
+  border: 1.5px solid #d9d3de;
+  border-radius: 10px;
+  background-color: var(--white);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23b71457' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.search-hero-form input[type="search"],
+.shop-search input[type="search"] {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 1.5px solid #d9d3de;
+  border-radius: 10px;
+}
+.search-hero-form select:focus,
+.shop-search select:focus,
+.search-hero-form input[type="search"]:focus,
+.shop-search input[type="search"]:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgb(255 46 136 / .22);
+  outline: none;
+}
+.search-hero-form .field,
+.shop-search .field { gap: 6px; color: #4c4750; font-size: .78rem; letter-spacing: .05em; }
+.search-hero-form { border-color: #f0c9da; border-radius: 16px; box-shadow: 0 10px 28px rgb(183 20 87 / .1); }
+.shop-search { border-radius: 16px; box-shadow: 0 8px 22px rgb(38 32 38 / .06); }
+
+/* ---- 3. hero photo strip & tile media bands ---- */
+.search-hero-strip { display: flex; gap: 6px; margin-top: 14px; }
+.search-hero-strip img {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+@media (max-width: 719.98px) {
+  .search-hero-strip img:nth-child(n + 6) { display: none; }
+}
+.search-tiles .search-tile { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.search-tile-media {
+  display: block;
+  height: 62px;
+  background: linear-gradient(120deg, #2b1c28, #8f1247);
+}
+.search-tile-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.search-tiles .search-tile-cover {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 6px;
+  background: repeating-linear-gradient(115deg, rgb(255 255 255 / .07) 0 8px, transparent 8px 18px);
+  color: #ffd7e8;
+  font-size: .95rem;
+  font-weight: 900;
+  text-align: center;
+}
+.search-tile-body { display: grid; gap: 2px; padding: 8px 12px 10px; }
+.search-tiles .search-tile-body > span { color: var(--muted); font-size: .8rem; font-weight: 700; }
+
+@media (min-width: 720px) {
+  .search-hero-strip img { height: 104px; }
+  .search-tile-media { height: 76px; }
+}
+
+/* ---- 4. shops view density on wide screens ---- */
+@media (min-width: 1180px) {
+  .shops-page .v4-shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .shops-page .featured-shops .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shops-page .shop-search-fields { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shops-page .shop-search-keyword { grid-column: span 2; }
+}
