@@ -113,7 +113,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
+  singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
   ai: null };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, lang = route.lang } = {}) {
@@ -163,6 +163,9 @@ function locate() {
     preferredRegion = supported ? detected : defaultRegion;
     write(geoKey, preferredRegion);
     ui.locating = false;
+    /* v65: remember the freshly detected area so the search hero can
+       label it as the current location (cleared on fallback). */
+    ui.geoArea = supported ? detected : "";
     ui.geoStatus = supported ? "nearbyResult" : "nearbyFallback";
     if (route.view === "today") go(url("today", { ...route, area: preferredRegion }), '[data-action="locate"]');
   };
@@ -182,7 +185,7 @@ function context() {
   const t = (key, values = {}) => (copy[key] ?? messages.en[key] ?? key)
     .replace(/\{(\w+)\}/g, (part, name) => values[name] ?? part);
   return {
-    ...route, ...data, copy, t, url, loadError, wallet, ui,
+    ...route, ...data, copy, t, url, loadError, wallet, ui, preferredRegion,
     member: data?.members?.find(({ id }) => id === route.cast),
     day: japanTime(),
     render, go, transact,
@@ -688,7 +691,16 @@ root.addEventListener("submit", (event) => {
   }
   if (event.target.dataset.form === "homeFilters") {
     const form = new FormData(event.target);
-    go(url("today", { ...route, query: form.get("query").trim(), area: form.get("area") }), '.filter-toggle');
+    const manualArea = form.get("area");
+    /* v65: a concrete area picked by hand outranks the geolocation
+       result, so it becomes the saved preferred region. */
+    if (areas.includes(manualArea)) {
+      preferredRegion = manualArea;
+      write(geoKey, preferredRegion);
+      ui.geoArea = "";
+      ui.geoStatus = "";
+    }
+    go(url("today", { ...route, query: form.get("query").trim(), area: manualArea }), '.filter-toggle');
     return;
   }
   if (flowViews.includes(route.view)) flowSubmit(event.target, context());

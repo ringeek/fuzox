@@ -1,0 +1,11 @@
+/* v65: current-location lookup inside the home search hero. The locate
+   button reuses the existing geolocation flow (on-device nearest
+   prefecture, saved as the preferred region); the block under the hero
+   form carries the button, the detected-area label, a one-line privacy
+   note and the fallback notice. Nothing is requested until the button
+   is pressed. */
+.search-hero-locate { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; margin-top: 12px; }
+.search-hero-locate .chip { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
+.search-hero-current { color: var(--black); font-size: .85rem; font-weight: 900; }
+.search-hero-privacy { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .76rem; font-weight: 700; }
+.search-hero-status { margin: 8px 0 0; padding-top: 0; font-weight: 700; }

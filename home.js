@@ -240,19 +240,22 @@ function shopGenreList(shops) {
 }
 
 function searchHero(context) {
-  const { t, lang, url, shops } = context;
+  const { t, lang, url, shops, ui, preferredRegion } = context;
   const prefectures = shopPrefectures(context);
   const genres = shopGenreList(shops);
   const inPrefecture = (id) => shops.filter((shop) => shop.prefecture === id).length;
   const inGenre = (slug) => shops.filter((shop) => genreSlugOf(shop) === slug).length;
+  /* v65: the hero's area select starts from the saved preferred region
+     (the geolocation result, a manual pick, or the default region). */
+  const initialRegion = prefectures.some(({ id }) => id === preferredRegion) ? preferredRegion : "";
   return `<section class="search-hero">
     <div class="container search-hero-inner">
       <h2 class="search-hero-title">${t("searchHeroTitle")}</h2>
       <p class="search-hero-copy">${t("searchHeroCopy")}</p>
       <form class="search-hero-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
         <label class="field">${t("area")}<select name="region">
-          <option value="">${t("allAreas")}</option>
-          ${prefectures.map((item) => `<option value="${item.id}">${escape(localLabel(item.name, lang))}</option>`).join("")}
+          <option value="" ${initialRegion ? "" : "selected"}>${t("allAreas")}</option>
+          ${prefectures.map((item) => `<option value="${item.id}" ${item.id === initialRegion ? "selected" : ""}>${escape(localLabel(item.name, lang))}</option>`).join("")}
         </select></label>
         <label class="field">${t("genre")}<select name="genre">
           <option value="">${t("allGenres")}</option>
@@ -261,6 +264,12 @@ function searchHero(context) {
         <label class="field search-hero-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
         <button class="button button--primary search-hero-button" type="submit">${t("searchShops")}</button>
       </form>
+      <div class="search-hero-locate">
+        <button type="button" class="chip" data-action="locate" ${ui.locating ? "disabled" : ""}>${t(ui.locating ? "locating" : "nearby")}</button>
+        ${ui.geoStatus === "nearbyResult" && ui.geoArea ? `<span class="search-hero-current">${t("currentLocation", { area: t(ui.geoArea) })}</span>` : ""}
+        <p class="search-hero-privacy">${t("geoPrivacy")}</p>
+      </div>
+      ${ui.geoStatus === "nearbyFallback" ? `<p class="location-status search-hero-status" role="status">${t("geoFailed")}</p>` : ""}
       <div class="search-browse">
         <div class="search-browse-block">
           <h3>${t("searchByArea")}</h3>
