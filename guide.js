@@ -19,7 +19,10 @@ export const genreGuideOrder = ["hotel-health", "onakura-hotel-health", "luxury-
 
 export const genreGuide = {
   "hotel-health": {
-    plain: { en: "Hotel health", ja: "ホテヘル", zh: "酒店保健", th: "โฮเทลเฮลท์", ko: "호텔 헬스" },
+    /* v70: the main name is plain language a first-time visitor can
+       decode; the industry term moves to `aka`, shown as a byline. */
+    plain: { en: "Meet at a love hotel", ja: "ホテヘル", zh: "酒店保健", th: "โฮเทลเฮลท์", ko: "호텔 헬스" },
+    aka: { en: "Hotel health" },
     tagline: {
       en: "Meet at a love hotel — no need to invite anyone to your own room",
       ja: "ラブホテルで会うタイプ。自分の部屋に呼ばなくてOK",
@@ -64,7 +67,8 @@ export const genreGuide = {
     },
   },
   "onakura-hotel-health": {
-    plain: { en: "Onakura / hotel health", ja: "オナクラ・ホテヘル", zh: "Onakura·酒店保健", th: "โอนาคุระ / โฮเทลเฮลท์", ko: "오나쿠라·호텔 헬스" },
+    plain: { en: "Watch in a private room", ja: "オナクラ・ホテヘル", zh: "Onakura·酒店保健", th: "โอนาคุระ / โฮเทลเฮลท์", ko: "오나쿠라·호텔 헬스" },
+    aka: { en: "Onakura / hotel health" },
     tagline: {
       en: "A lighter, watch-style service in a private room",
       ja: "個室で楽しむ、軽めの鑑賞型スタイル",
@@ -109,7 +113,8 @@ export const genreGuide = {
     },
   },
   "luxury-delivery-health": {
-    plain: { en: "Luxury delivery health", ja: "高級デリヘル", zh: "高级外派保健", th: "เดลิเวอรี่เฮลท์ระดับหรู", ko: "고급 데리헤루" },
+    plain: { en: "She comes to your hotel", ja: "高級デリヘル", zh: "高级外派保健", th: "เดลิเวอรี่เฮลท์ระดับหรู", ko: "고급 데리헤루" },
+    aka: { en: "Luxury delivery health" },
     tagline: {
       en: "She comes to your hotel room — a premium type, booked ahead",
       ja: "自分のホテルに来てくれる、事前予約制のプレミアム型",
@@ -190,7 +195,21 @@ function factRows(entry, context, slug) {
 
 function genreName(entry, lang) {
   const plain = label(entry.plain, lang);
-  return lang === "ja" ? plain : `${plain} (${label(entry.plain, "ja")})`;
+  if (lang === "ja") return plain;
+  /* v70: English shows the plain name with the industry term as the
+     byline; other languages keep the Japanese name as the byline. */
+  if (lang === "en" && entry.aka?.en) return `${plain} (${entry.aka.en})`;
+  return `${plain} (${label(entry.plain, "ja")})`;
+}
+
+/* v70: the display name for a genre wherever the search surfaces name
+   one (chips, headings). English gets the guide's plain name, so the
+   industry term never stands alone as a heading; every other language
+   keeps the data label it already had. */
+export function genreDisplayName(slug, labels, lang) {
+  const entry = genreGuide[slug];
+  if (lang === "en" && entry?.plain?.en) return entry.plain.en;
+  return label(labels, lang);
 }
 
 function genreCard(slug, context) {

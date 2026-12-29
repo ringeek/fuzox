@@ -7,7 +7,7 @@ import { shopCourseGachaSection } from "./course-gacha.js";
 import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 import { shopContactRows } from "./contact.js";
-import { genreTagline } from "./guide.js";
+import { genreDisplayName, genreTagline } from "./guide.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -110,6 +110,36 @@ function shopListingLinks(entry, context) {
   </section>`;
 }
 
+/* v70: the base course's length in minutes, derived only from the
+   shop's own listed data — the price-table row whose price equals the
+   base course price, or the explicit baseCourseMinutes field when the
+   table carries no row at that price. Shops with neither get no
+   minutes annotation; a length is never guessed. */
+export function baseCourseMinutes(shop) {
+  const base = shop?.prices?.course;
+  if (Number.isFinite(base)) {
+    for (const row of shop.priceTable ?? []) {
+      if (row.price !== base) continue;
+      const text = `${row.label?.ja ?? ""} ${row.label?.en ?? ""}`;
+      const match = text.match(/(\d+)\s*(?:分|min)/i);
+      if (match) return Number(match[1]);
+    }
+  }
+  return Number.isFinite(shop?.baseCourseMinutes) ? shop.baseCourseMinutes : null;
+}
+
+/* v70: international-guest badges. A badge exists only when the shop
+   data carries the verified "ok" flag (set from public sources, or by
+   the shop itself through the admin settings export). Absence of the
+   flag means "not confirmed" and shows nothing. */
+export function intlBadges(shop, context) {
+  const { t } = context;
+  const badges = [];
+  if (shop.intlGuests === "ok") badges.push(`<span class="intl-badge intl-badge--guests">${escape(t("intlGuestsBadge"))}</span>`);
+  if (shop.intlSupport === "ok") badges.push(`<span class="intl-badge intl-badge--support">${escape(t("intlSupportBadge"))}</span>`);
+  return badges.length ? `<span class="intl-badges">${badges.join("")}</span>` : "";
+}
+
 /* v66: shops without a photo get a designed cover (brand gradient,
    stripe pattern, shop-name typography) in the same 4:3 slot a photo
    would take, instead of an empty white box. The variant is picked
@@ -164,6 +194,11 @@ export function shopCard(shop, context) {
   const availPill = shopCastState(shop, context).available
     ? `<span class="card-earliest card-earliest--available shop-card-avail"><span class="avail-dot" aria-hidden="true"></span>${t("available")}</span>`
     : "";
+  /* v70: the price line names the base course's length when the data
+     carries it, so a bare yen range is never the whole story. */
+  const minutes = baseCourseMinutes(shop);
+  const range = shopPriceRange(shop, lang);
+  const priceLine = range ? (minutes ? `${t("minutesShort", { minutes })} · ${range}` : range) : "";
   return `<li class="shop-card v4-shop-card${source ? "" : " shop-card--text"}" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
     <a href="${escape(url("shop", { shop: shop.id }))}" data-route class="shop-card-link">
       ${source ? photo({ src: source, alt: title, label: t("photo"), shape: "wide" }) : cover}
@@ -172,8 +207,9 @@ export function shopCard(shop, context) {
         <strong>${escape(title)}</strong>
         <span>${escape(localLabel(shop.area, lang))}</span>
         <span class="shop-genre" data-genre-link="${escape(genreSlugOf(shop))}" role="link" tabindex="0">${escape(localLabel(shop.genre, lang))}</span>
+        ${intlBadges(shop, context)}
         ${shop.reviewCount > 0 ? rating(shop, context) : ""}
-        <span class="shop-card-price">${shopPriceRange(shop, lang) ?? ""}</span>
+        <span class="shop-card-price">${priceLine}</span>
         <span>${t("countCast", { count: shop.cast.length })}</span>
       </div>
     </a>
@@ -202,10 +238,15 @@ export const shopPriceBuckets = {
 };
 
 export function filterShops(shops, conditions) {
-  const { region, genre, query, price, avail, duty, lang } = conditions;
+  const { region, genre, query, price, avail, duty, district, intl, lang } = conditions;
   const queryText = (query ?? "").trim().toLocaleLowerCase(lang);
   return shops.filter((shop) => {
     if (region && shop.prefecture !== region) return false;
+    /* v70: sub-area (district) and verified international-guest
+       conditions. The intl condition matches only shops whose data
+       carries the verified flag — unconfirmed is never treated as OK. */
+    if (district && shop.district !== district) return false;
+    if (intl && shop.intlGuests !== "ok") return false;
     if (genre && genreSlugOf(shop) !== genre) return false;
     if (price) {
       const course = shop.prices?.course;
@@ -245,37 +286,56 @@ function shopGenreOptions(shops) {
    conditions ride along in hidden inputs so a keyword submit keeps
    them — while area / genre / price / state are chip links that apply
    instantly, and the active conditions are repeated as removable chips
-   under the form. The mode tabs put cast search on the same surface. */
+   under the form. The mode tabs put cast search on the same surface.
+   v70: the panel gains a district (city / station) chip group under
+   the chosen prefecture, a verified international-guests toggle in
+   the state group, a plain-language price note, and — on phones — a
+   fold: the filter groups start closed behind a Filters button so
+   the results begin higher, while the active-condition chips stay
+   visible outside the fold. On PC the groups are always shown. */
 function shopSearchPanel(context, choices) {
-  const { t, lang, url, region, genre, query, price, sort, avail, duty, shops, regionGroups } = context;
+  const { t, lang, url, region, genre, query, price, sort, avail, duty, district, intl, shops, regionGroups, curations, ui } = context;
   const genres = shopGenreOptions(shops);
   const base = { region: region ?? undefined, genre: genre ?? undefined,
     query: query || undefined, price: price || undefined, sort: sort || undefined,
-    avail: avail || undefined, duty: duty || undefined };
+    avail: avail || undefined, duty: duty || undefined,
+    district: district || undefined, intl: intl || undefined };
   const href = (patch) => escape(url("shops", { ...base, ...patch }));
   const chip = (label, patch, active) => `<a href="${href(patch)}" data-route data-stay="shopFilter"
     class="chip" ${active ? 'aria-current="true"' : ""}>${escape(label)}</a>`;
   /* v68: genre chips carry the type's one-line explanation under the
      name, so a first-time visitor is never faced with a bare genre
-     label they cannot decode. */
+     label they cannot decode. v70: in English the main label is the
+     guide's plain name, not the industry term. */
   const genreChip = (slug, labels, active) => `<a href="${href({ genre: slug })}" data-route data-stay="shopFilter"
-    class="chip chip--explained" ${active ? 'aria-current="true"' : ""}><span class="chip-main">${escape(localLabel(labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</a>`;
+    class="chip chip--explained" ${active ? 'aria-current="true"' : ""}><span class="chip-main">${escape(genreDisplayName(slug, labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</a>`;
   const selectedGenre = genre ? genres.find(({ slug }) => slug === genre) : null;
-  const areaChip = (id, name, active) => `<a href="${href({ region: id || undefined })}" data-route
+  /* Changing prefecture always clears the district: districts belong
+     to one prefecture, so carrying one across would empty the list. */
+  const areaChip = (id, name, active) => `<a href="${href({ region: id || undefined, district: undefined })}" data-route
     class="chip" ${active ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
+  /* v70: districts of the chosen prefecture that actually carry a
+     listed shop — nothing is offered that the data does not have. */
+  const districtChoices = region
+    ? (curations?.[region]?.districts ?? []).filter((entry) => shops.some((shop) => shop.prefecture === region && shop.district === entry.id))
+    : [];
+  const selectedDistrict = district ? districtChoices.find(({ id }) => id === district) : null;
   const conditions = [];
   if (query) conditions.push({ label: query, dimension: t("shopKeyword"), patch: { query: undefined } });
   if (region) {
     const pref = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region);
-    conditions.push({ label: pref ? localLabel(pref.name, lang) : region, dimension: t("area"), patch: { region: undefined } });
+    conditions.push({ label: pref ? localLabel(pref.name, lang) : region, dimension: t("area"), patch: { region: undefined, district: undefined } });
   }
+  if (district) conditions.push({ label: selectedDistrict ? localLabel(selectedDistrict.name, lang) : district, dimension: t("district"), patch: { district: undefined } });
   if (genre) {
     const entry = genres.find(({ slug }) => slug === genre);
-    conditions.push({ label: entry ? localLabel(entry.labels, lang) : genre, dimension: t("genre"), patch: { genre: undefined } });
+    conditions.push({ label: entry ? genreDisplayName(entry.slug, entry.labels, lang) : genre, dimension: t("genre"), patch: { genre: undefined } });
   }
   if (price) conditions.push({ label: t(`price_${price}`), dimension: t("priceRange"), patch: { price: undefined } });
   if (avail) conditions.push({ label: t("availableOnly"), dimension: t("filterState"), patch: { avail: undefined } });
   if (duty) conditions.push({ label: t("onDutyOnly"), dimension: t("filterState"), patch: { duty: undefined } });
+  if (intl) conditions.push({ label: t("intlGuestsOnly"), dimension: t("filterState"), patch: { intl: undefined } });
+  const filtersOpen = Boolean(ui?.shopFiltersOpen);
   return `<nav class="shop-mode-tabs" aria-label="${t("shopSearch")}">
       <a class="shop-mode-tab" href="${href({})}" data-route aria-current="page">${t("searchByShop")}</a>
       <a class="shop-mode-tab" href="${escape(url("roster"))}" data-route>${t("searchByCast")}</a>
@@ -286,6 +346,8 @@ function shopSearchPanel(context, choices) {
     <input type="hidden" name="price" value="${escape(price ?? "")}">
     <input type="hidden" name="avail" value="${escape(avail ?? "")}">
     <input type="hidden" name="duty" value="${escape(duty ?? "")}">
+    <input type="hidden" name="district" value="${escape(district ?? "")}">
+    <input type="hidden" name="intl" value="${escape(intl ?? "")}">
     <div class="shop-search-fields">
       <label class="field shop-search-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60"
         value="${escape(query)}" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
@@ -303,6 +365,9 @@ function shopSearchPanel(context, choices) {
       href="${href(patch)}" aria-label="${escape(t("removeFilter", { label: dimension }))}">${escape(label)}<span class="chip-x" aria-hidden="true">×</span></a>`).join("")}
     <a class="shop-conditions-clear" data-route href="${escape(url("shops"))}">${t("clearAllFilters")}</a>
   </div>` : ""}
+  <button type="button" class="filter-toggle shop-filters-toggle" data-action="shopFilters"
+    aria-controls="shop-filters" aria-expanded="${filtersOpen}">${t("filtersToggle")}${conditions.length ? ` (${conditions.length})` : ""}</button>
+  <div id="shop-filters" ${filtersOpen ? "" : "hidden"}>
   <div class="shop-filter-groups">
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("area")}</span>
@@ -310,6 +375,10 @@ function shopSearchPanel(context, choices) {
         ${areaChip("", t("allAreas"), !region)}${choices.map((item) => areaChip(item.id, localLabel(item.name, lang), region === item.id)).join("")}
       </nav>
     </div>
+    ${districtChoices.length ? `<div class="shop-chip-group">
+      <span class="shop-chip-label">${t("district")}</span>
+      <div class="chip-row">${chip(t("allDistricts"), { district: undefined }, !district)}${districtChoices.map((entry) => chip(localLabel(entry.name, lang), { district: entry.id }, district === entry.id)).join("")}</div>
+    </div>` : ""}
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("genre")}</span>
       <div class="chip-row">${chip(t("allGenres"), { genre: undefined }, !genre)}${genres.map(({ slug, labels }) => genreChip(slug, labels, genre === slug)).join("")}</div>
@@ -319,11 +388,13 @@ function shopSearchPanel(context, choices) {
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("priceRange")}</span>
       <div class="chip-row">${chip(t("allPrices"), { price: undefined }, !price)}${Object.keys(shopPriceBuckets).map((key) => chip(t(`price_${key}`), { price: key }, price === key)).join("")}</div>
+      <p class="shop-price-note">${t("priceBasisNote")}</p>
     </div>
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("filterState")}</span>
-      <div class="chip-row">${chip(t("availableOnly"), { avail: avail ? undefined : "1" }, Boolean(avail))}${chip(t("onDutyOnly"), { duty: duty ? undefined : "1" }, Boolean(duty))}</div>
+      <div class="chip-row">${chip(t("availableOnly"), { avail: avail ? undefined : "1" }, Boolean(avail))}${chip(t("onDutyOnly"), { duty: duty ? undefined : "1" }, Boolean(duty))}${chip(t("intlGuestsOnly"), { intl: intl ? undefined : "1" }, Boolean(intl))}</div>
     </div>
+  </div>
   </div>`;
 }
 
@@ -333,19 +404,21 @@ function shopList(context) {
   const choices = regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => registered.has(id) || id === region);
   /* v64: with any search condition on, the result is one flat grid; with
      none, the classic layout (featured section + standard grid) stays.
-     v67: the state toggles count as search conditions too. */
-  const searching = Boolean(context.query || context.genre || context.price || context.sort || context.avail || context.duty);
+     v67: the state toggles count as search conditions too.
+     v70: so do the district and international-guest conditions. */
+  const searching = Boolean(context.query || context.genre || context.price || context.sort || context.avail || context.duty || context.district || context.intl);
   const matched = sortShopResults(filterShops(shops, context), context);
   const standard = searching ? matched : matched.filter((shop) => !shop.featured);
   const prefecture = region ? regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region) : null;
   /* v67: the heading follows the "{area} / {genre}" form with the hit
      count always beside it; with neither condition the generic
-     directory heading stays. */
+     directory heading stays. v70: in English the genre segment uses
+     the guide's plain name. */
   const genreEntry = context.genre ? shopGenreOptions(shops).find(({ slug }) => slug === context.genre) : null;
   const heading = prefecture && genreEntry
-    ? t("shopsTitleAreaGenre", { area: localLabel(prefecture.name, lang), genre: localLabel(genreEntry.labels, lang) })
+    ? t("shopsTitleAreaGenre", { area: localLabel(prefecture.name, lang), genre: genreDisplayName(genreEntry.slug, genreEntry.labels, lang) })
     : prefecture ? t("shopsTitleArea", { area: localLabel(prefecture.name, lang) })
-    : genreEntry ? t("shopsTitleGenre", { genre: localLabel(genreEntry.labels, lang) })
+    : genreEntry ? t("shopsTitleGenre", { genre: genreDisplayName(genreEntry.slug, genreEntry.labels, lang) })
     : t("nationalShops");
   return `<main id="main" class="container content-page feed-container shops-page">
     ${breadcrumbs(context, prefecture
@@ -377,8 +450,13 @@ function shopRates(shop, context) {
       ${groups.extras.length && !shop.fees?.length ? table(groups.extras) : ""}`
     : shop.prices ? priceTable(shop.prices, context) : "";
   const summary = shop.prices ? priceTable(shop.prices, context) : "";
-  return rows || note || basicPlay ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
-    ${rows}${summary && !shop.priceTable?.length ? summary : ""}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}${basicPlay}</section>` : "";
+  /* v70: where the shop's type runs in a love hotel, the room charge
+     being separate is stated right at the prices — the same fact the
+     guide's hotel row carries, never contradicted. */
+  const roomNote = ["hotel-health", "onakura-hotel-health"].includes(genreSlugOf(shop))
+    ? `<p class="shop-prose muted shop-room-note">${escape(t("roomChargeSeparate"))}</p>` : "";
+  return rows || note || basicPlay || roomNote ? `<section class="panel shop-rates"><h2>${t("priceSystem")}</h2>
+    ${rows}${summary && !shop.priceTable?.length ? summary : ""}${roomNote}${note ? `<p class="shop-prose muted">${escape(note)}</p>` : ""}${basicPlay}</section>` : "";
 }
 
 function shopBasics(shop, { lang, t }) {
@@ -550,7 +628,7 @@ function shopHead(entry, context) {
     <div class="shop-head-main">
       <div class="shop-head-info">
         <p class="shop-head-line"><a class="genre-chip" href="${escape(url("genre", { genre: genreSlugOf(entry) }))}" data-route>${escape(localLabel(entry.genre, lang))}</a>
-          ${entry.reviewCount > 0 ? rating(entry, context) : ""}</p>
+          ${entry.reviewCount > 0 ? rating(entry, context) : ""} ${intlBadges(entry, context)}</p>
         ${entry.tel ? `<p class="shop-head-tel"><a href="tel:${escape(entry.tel.replace(/[^+\d]/g, ""))}">☎ ${escape(entry.tel)}</a></p>` : ""}
         ${entry.hours ? `<p class="shop-head-hours">${escape(t("shopHours"))}：${escape(entry.hours)}</p>` : ""}
         ${range ? `<p class="shop-head-price"><a href="${escape(url("shop", { shop: entry.id, tab: "prices" }))}" data-route>${t("priceSystem")}：${escape(range)} ›</a></p>` : ""}

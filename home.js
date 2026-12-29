@@ -6,7 +6,7 @@ import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
 import { featuredShopSection, localLabel, prioritizeShops } from "./shops.js";
-import { genreTagline } from "./guide.js";
+import { genreDisplayName, genreTagline } from "./guide.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting"];
@@ -318,7 +318,7 @@ function searchHero(context) {
           <legend>${t("genre")}</legend>
           <div class="chip-row">
             <label class="chip-radio"><input type="radio" name="genre" value="" checked><span class="chip">${t("allGenres")}</span></label>
-            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip chip--explained"><span class="chip-main">${escape(localLabel(labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</span></label>`).join("")}
+            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip chip--explained"><span class="chip-main">${escape(genreDisplayName(slug, labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</span></label>`).join("")}
           </div>
         </fieldset>
         <div class="search-hero-keyrow">
@@ -346,7 +346,7 @@ function searchHero(context) {
           <h3>${t("searchByGenre")}</h3>
           <div class="search-tiles">${genres.map(({ slug, labels }) => `<a class="search-tile" href="${escape(url("shops", { genre: slug }))}" data-route>
             ${tileMedia(genrePhoto(slug), localLabel(labels, lang))}
-            <span class="search-tile-body"><strong>${escape(localLabel(labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span>${genreTagline(slug, lang) ? `<span class="search-tile-tagline">${escape(genreTagline(slug, lang))}</span>` : ""}</span></a>`).join("")}</div>
+            <span class="search-tile-body"><strong>${escape(genreDisplayName(slug, labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span>${genreTagline(slug, lang) ? `<span class="search-tile-tagline">${escape(genreTagline(slug, lang))}</span>` : ""}</span></a>`).join("")}</div></div>
         </div>
       </div>
     </div>

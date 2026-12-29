@@ -489,17 +489,20 @@ function buildPublishExport(shop) {
   const profileRequests = cpProfileRequests(shop.id);
   const shiftWishes = cpShiftWishes(shop.id);
   const castWishes = cpLimitedWishes(shop.id).map((w) => ({ castId: w.castId, author: w.author || "", want: !!w.want, at: w.at || "" }));
+  const fee = feeSettingsOf(shop);
+  const intl = { guests: !!fee.intlGuests, langSupport: !!fee.intlLangSupport };
   return {
     format: "fuzox-publish-changes/v1",
     generated_at: new Date().toISOString(),
     shop: { id: shop.id, name: ja(shop.name, shop.id) },
-    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。reviews.castReplies は reviews.json の該当店舗 items の index 位置の口コミへ、本人返信（reply とは別に castReply: {text, author, lang, at}）として反映してください。公開側の口コミ返信表示（v39 の reply 表示の仕組み）で本人の返信として表示される前提です。casts.profileRequests は本人からのプロフィール変更申請です。内容を確認のうえ、data/profiles/<castId>.json の profile.ja（キャッチコピーは cast.json の caption.ja）へ手作業で反映してください。casts.shiftWishes は本人の出勤希望です。出勤登録への反映は店舗側の判断で行ってください（希望の提出をもって出勤が確定するものではありません）。limited.castWishes は限定コンテンツへの本人の参加希望です。want が false（参加しない）のキャストは、店舗側の参加設定が ON でも公開データへ反映しないでください（本人の意向が絶対条件です）。",
+    how_to_apply: "reviews.deleted は reviews.json の該当店舗 items から index（または snapshot）一致分を除去し、states の status/reply を反映してください（status が approved 以外のものは公開対象外）。casts.added は cast.json へ追加、casts.hidden は掲載停止として扱ってください。blog.published は data/shop-content.json の blog[shopId] へ、news は shops.json の notices へ（公開期間・ピン留めを考慮して）反映してください。limited.shopEnabled は shops.json の該当店舗の limitedEnabled へ、limited.castOptIn は cast.json の各キャストの limitedOptIn へ反映してください（参加可否はキャスト本人の意向が前提です）。reviews.castReplies は reviews.json の該当店舗 items の index 位置の口コミへ、本人返信（reply とは別に castReply: {text, author, lang, at}）として反映してください。公開側の口コミ返信表示（v39 の reply 表示の仕組み）で本人の返信として表示される前提です。casts.profileRequests は本人からのプロフィール変更申請です。内容を確認のうえ、data/profiles/<castId>.json の profile.ja（キャッチコピーは cast.json の caption.ja）へ手作業で反映してください。casts.shiftWishes は本人の出勤希望です。出勤登録への反映は店舗側の判断で行ってください（希望の提出をもって出勤が確定するものではありません）。limited.castWishes は限定コンテンツへの本人の参加希望です。want が false（参加しない）のキャストは、店舗側の参加設定が ON でも公開データへ反映しないでください（本人の意向が絶対条件です）。intl.guests は shops.json の該当店舗の intlGuests へ、intl.langSupport は intlSupport へ反映してください（true の場合は値「ok」、false の場合はフィールド自体を削除）。公開情報や店舗の申告で確認できる場合のみ「ok」としてください（未確認の店舗に付けないでください）。",
     reviews: { deleted, states, added: addedReviews(shop.id), castReplies },
     casts: { added, hidden, profileRequests, shiftWishes },
     limited: { shopEnabled: limitedShopEnabled(shop), castOptIn: allCasts(shop.id).filter((c) => limitedCastOptIn(c)).map((c) => c.id), castWishes },
+    intl,
     blog: { published: blog.filter((p) => p.status === "published"), drafts: blog.filter((p) => p.status !== "published") },
     news,
-    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, castReplies: castReplies.length, addedCasts: added.length, profileRequests: profileRequests.length, shiftWishes: shiftWishes.length, castWishes: castWishes.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length },
+    counts: { deletedReviews: deleted.length, reviewStates: states.length, addedReviews: addedReviews(shop.id).length, castReplies: castReplies.length, addedCasts: added.length, profileRequests: profileRequests.length, shiftWishes: shiftWishes.length, castWishes: castWishes.length, blogPublished: blog.filter((p) => p.status === "published").length, news: news.length, intlGuests: intl.guests ? 1 : 0, intlLangSupport: intl.langSupport ? 1 : 0 },
   };
 }
 function downloadPublishExport(shop) {
@@ -2993,6 +2996,10 @@ function feeSettingsOf(shop) {
     meeting: "", service: "",
     notify: { newBooking: true, cancel: true, review: false },
     managerPwSet: false,
+    /* v70: 外国人ゲスト対応（初期値は公開データ。公開情報で確認済みの
+       店舗だけが "ok" で入っている） */
+    intlGuests: shop.intlGuests === "ok",
+    intlLangSupport: shop.intlSupport === "ok",
   };
 }
 function saveFeeSettings(shopId, s) {
@@ -3004,7 +3011,7 @@ function viewSettings(el, cur) {
   const tab = tabOf("feeset", "fees");
   el.innerHTML = `<h2>予約・料金設定</h2>
   <p class="notice">設定の保存先は<strong>このブラウザ内（localStorage）のみ</strong>です。公開サイトの料金・店舗情報は変更されません（初期値は公開データ）。<br>※ 権限（スタッフ／リーダー／オーナー）によるメニューの切り分けは、この端末の画面表示上の疑似制御です。実運用では別途アカウント管理が必要です。文字サイズはサイドバー下部の「文字サイズ」からいつでも変更できます。</p>
-  ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["limited", "会員限定コンテンツ"], ["pw", "マネージャパスワード"]], tab)}
+  ${tabsHTML("feeset", [["fees", "料金・入会金・指名料"], ["options", "オプション・交通費"], ["places", "待ち合わせ・サービス場所"], ["notify", "通知設定"], ["intl", "外国人ゲスト対応"], ["limited", "会員限定コンテンツ"], ["pw", "マネージャパスワード"]], tab)}
   <div id="feeset-body"></div>`;
   wireTabs(el, renderApp);
   const body = document.getElementById("feeset-body");
@@ -3083,6 +3090,27 @@ function viewSettings(el, cur) {
       const fd = new FormData(e.target);
       const now = feeSettingsOf(shop);
       now.notify = { newBooking: !!fd.get("newBooking"), cancel: !!fd.get("cancel"), review: !!fd.get("review") };
+      saveFeeSettings(shop.id, now);
+      document.getElementById("fs-flash").textContent = "保存しました";
+    });
+  } else if (tab === "intl") {
+    /* v70: 外国人ゲスト対応。公開サイトのバッジと「外国人ゲスト歓迎
+       （確認済み）」絞り込みの元データ。確認できないのにONにすると
+       事実と違う表示になるため、注意書きを必ず添える。 */
+    body.innerHTML = `<form class="panel" id="fs-form">
+      <h3 style="margin-top:0">外国人ゲスト対応</h3>
+      <p class="notice" style="margin:0 0 10px">この設定は公開サイトの店舗カード・店舗ページのバッジと、店舗検索の「外国人ゲスト歓迎（確認済み）」絞り込みに使われます。<strong>実際に対応できる場合だけONにしてください。</strong>確認が取れていない状態でONにすると、来店した外国人ゲストとのトラブルの原因になります。初期値は公開データの確認済み情報です。</p>
+      <p><label class="switch"><input type="checkbox" name="intlGuests" ${s.intlGuests ? "checked" : ""}><span class="track"></span></label> 外国人ゲスト歓迎（現在：<strong>${s.intlGuests ? "対応可" : "未確認"}</strong>）</p>
+      <p><label class="switch"><input type="checkbox" name="intlLangSupport" ${s.intlLangSupport ? "checked" : ""}><span class="track"></span></label> 外国語（英語など）対応（現在：<strong>${s.intlLangSupport ? "対応可" : "未確認"}</strong>）</p>
+      <p class="hint">この設定はこのブラウザ内（localStorage）に保存されます。<strong>公開サイトへの反映は、「公開反映用エクスポート」のJSONを公開データへ適用した時点</strong>で行われます。</p>
+      <button class="btn" type="submit">保存する</button><span class="saved-flash" id="fs-flash"></span>
+    </form>`;
+    document.getElementById("fs-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const now = feeSettingsOf(shop);
+      now.intlGuests = !!fd.get("intlGuests");
+      now.intlLangSupport = !!fd.get("intlLangSupport");
       saveFeeSettings(shop.id, now);
       document.getElementById("fs-flash").textContent = "保存しました";
     });

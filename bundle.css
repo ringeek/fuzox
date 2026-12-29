@@ -5126,3 +5126,51 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
 .guide-faq-item:last-child { border-bottom: 0; }
 .guide-faq-item dt { font-weight: 800; margin-bottom: 4px; }
 .guide-faq-item dd { margin: 0; line-height: 1.6; color: #4c4750; }
+
+/* ===== v70.css ===== */
+/* v70: the foreigner-eye audit's five fixes.
+   (1) Verified international-guest badges on shop cards and shop
+   pages — shown only for shops whose data carries the verified flag.
+   (2) The base-course price note under the search panel's price
+   chips. (3) The shop search filter groups fold on phones (results
+   start higher) while staying always-visible on PC, where the panel
+   also gets tighter spacing. */
+
+/* ---- (1) international-guest badges ---- */
+.intl-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.intl-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.intl-badge--guests { background: #e7f6ec; color: #14713a; border: 1px solid #9fd8b4; }
+.intl-badge--support { background: var(--pink-soft); color: var(--pink-ink); border: 1px solid #f5b8d0; }
+.shop-card-copy .intl-badges { margin: 1px 0; }
+.shop-head-line .intl-badges { vertical-align: middle; }
+
+/* ---- (2) price basis note ---- */
+.shop-price-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* ---- (3) filter fold (phones) + panel compression (PC) ---- */
+.shop-filters-toggle { margin: 10px 0 2px; }
+@media (min-width: 880px) {
+  /* PC: the fold never applies — groups stay visible, button hidden,
+     and the panel takes less vertical room than before. */
+  .shop-filters-toggle { display: none; }
+  #shop-filters { display: block; }
+  #shop-filters .shop-filter-groups { gap: 10px; margin-top: 10px; }
+  #shop-filters .shop-chip-group { gap: 6px; }
+}
+@media (max-width: 879.98px) {
+  #shop-filters[hidden] { display: none; }
+}

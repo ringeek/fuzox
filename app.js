@@ -115,6 +115,8 @@ function readRoute() {
     /* v67: "right now" state toggles (shops view only; "1" or nothing). */
     avail: params.get("avail") === "1" ? "1" : "",
     duty: params.get("duty") === "1" ? "1" : "",
+    /* v70: verified international-guest filter (shops view only). */
+    intl: params.get("intl") === "1" ? "1" : "",
     lang: ["en", "ja", "zh", "th", "ko"].includes(preferred) ? preferred : "en",
   };
 }
@@ -132,10 +134,10 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, cg: null,
+  singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, shopFiltersOpen: false, cg: null,
   ai: null };
 
-function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, avail, duty, lang = route.lang } = {}) {
+function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, avail, duty, intl, lang = route.lang } = {}) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
   if (area && (area !== "all" || view === "today")) params.set("area", area);
@@ -158,6 +160,7 @@ function url(view, { area, cast, date, region, shop, column, post, tab, district
   if (view === "shops" && sort) params.set("sort", sort);
   if (view === "shops" && avail) params.set("avail", avail);
   if (view === "shops" && duty) params.set("duty", duty);
+  if (view === "shops" && intl) params.set("intl", intl);
   return `${assetURL("")}?${params}`;
 }
 
@@ -623,6 +626,14 @@ root.addEventListener("click", (event) => {
     control.setAttribute("aria-expanded", String(ui.filtersOpen));
     root.querySelector("#home-filters").hidden = !ui.filtersOpen;
     if (ui.filtersOpen) root.querySelector('#home-filters [name="query"]').focus({ preventScroll: true });
+  } else if (action === "shopFilters") {
+    /* v70: on phones the shop search filter groups start folded so
+       results sit higher; the toggle mirrors the home filters pattern.
+       On PC the groups are always visible (CSS), the button hidden. */
+    ui.shopFiltersOpen = !ui.shopFiltersOpen;
+    control.setAttribute("aria-expanded", String(ui.shopFiltersOpen));
+    const box = root.querySelector("#shop-filters");
+    if (box) box.hidden = !ui.shopFiltersOpen;
   } else if (action === "homeLayout") {
     ui.singleColumn = !ui.singleColumn;
     refreshHomeList(true);
@@ -696,7 +707,8 @@ root.addEventListener("change", (event) => {
        v67: the state toggles ride along too. */
     go(url("shops", { region: route.region ?? undefined, genre: route.genre ?? undefined,
       query: route.query, price: route.price || undefined, sort: event.target.value || undefined,
-      avail: route.avail || undefined, duty: route.duty || undefined }), '[data-field="shopSort"]');
+      avail: route.avail || undefined, duty: route.duty || undefined,
+      district: route.district ?? undefined, intl: route.intl || undefined }), '[data-field="shopSort"]');
   }
   if (flowViews.includes(route.view)) flowChange(event.target, context());
   else if (event.target.name === "payment" && ui.cg) flowChange(event.target, context());
@@ -718,7 +730,8 @@ root.addEventListener("submit", (event) => {
     go(url("shops", { region: value("region"), genre: value("genre"),
       query: (form.get("keyword") ?? "").toString().trim(),
       price: value("price"), sort: value("sort"),
-      avail: value("avail"), duty: value("duty") }), "#page-title");
+      avail: value("avail"), duty: value("duty"),
+      district: value("district"), intl: value("intl") }), "#page-title");
     return;
   }
   if (event.target.dataset.form === "homeFilters") {

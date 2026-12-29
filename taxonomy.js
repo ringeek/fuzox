@@ -1,7 +1,7 @@
 import { breadcrumbs, categoryPair, categoryShops, escape, genreShops, genreSlugOf, homeSegment, memberShop, pageTitle } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { tagLabel } from "./i18n.js";
-import { genreIntroBlock } from "./guide.js";
+import { genreDisplayName, genreIntroBlock } from "./guide.js";
 import { shiftForDate } from "./schedule.js";
 import { listingStatsBlock, localLabel, prioritizeShops, shopCard } from "./shops.js";
 
@@ -64,7 +64,9 @@ function genrePage(context) {
   const { genre, shops, t, lang } = context;
   const matched = genreShops(shops, genre ?? "");
   const sample = matched[0];
-  const name = sample ? localLabel(sample.genre, lang) : (genre ?? "");
+  /* v70: in English the page headlines with the guide's plain name;
+     the intro block below carries the industry term as its byline. */
+  const name = sample ? genreDisplayName(genre ?? "", sample.genre, lang) : (genre ?? "");
   return `<main id="main" class="container content-page feed-container taxonomy-page">
     ${breadcrumbs(context, [homeSegment(context), [null, name]])}
     ${pageTitle(name)}

@@ -593,6 +593,8 @@
  {
   "id": "osaka-aiconnect",
   "limitedEnabled": false,
+  "intlGuests": "ok",
+  "intlSupport": "ok",
   "featured": true,
   "name": {
    "en": "ai-connect Nihonbashi",
@@ -1366,6 +1368,8 @@
  {
   "id": "osaka-aiconnect-umeda",
   "limitedEnabled": false,
+  "intlGuests": "ok",
+  "intlSupport": "ok",
   "featured": true,
   "name": {
    "en": "ai-connect Umeda",
@@ -2368,6 +2372,9 @@
  {
   "id": "osaka-casabianca",
   "limitedEnabled": false,
+  "intlGuests": "ok",
+  "intlSupport": "ok",
+  "baseCourseMinutes": 60,
   "featured": true,
   "name": {
    "en": "Casa Bianca",
