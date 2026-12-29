@@ -230,8 +230,12 @@ export function describePage(context, root) {
     breadcrumb.push([headline, canonical]);
     graph.push(trail(breadcrumb));
   }
-  /* v69: an empty combination is not a listing page; noindex it. */
+  /* v69: an empty combination is not a listing page; noindex it.
+     v71: the same honesty applies to prefecture pages — a prefecture
+     with no listed shops is an empty state, not a listing page, so it
+     is noindexed and kept out of the sitemap. */
   const indexable = view === "combo" ? comboShops.length > 0
+    : view === "region" ? shops.some((entry) => entry.prefecture === region)
     : publicIndexViews.includes(view) || Boolean(entity);
   return { title: view === "today" ? "FUZOX（風族）" : `${headline} | FUZOX`,
     summary, image, canonical, graph, indexable, id, extra };

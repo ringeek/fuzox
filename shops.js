@@ -8,6 +8,7 @@ import { shiftForDate, shiftStatus } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 import { shopContactRows } from "./contact.js";
 import { genreDisplayName, genreTagline } from "./guide.js";
+import { areaPicker, areaPickerToggle, areasWithShopsNav } from "./area-picker.js";
 
 const featuredOrder = ["osaka-casabianca", "osaka-aiconnect-umeda", "osaka-aiconnect"];
 
@@ -292,8 +293,13 @@ function shopGenreOptions(shops) {
    the state group, a plain-language price note, and — on phones — a
    fold: the filter groups start closed behind a Filters button so
    the results begin higher, while the active-condition chips stay
-   visible outside the fold. On PC the groups are always shown. */
-function shopSearchPanel(context, choices) {
+   visible outside the fold. On PC the groups are always shown.
+   v71: the flat area chip row is replaced by the shared 47-prefecture
+   picker (area-picker.js): listing prefectures first with counts,
+   the rest greyed as having no listings, grouped by region block and
+   text-filterable. Picking one applies the same region condition
+   (and clears the district) the chips used. */
+function shopSearchPanel(context) {
   const { t, lang, url, region, genre, query, price, sort, avail, duty, district, intl, shops, regionGroups, curations, ui } = context;
   const genres = shopGenreOptions(shops);
   const base = { region: region ?? undefined, genre: genre ?? undefined,
@@ -310,10 +316,6 @@ function shopSearchPanel(context, choices) {
   const genreChip = (slug, labels, active) => `<a href="${href({ genre: slug })}" data-route data-stay="shopFilter"
     class="chip chip--explained" ${active ? 'aria-current="true"' : ""}><span class="chip-main">${escape(genreDisplayName(slug, labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</a>`;
   const selectedGenre = genre ? genres.find(({ slug }) => slug === genre) : null;
-  /* Changing prefecture always clears the district: districts belong
-     to one prefecture, so carrying one across would empty the list. */
-  const areaChip = (id, name, active) => `<a href="${href({ region: id || undefined, district: undefined })}" data-route
-    class="chip" ${active ? 'aria-current="page"' : ""}>${escape(name)}</a>`;
   /* v70: districts of the chosen prefecture that actually carry a
      listed shop — nothing is offered that the data does not have. */
   const districtChoices = region
@@ -371,9 +373,13 @@ function shopSearchPanel(context, choices) {
   <div class="shop-filter-groups">
     <div class="shop-chip-group">
       <span class="shop-chip-label">${t("area")}</span>
-      <nav class="area-filters" aria-label="${t("area")}">
-        ${areaChip("", t("allAreas"), !region)}${choices.map((item) => areaChip(item.id, localLabel(item.name, lang), region === item.id)).join("")}
-      </nav>
+      <div class="shop-area-row">
+        ${areaPickerToggle(context, "shops")}
+        ${region ? `<span class="shop-area-current">${escape(localLabel(regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === region)?.name ?? {}, lang))}</span>` : ""}
+      </div>
+      ${areaPicker(context, { key: "shops", current: region ?? "", stay: "shopFilter",
+        hrefFor: (id) => url("shops", { ...base, region: id, district: undefined }),
+        allHref: url("shops", { ...base, region: undefined, district: undefined }) })}
     </div>
     ${districtChoices.length ? `<div class="shop-chip-group">
       <span class="shop-chip-label">${t("district")}</span>
@@ -400,8 +406,6 @@ function shopSearchPanel(context, choices) {
 
 function shopList(context) {
   const { region, regionGroups, shops, t, lang, url } = context;
-  const registered = new Set(shops.map((item) => item.prefecture));
-  const choices = regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => registered.has(id) || id === region);
   /* v64: with any search condition on, the result is one flat grid; with
      none, the classic layout (featured section + standard grid) stays.
      v67: the state toggles count as search conditions too.
@@ -420,16 +424,25 @@ function shopList(context) {
     : prefecture ? t("shopsTitleArea", { area: localLabel(prefecture.name, lang) })
     : genreEntry ? t("shopsTitleGenre", { genre: genreDisplayName(genreEntry.slug, genreEntry.labels, lang) })
     : t("nationalShops");
+  /* v71: a chosen prefecture with no listed shops at all gets the
+     honest empty state (not a generic "no match"), with onward links
+     to the prefectures that do have listings. */
+  const regionHasNoShops = Boolean(prefecture) && !shops.some((shop) => shop.prefecture === region);
+  const regionBlock = region ? regionGroups.find((group) => group.prefectures.some((item) => item.id === region))?.id : "";
+  const emptyResult = regionHasNoShops
+    ? `<div class="shops-empty-region"><p class="empty-state">${t("noShopsYet", { name: localLabel(prefecture.name, lang) })}</p>
+        ${areasWithShopsNav(context, (id) => url("shops", { region: id }), regionBlock)}</div>`
+    : `<p class="empty-state">${t(searching ? "noShopsFound" : "noRegionalShops")}</p>`;
   return `<main id="main" class="container content-page feed-container shops-page">
     ${breadcrumbs(context, prefecture
       ? [homeSegment(context), [url("region", { region }), localLabel(prefecture.name, lang)], [null, t("nationalShops")]]
       : [homeSegment(context), [null, t("nationalShops")]])}
     ${pageTitle(heading, `<strong class="directory-count">${t("totalCount", { count: matched.length })}</strong>`)}
     <p class="guide-cta-row"><a href="${escape(url("guide"))}" data-route>${t("firstTimeCta")} ›</a></p>
-    ${shopSearchPanel(context, choices)}
+    ${shopSearchPanel(context)}
     ${searching ? "" : featuredShopSection(matched, context)}
     ${standard.length ? `<ul class="shop-grid v4-shop-grid">${standard.map((shop) => shopCard(shop, context)).join("")}</ul>` : ""}
-    ${matched.length ? "" : `<p class="empty-state">${t(searching ? "noShopsFound" : "noRegionalShops")}</p>`}
+    ${matched.length ? "" : emptyResult}
   </main>`;
 }
 

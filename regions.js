@@ -2,14 +2,21 @@ import { breadcrumbs, buttonLink, escape, genreSlugOf, homeSegment, pageTitle } 
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
 import { listingStatsBlock, prioritizeShops, shopCard } from "./shops.js";
+import { areasWithShopsNav, prefectureShopCounts } from "./area-picker.js";
 
 function label(value, lang) {
   return value[lang] ?? value.en;
 }
 
+/* v71: prefecture chips state the listing reality — a shop count for
+   prefectures that have shops, a muted "no listings" label for the
+   rest (the link still lands on the honest empty region page). */
 function regionLink(prefecture, context) {
-  return `<a class="chip" href="${escape(context.url("region", { region: prefecture.id }))}" data-route>
-    ${escape(label(prefecture.name, context.lang))}</a>`;
+  const count = prefectureShopCounts(context.shops).get(prefecture.id) ?? 0;
+  return `<a class="chip region-chip${count ? " region-chip--live" : " region-chip--empty"}" href="${escape(context.url("region", { region: prefecture.id }))}" data-route>
+    ${escape(label(prefecture.name, context.lang))}${count
+      ? `<span class="region-chip-count">${context.t("shopCount", { count })}</span>`
+      : `<span class="region-chip-none">${context.t("noListingsBadge")}</span>`}</a>`;
 }
 
 const tilePositions = {
@@ -35,7 +42,7 @@ function prefectureMap(context) {
   const live = new Set([...shops.map((shop) => shop.prefecture), ...Object.keys(curations ?? {})]);
   const tiles = regionGroups.flatMap((group) => group.prefectures).map((prefecture) => {
     const [col, row] = tilePositions[prefecture.id] ?? [1, 1];
-    return `<a class="map-tile${live.has(prefecture.id) ? " map-tile--live" : ""}"
+    return `<a class="map-tile${live.has(prefecture.id) ? " map-tile--live" : " map-tile--empty"}"
       style="grid-column:${col};grid-row:${row}"
       href="${escape(context.url("region", { region: prefecture.id }))}" data-route>
       ${escape(shortName(prefecture, lang))}</a>`;
@@ -60,6 +67,27 @@ function index(context) {
   </main>`;
 }
 
+/* v71: the honest empty prefecture page — no generic intro promising
+   casts and shops that are not there, just the plain fact that
+   nothing is listed yet, plus routes to the prefectures that do
+   have listings (same region block first). seo.js noindexes these
+   pages and the sitemap omits them. */
+function emptyRegional(context, { group, prefecture }) {
+  const { t, lang, url } = context;
+  return `<main id="main" class="container content-page feed-container region-page region-page--empty">
+    ${breadcrumbs(context, [homeSegment(context), [url("regions"), t("browseRegions")], [null, label(prefecture.name, lang)]])}
+    <div class="region-title">
+      ${pageTitle(t("prefectureTitle", { name: label(prefecture.name, lang) }))}
+      ${buttonLink(url("shops"), t("nationalShops"), "light")}
+    </div>
+    <p class="empty-state region-empty-note">${t("noShopsYet", { name: label(prefecture.name, lang) })}</p>
+    ${areasWithShopsNav(context, (id) => url("region", { region: id }), group.id)}
+    <section class="region-list"><h2>${t("otherRegions")}</h2>
+      <div class="region-links"><a class="chip" href="${escape(url("regions"))}" data-route>${t("browseRegions")}</a></div>
+    </section>
+  </main>`;
+}
+
 function regional(context) {
   const { t, region, district, regionGroups, curations, lang, members, day, shops, url } = context;
   const group = regionGroups.find((item) => item.prefectures.some(({ id }) => id === region));
@@ -67,6 +95,9 @@ function regional(context) {
   const prefecture = group.prefectures.find(({ id }) => id === region);
   const data = curations[region];
   const districts = data?.districts ?? [];
+  if (!districts.length && !shops.some((shop) => shop.prefecture === region)) {
+    return emptyRegional(context, { group, prefecture });
+  }
   const current = districts.find(({ id }) => id === district);
   const visible = current ? [current] : districts;
   const castIds = new Set(visible.flatMap((entry) => entry.cast));

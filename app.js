@@ -134,7 +134,7 @@ let loading = false;
 let lastHomeList = "";
 const ui = { booking: null, slide: 0, drawing: false, drawBatch: null, lastDraw: false, drawError: "",
   collectionOrder: "new", pointMethod: "", notice: "", filtersOpen: false,
-  singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, shopFiltersOpen: false, cg: null,
+  singleColumn: false, locating: false, geoStatus: "", geoArea: "", castSort: "default", castLimits: {}, availFilter: {}, shopFiltersOpen: false, areaPickerOpen: "", cg: null,
   ai: null };
 
 function url(view, { area, cast, date, region, shop, column, post, tab, district, query, filter, period, target, genre, cat, tag, price, sort, avail, duty, intl, lang = route.lang } = {}) {
@@ -634,6 +634,20 @@ root.addEventListener("click", (event) => {
     control.setAttribute("aria-expanded", String(ui.shopFiltersOpen));
     const box = root.querySelector("#shop-filters");
     if (box) box.hidden = !ui.shopFiltersOpen;
+  } else if (action === "areaPicker") {
+    /* v71: the 47-prefecture picker opens in place (same pattern as
+       the filter folds) so surrounding form state survives; the ui
+       flag mirrors the state so a re-render keeps the panel as the
+       user left it. */
+    const key = control.dataset.picker ?? "";
+    const open = ui.areaPickerOpen !== key;
+    ui.areaPickerOpen = open ? key : "";
+    control.setAttribute("aria-expanded", String(open));
+    const box = document.getElementById(control.getAttribute("aria-controls") ?? "");
+    if (box) {
+      box.hidden = !open;
+      if (open) box.querySelector("[data-area-filter]")?.focus({ preventScroll: true });
+    }
   } else if (action === "homeLayout") {
     ui.singleColumn = !ui.singleColumn;
     refreshHomeList(true);
@@ -692,6 +706,29 @@ root.addEventListener("keydown", (event) => {
     event.preventDefault();
     go(url("genre", { genre: genreLink.dataset.genreLink }), "#page-title");
   }
+});
+
+root.addEventListener("input", (event) => {
+  const input = event.target.closest?.("[data-area-filter]");
+  if (!input) return;
+  const panel = input.closest(".area-picker-panel");
+  if (!panel) return;
+  /* v71: filter the 47-prefecture picker in place — re-rendering
+     would drop the typed text and focus. Entry text carries the name
+     in every shipped language plus the romaji id; blocks with no
+     entry left hide, and the no-match note shows when all are gone. */
+  const needle = input.value.trim().toLowerCase();
+  let any = false;
+  for (const entry of panel.querySelectorAll("[data-area-entry]")) {
+    const hit = !needle || (entry.dataset.areaEntry ?? "").includes(needle);
+    entry.hidden = !hit;
+    if (hit) any = true;
+  }
+  for (const block of panel.querySelectorAll("[data-area-block]")) {
+    block.hidden = ![...block.querySelectorAll("[data-area-entry]")].some((entry) => !entry.hidden);
+  }
+  const note = panel.querySelector("[data-area-nomatch]");
+  if (note) note.hidden = any;
 });
 
 root.addEventListener("change", (event) => {

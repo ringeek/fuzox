@@ -7,6 +7,7 @@ import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
 import { featuredShopSection, localLabel, prioritizeShops } from "./shops.js";
 import { genreDisplayName, genreTagline } from "./guide.js";
+import { areaPicker, areaPickerToggle } from "./area-picker.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
 export const filterKeys = ["available", "new", "shooting"];
@@ -314,6 +315,10 @@ function searchHero(context) {
             ${prefectures.map((item) => `<label class="chip-radio"><input type="radio" name="region" value="${item.id}" ${item.id === initialRegion ? "checked" : ""}><span class="chip">${escape(localLabel(item.name, lang))}</span></label>`).join("")}
           </div>
         </fieldset>
+        <div class="hero-area-more">
+          ${areaPickerToggle(context, "hero")}
+          ${areaPicker(context, { key: "hero", current: initialRegion, hrefFor: (id) => url("shops", { region: id }) })}
+        </div>
         <fieldset class="hero-chip-group">
           <legend>${t("genre")}</legend>
           <div class="chip-row">

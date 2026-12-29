@@ -1,0 +1,98 @@
+/* v71: all 47 prefectures, with an area UI designed for the count.
+   (1) The shared prefecture picker (area-picker.js): region blocks,
+   listing prefectures first with a real shop-count badge, the rest
+   greyed with a "no listings" label, plus an in-place text filter.
+   (2) Honest empty states for prefectures without shops, on both the
+   region page and the shop search. (3) Listing state on the region
+   index chips and map tiles. Nothing here displays a count the data
+   does not have. */
+
+/* ---- (1) prefecture picker ---- */
+.area-picker-panel[hidden],
+.area-picker-entry[hidden],
+.area-picker-block[hidden] { display: none; }
+.area-picker-panel { margin-top: 10px; }
+.area-picker {
+  border: 1px solid #e3dfe6;
+  border-radius: 14px;
+  background: white;
+  padding: 12px;
+  box-shadow: 0 2px 5px #2620260a;
+}
+.area-picker-title { display: block; font-size: .84rem; font-weight: 800; margin-bottom: 8px; }
+.area-picker-search { display: block; margin-bottom: 10px; }
+.area-picker-search input { width: 100%; }
+.area-picker-nomatch { margin: 2px 0 8px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+.area-picker-blocks { display: grid; gap: 12px; }
+.area-picker-block h4 {
+  margin: 0 0 6px;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.area-picker-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 6px;
+}
+.area-picker-all { margin-bottom: 10px; }
+.area-picker-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #d7d2da;
+  border-radius: 10px;
+  background: white;
+  font-size: .83rem;
+  font-weight: 750;
+  text-decoration: none;
+  color: inherit;
+}
+.area-picker-entry:hover { border-color: var(--pink-fill); }
+.area-picker-entry.is-active { border-color: var(--pink-fill); background: var(--pink-fill); color: white; }
+.area-picker-badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+  font-size: .68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.area-picker-entry.is-active .area-picker-badge { background: white; }
+.area-picker-entry.is-empty { border-style: dashed; background: #faf8fa; color: #9a93a3; }
+.area-picker-none { flex: none; font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.area-picker-toggle[aria-expanded="true"] { border-color: var(--pink-fill); background: var(--pink-fill); color: white; }
+.hero-area-more { margin-top: 10px; }
+.shop-area-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shop-area-current { font-size: .84rem; font-weight: 800; }
+
+/* ---- (2) honest empty states ---- */
+.region-empty-note { margin: 14px 0 4px; font-size: .95rem; }
+.areas-with-shops .region-links { margin-top: 4px; }
+.shops-empty-region .areas-with-shops { margin-top: 10px; }
+
+/* ---- (3) region index state ---- */
+.region-chip { gap: 7px; }
+.region-chip-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+  font-size: .68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.region-chip--empty { border-style: dashed; background: #faf8fa; color: #9a93a3; }
+.region-chip-none { font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.map-tile--empty { background: #f1eef2; border-color: #ddd8e0; color: #9a93a3; }
+
+@media (max-width: 879.98px) {
+  .area-picker-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .area-picker { padding: 10px; }
+}
