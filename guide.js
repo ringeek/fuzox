@@ -228,6 +228,23 @@ const steps = [
   ["guideStep4Title", "guideStep4Body"],
 ];
 
+/* v69: FAQ entries for the guide page. The price answer quotes the
+   range across every listed shop, computed from the data at render
+   time. seo.js builds the FAQPage structured data from this same
+   function, so the visible text and the markup never drift apart. */
+export function guideFaqEntries(context) {
+  const { t, lang, shops = [] } = context;
+  const courses = shops.map((shop) => shop.prices?.course).filter(Number.isFinite);
+  let range = t("guidePriceVaries");
+  if (courses.length) {
+    const ceilings = shops.map((shop) => shop.maxPrice).filter(Number.isFinite);
+    const min = Math.min(...courses);
+    const max = ceilings.length ? Math.max(...ceilings) : Math.max(...courses);
+    range = max > min ? `${currency(min, lang)}–${currency(max, lang)}` : currency(min, lang);
+  }
+  return [1, 2, 3, 4].map((n) => ({ q: t(`faqQ${n}`), a: t(`faqA${n}`, { range }) }));
+}
+
 /* Situation picks: which type fits, in the order a first-timer
    usually decides — can she come to my room, or do I go out? */
 const picks = [
@@ -269,6 +286,12 @@ export function guidePage(context) {
     <section class="guide-section">
       <h2>${t("guideNotesTitle")}</h2>
       <ul class="guide-notes">${[1, 2, 3, 4].map((n) => `<li>${t(`guideNote${n}`)}</li>`).join("")}</ul>
+    </section>
+    <section class="guide-section guide-faq">
+      <h2>${t("faqTitle")}</h2>
+      <dl class="guide-faq-list">${guideFaqEntries(context).map(({ q, a }) => `
+        <div class="guide-faq-item"><dt>${escape(q)}</dt><dd>${escape(a)}</dd></div>`).join("")}
+      </dl>
     </section>
   </main>`;
 }

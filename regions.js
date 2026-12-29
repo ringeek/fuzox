@@ -1,7 +1,7 @@
-import { breadcrumbs, buttonLink, escape, homeSegment, pageTitle } from "./components.js";
+import { breadcrumbs, buttonLink, escape, genreSlugOf, homeSegment, pageTitle } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
-import { prioritizeShops, shopCard } from "./shops.js";
+import { listingStatsBlock, prioritizeShops, shopCard } from "./shops.js";
 
 function label(value, lang) {
   return value[lang] ?? value.en;
@@ -78,6 +78,9 @@ function regional(context) {
     || (!current && shop.featured && shop.prefecture === region)));
   const related = regionGroups.flatMap((entry) => entry.prefectures.filter((item) =>
     item.id !== region && (entry === group || Object.hasOwn(curations, item.id))));
+  /* v69: combination pages (prefecture × genre) that have shops in
+     this prefecture, linked from the prefecture page. */
+  const comboGenres = [...new Set(shops.filter((shop) => shop.prefecture === region).map((shop) => genreSlugOf(shop)))];
   return `<main id="main" class="container content-page feed-container region-page">
     ${breadcrumbs(context, current
       ? [homeSegment(context), [url("regions"), t("browseRegions")], [url("region", { region }), label(prefecture.name, lang)], [null, label(current.name, lang)]]
@@ -87,6 +90,7 @@ function regional(context) {
       ${buttonLink(url("shops", { region }), t("nationalShops"), "light")}
     </div>
     <p class="region-intro">${escape(data?.intro ? label(data.intro, lang) : t("prefectureIntro"))}</p>
+    ${!current ? listingStatsBlock(regionalShops, context) : ""}
     ${districts.length ? `<nav class="area-filters" aria-label="${t("district")}">
       ${[{ id: "", name: { en: t("allDistricts") } }, ...districts].map((entry) => `
         <a class="chip" href="${escape(url("region", { region, district: entry.id }))}" data-route data-stay="district"
@@ -101,6 +105,12 @@ function regional(context) {
       ${regionalShops.length ? `<ul class="shop-grid v4-shop-grid">${regionalShops.map((shop) => shopCard(shop, context)).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalShops")}</p>`}
     </section>
+    ${comboGenres.length ? `<section class="region-list combo-links"><h2>${t("comboInRegion", { area: label(prefecture.name, lang) })}</h2>
+      <div class="region-links">${comboGenres.map((slug) => {
+        const sample = shops.find((shop) => genreSlugOf(shop) === slug);
+        return `<a class="chip" href="${escape(url("combo", { genre: slug, region }))}" data-route>${escape(t("listingComboHeading", { area: label(prefecture.name, lang), genre: label(sample.genre, lang) }))}</a>`;
+      }).join("")}</div>
+    </section>` : ""}
     <section class="region-list"><h2>${t("otherRegions")}</h2>
       <div class="region-links">${related.map((item) => regionLink(item, context)).join("")}
         <a class="chip" href="${escape(url("regions"))}" data-route>${t("browseRegions")}</a>

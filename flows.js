@@ -1,4 +1,4 @@
-import { adminCastLinks, assetURL, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
+import { adminCastLinks, assetURL, breadcrumbs, buttonLink, cleanEventText, cleanEventTitle, currency, dateLabel, dedupeEventBody, escape, fromPrice, genreShops, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, shopBracket, couponCard, couponDeal } from "./components.js";
 import { followButton, isSignedIn } from "./account.js";
 import { shareLink } from "./social.js";
 import { diaryFeed } from "./diary.js";
@@ -174,6 +174,28 @@ function detailShopInfo(context) {
   </section>`;
 }
 
+/* v69: from a cast page, link up to the listing pages that aggregate
+   her shop — the prefecture page, the genre page and the prefecture ×
+   genre combination page (only when that combination has shops). */
+function detailListingLinks(context) {
+  const { member, shops, regionGroups, t, lang, url } = context;
+  const shop = memberShop(member, shops);
+  if (!shop) return "";
+  const prefecture = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === shop.prefecture);
+  const areaName = prefecture ? localLabel(prefecture.name, lang) : "";
+  const genreName = localLabel(shop.genre, lang);
+  const comboExists = genreShops(shops, genreSlugOf(shop)).some((entry) => entry.prefecture === shop.prefecture);
+  const links = [
+    [url("region", { region: shop.prefecture }), areaName || t("browseRegions")],
+    [url("genre", { genre: genreSlugOf(shop) }), genreName],
+    ...(comboExists ? [[url("combo", { genre: genreSlugOf(shop), region: shop.prefecture }),
+      t("listingComboHeading", { area: areaName, genre: genreName })]] : []),
+  ];
+  return `<section class="panel detail-listing-links"><h2>${t("browseListings")}</h2>
+    <div class="region-links">${links.map(([href, label]) => `<a class="chip" href="${escape(href)}" data-route>${escape(label)}</a>`).join("")}</div>
+  </section>`;
+}
+
 /* v57: members-only (locked) section. Shown ONLY when the shop's
    master switch (shops.json limitedEnabled) is on AND the cast member
    herself opted in (cast.json limitedOptIn). For everyone else the
@@ -269,6 +291,7 @@ function detail(context) {
         </section>
         ${detailPricing(context)}
         ${detailShopInfo(context)}
+        ${detailListingLinks(context)}
         ${posts.length ? `<section class="panel"><h2>${t("posts")}</h2><ul class="thumbnail-grid">
           ${posts.map((post) => `<li>${photo({ src: post.thumbnail, label: t(post.type), shape: "square" })}</li>`).join("")}
         </ul></section>` : ""}

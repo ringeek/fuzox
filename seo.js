@@ -1,9 +1,10 @@
-import { categoryPair, genreShops, personName, photoSource } from "./components.js";
-import { prioritizeShops, shopPriceRange } from "./shops.js";
+import { categoryPair, categoryShops, genreShops, genreSlugOf, memberShop, personName, photoSource } from "./components.js";
+import { listingStatsLine, prioritizeShops, shopPriceRange } from "./shops.js";
+import { guideFaqEntries } from "./guide.js";
 import { tagLabel, trField } from "./i18n.js";
 
 export const publishedBase = "https://ringeek.github.io/fuzox/";
-export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category", "guide"];
+export const publicIndexViews = ["today", "roster", "regions", "shops", "columns", "ranking", "diary", "goods", "genre", "category", "guide", "combo"];
 
 /* v45: taxonomy views carry their key in the URL (genre / cat / tag);
    without a routeKeys entry their canonical and hreflang alternates all
@@ -17,10 +18,14 @@ const pageLabels = {
   company: "company", terms: "terms", refunds: "refunds", disclosures: "disclosures",
 };
 
-export function publishedURL(view, lang, id) {
+export function publishedURL(view, lang, id, extra) {
   const params = new URLSearchParams({ lang });
   if (view !== "today") params.set("view", view);
+  /* v69: the combination listing is keyed by two route values
+     (region + genre), in the same order app.js url() emits them. */
+  if (extra?.region) params.set("region", extra.region);
   if (id && routeKeys[view]) params.set(routeKeys[view], id);
+  if (extra?.genre) params.set("genre", extra.genre);
   return `${publishedBase}?${params}`;
 }
 
@@ -57,14 +62,17 @@ function trail(items) {
 }
 
 export function describePage(context, root) {
-  const { t, lang, view, member, cast, shops = [], shop, columns = [], column, region, regionGroups = [] } = context;
+  const { t, lang, view, member, cast, shops = [], shop, columns = [], column, region, genre, regionGroups = [] } = context;
   const prefectures = regionGroups.flatMap((group) => group.prefectures);
   const prefectureFor = (id) => prefectures.find((prefecture) => prefecture.id === id);
   const entity = view === "shop" ? shops.find(({ id }) => id === shop)
     : view === "column" ? columns.find(({ slug }) => slug === column)
     : view === "detail" ? member : view === "region" ? prefectureFor(region) : undefined;
   const id = context[routeKeys[view]];
-  const canonical = publishedURL(view, lang, id);
+  /* v69: the combination listing's canonical carries region + genre. */
+  const extra = view === "combo" ? { region, genre } : undefined;
+  const canonical = publishedURL(view, lang, id, extra);
+  const comboShops = view === "combo" ? genreShops(shops, genre ?? "").filter((entry) => entry.prefecture === region) : [];
   const description = t("siteDescription");
   let headline = t(pageLabels[view] ?? (view === "column" ? "columns" : "meet"));
   /* v36: taxonomy pages headline with the actual genre / category / tag. */
@@ -77,7 +85,24 @@ export function describePage(context, root) {
   } else if (view === "tag" && context.tag) {
     headline = tagLabel(context.tag, lang);
   }
+  /* v69: combination headline, then listing summaries built from the
+     same aggregate line the page body shows (shops.js listingStats),
+     so the search snippet quotes the page's own real numbers. */
+  if (view === "combo") {
+    const sample = comboShops[0] ?? genreShops(shops, genre ?? "")[0];
+    const genreName = sample ? local(sample.genre, lang) : (genre ?? "");
+    headline = t("listingComboHeading", { area: local(prefectureFor(region)?.name, lang) ?? (region ?? ""), genre: genreName });
+  }
   let summary = view === "today" ? description : `${headline} · ${description}`;
+  const listingSubset = view === "combo" ? comboShops
+    : view === "genre" ? genreShops(shops, genre ?? "")
+    : view === "category" ? categoryShops(shops, context.cat ?? "")
+    : view === "shops" ? shops
+    : view === "region" && entity && !context.district ? (() => {
+        const districtIds = new Set((context.curations?.[region]?.districts ?? []).flatMap((district) => district.shops));
+        return shops.filter((entry) => districtIds.has(entry.id) || (entry.featured && entry.prefecture === region));
+      })()
+    : null;
   /* v40: share image defaults to the generic card, but shop / cast pages
      use their own real photo so shared links show the actual subject. */
   let image = new URL("assets/site/og.png", publishedBase).href;
@@ -127,8 +152,10 @@ export function describePage(context, root) {
         ? { "@type": "AggregateRating", ratingValue: entity.rating, reviewCount: entity.reviewCount, bestRating: 5 } : undefined,
       employee: entity.cast.map((castId) => ({ "@id": `${publishedURL("detail", lang, castId)}#person` })),
     });
-    breadcrumb.push([t("nationalShops"), publishedURL("shops", lang)],
-      [regionName, publishedURL("region", lang, entity.prefecture)]);
+    /* v69: mirror the visible trail (region › genre › shop); the
+       district step stays visible-only, as its URL is composite. */
+    breadcrumb.push([regionName, publishedURL("region", lang, entity.prefecture)],
+      [local(entity.genre, lang), publishedURL("genre", lang, genreSlugOf(entity))]);
   } else if (entity && view === "detail") {
     headline = personName(entity, lang);
     summary = `${headline} · ${t(entity.area)} · ${local(entity.profile, lang) ?? t("profileText")}`;
@@ -140,7 +167,16 @@ export function describePage(context, root) {
       worksFor: shops.filter((entry) => entry.cast.includes(cast)).map((entry) =>
         ({ "@id": `${publishedURL("shop", lang, entry.id)}#business` })),
     });
-    breadcrumb.push([t("rosterTitle"), publishedURL("roster", lang)]);
+    /* v69: mirror the visible trail (region › genre › shop › cast)
+       when the member's shop resolves; otherwise keep the roster. */
+    const homeShop = memberShop(entity, shops);
+    if (homeShop) {
+      breadcrumb.push([names(prefectureFor(homeShop.prefecture)) ?? t(homeShop.prefecture), publishedURL("region", lang, homeShop.prefecture)],
+        [local(homeShop.genre, lang), publishedURL("genre", lang, genreSlugOf(homeShop))],
+        [names(homeShop), publishedURL("shop", lang, homeShop.id)]);
+    } else {
+      breadcrumb.push([t("rosterTitle"), publishedURL("roster", lang)]);
+    }
   } else if (entity && view === "region") {
     headline = t("prefectureTitle", { name: names(entity) });
     summary = `${headline} · ${local(context.curations?.[region]?.intro, lang) ?? t("prefectureIntro")}`;
@@ -159,6 +195,23 @@ export function describePage(context, root) {
     graph.push(list(headline, prefectures, "region", lang, names, ids));
   } else if (view === "shops") {
     graph.push(list(headline, prioritizeShops(region ? shops.filter((entry) => entry.prefecture === region) : shops), "shop", lang, names, ids));
+  } else if (view === "combo") {
+    breadcrumb.push([t("browseRegions"), publishedURL("regions", lang)],
+      [local(prefectureFor(region)?.name, lang) ?? (region ?? ""), publishedURL("region", lang, region)]);
+    graph.push(list(headline, comboShops, "shop", lang, names, ids));
+  } else if (view === "genre" || view === "category") {
+    const subset = view === "genre" ? genreShops(shops, genre ?? "") : categoryShops(shops, context.cat ?? "");
+    const shown = findVisible("[data-shop-id]", "shopId", shops);
+    graph.push(list(headline, shown.length ? shown : subset, "shop", lang, names, ids));
+  } else if (view === "guide" && shops.length) {
+    /* v69: FAQPage built from the same entries the guide page renders
+       visibly (guide.js guideFaqEntries), so markup and page agree. */
+    graph.push({
+      "@type": "FAQPage",
+      mainEntity: guideFaqEntries(context).map(({ q, a }) => ({
+        "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    });
   } else if (["today", "roster", "ranking"].includes(view)) {
     const members = context.members ?? [];
     const storeRanking = view === "ranking" && context.target === "shops";
@@ -166,17 +219,26 @@ export function describePage(context, root) {
     graph.push(list(headline, shown, storeRanking ? "shop" : "detail", lang, names, ids));
   }
 
+  /* v69: applied after the branches so the final headline is used and
+     no branch-specific summary overwrites the aggregate one. */
+  if (listingSubset) {
+    const line = listingStatsLine(listingSubset, context);
+    if (line) summary = t("metaListing", { headline, stats: line });
+  }
+
   if (view !== "today") {
     breadcrumb.push([headline, canonical]);
     graph.push(trail(breadcrumb));
   }
-  const indexable = publicIndexViews.includes(view) || Boolean(entity);
+  /* v69: an empty combination is not a listing page; noindex it. */
+  const indexable = view === "combo" ? comboShops.length > 0
+    : publicIndexViews.includes(view) || Boolean(entity);
   return { title: view === "today" ? "FUZOX（風族）" : `${headline} | FUZOX`,
-    summary, image, canonical, graph, indexable, id };
+    summary, image, canonical, graph, indexable, id, extra };
 }
 
 export function updateSEO(context, root) {
-  const { title, summary, image, canonical, graph, indexable, id } = describePage(context, root);
+  const { title, summary, image, canonical, graph, indexable, id, extra } = describePage(context, root);
   document.title = title;
   const meta = (key, content, attribute = "name") => {
     let tag = document.head.querySelector(`meta[${attribute}="${key}"]`);
@@ -204,8 +266,8 @@ export function updateSEO(context, root) {
   };
   addLink("canonical", canonical);
   /* v40: the site ships five languages; advertise every one of them. */
-  for (const lang of ["en", "ja", "zh", "th", "ko"]) addLink("alternate", publishedURL(context.view, lang, id), lang);
-  addLink("alternate", publishedURL(context.view, "en", id), "x-default");
+  for (const lang of ["en", "ja", "zh", "th", "ko"]) addLink("alternate", publishedURL(context.view, lang, id, extra), lang);
+  addLink("alternate", publishedURL(context.view, "en", id, extra), "x-default");
   if (graph.length) {
     const script = document.createElement("script");
     script.id = "fuzox-schema";

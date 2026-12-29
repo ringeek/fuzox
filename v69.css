@@ -1,0 +1,37 @@
+/* v69: portal-SEO pass — evaluation aggregated into listing pages.
+   (1) The aggregate summary block on region / genre / category /
+   combination listings (listed shops, price range, review totals,
+   on-duty count, latest diary date — all computed from real data).
+   (2) Combination-link chip groups and the detail pages' listing
+   links. (3) The guide page's FAQ list. Presentation only; no layout
+   of existing blocks changes. */
+
+/* ---- listing summary block ---- */
+.listing-stats {
+  margin: 14px 0 4px;
+  padding: 12px 16px;
+  border: 1px solid #f0c9da;
+  border-radius: 14px;
+  background: var(--pink-soft);
+}
+.listing-stats h2 { font-size: .95rem; margin: 0 0 4px; }
+.listing-stats p { margin: 0; font-size: .88rem; line-height: 1.55; color: #4c4750; }
+
+/* ---- combination / listing link chips ---- */
+.combo-links .region-links,
+.shop-listing-links .region-links,
+.detail-listing-links .region-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---- guide FAQ ---- */
+.guide-faq-list { margin: 0; }
+.guide-faq-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #f3e3ec;
+}
+.guide-faq-item:last-child { border-bottom: 0; }
+.guide-faq-item dt { font-weight: 800; margin-bottom: 4px; }
+.guide-faq-item dd { margin: 0; line-height: 1.6; color: #4c4750; }

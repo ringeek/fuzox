@@ -32,7 +32,7 @@ const regionViews = ["regions", "region"];
 const shopViews = ["shops", "shop"];
 const columnViews = ["columns", "column"];
 const diaryViews = ["diarypost"];
-const taxonomyViews = ["genre", "category", "tag"];
+const taxonomyViews = ["genre", "category", "tag", "combo"];
 const contactViews = ["contact"];
 const guideViews = ["guide"];
 const views = ["roster", ...feedViews, ...regionViews, ...shopViews, ...columnViews, ...diaryViews, ...flowViews, ...accountViews, ...taxonomyViews, ...contactViews, ...guideViews, ...legalPages];
@@ -462,6 +462,9 @@ function ensureProfile(id) {
 function viewDataNeeds(view = route.view) {
   const needs = [];
   if (view === "shop" || view === "detail") needs.push("reviews", "diary");
+  /* v69: listing pages show the latest diary date in their summary
+     block, so they join the diary lazy tier (core tier unchanged). */
+  if (["region", "genre", "category", "combo"].includes(view)) needs.push("diary");
   if (view === "shop") needs.push("shop-content");
   if (view === "diary" || view === "diarypost") needs.push("diary");
   if (view === "columns" || view === "column") needs.push("columns");

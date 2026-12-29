@@ -1,4 +1,4 @@
-import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
+import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, genreShops, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
 import { accountText } from "./account-ui.js";
 import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
@@ -28,6 +28,86 @@ export function shopPriceRange(shop, lang) {
   const base = shop.prices?.course;
   if (!Number.isFinite(base)) return undefined;
   return shop.maxPrice > base ? `${currency(base, lang)}–${currency(shop.maxPrice, lang)}` : currency(base, lang);
+}
+
+/* v69: aggregate facts for a set of shops, computed only from listed
+   data — the shops' own price and review fields, today's shifts and
+   diary dates. Shared by the listing pages' summary block and by the
+   seo.js meta templates, so the page body and the search snippet
+   always quote the same numbers. */
+export function listingStats(subset, context) {
+  const { members = [], day, diary } = context;
+  const courses = subset.map((shop) => shop.prices?.course).filter(Number.isFinite);
+  let range = null;
+  if (courses.length) {
+    const ceilings = subset.map((shop) => shop.maxPrice).filter(Number.isFinite);
+    const min = Math.min(...courses);
+    const max = ceilings.length ? Math.max(...ceilings) : Math.max(...courses);
+    range = { min, max };
+  }
+  const reviewCount = subset.reduce((sum, shop) => sum + (shop.reviewCount ?? 0), 0);
+  const rating = reviewCount
+    ? subset.reduce((sum, shop) => sum + (shop.rating ?? 0) * (shop.reviewCount ?? 0), 0) / reviewCount
+    : null;
+  const byId = new Map(members.map((member) => [member.id, member]));
+  const onDuty = new Set();
+  for (const shop of subset) {
+    for (const id of shop.cast ?? []) {
+      const member = byId.get(id);
+      if (member && shiftForDate(member, day)) onDuty.add(id);
+    }
+  }
+  let latestDiary = null;
+  if (Array.isArray(diary)) {
+    const ids = new Set(subset.map((shop) => shop.id));
+    for (const post of diary) {
+      if (ids.has(post.shopId) && post.date && (!latestDiary || post.date > latestDiary)) latestDiary = post.date;
+    }
+  }
+  return { count: subset.length, range, reviewCount, rating, onDuty: onDuty.size, latestDiary };
+}
+
+export function listingStatsLine(subset, context) {
+  const { t, lang } = context;
+  const stats = listingStats(subset, context);
+  const parts = [];
+  if (stats.count) parts.push(t("statShops", { count: stats.count }));
+  if (stats.range) parts.push(t("statPriceRange", {
+    range: stats.range.max > stats.range.min
+      ? `${currency(stats.range.min, lang)}–${currency(stats.range.max, lang)}`
+      : currency(stats.range.min, lang),
+  }));
+  if (stats.reviewCount) parts.push(t("statReviews", { count: stats.reviewCount, rating: stats.rating.toFixed(1) }));
+  if (stats.onDuty) parts.push(t("onDutyCount", { count: stats.onDuty }));
+  if (stats.latestDiary) parts.push(t("statLatestDiary", { date: stats.latestDiary.split(" ")[0] }));
+  return parts.join(" · ");
+}
+
+export function listingStatsBlock(subset, context) {
+  const line = listingStatsLine(subset, context);
+  if (!line) return "";
+  return `<section class="listing-stats"><h2>${escape(context.t("listingAbout"))}</h2><p>${escape(line)}</p></section>`;
+}
+
+/* v69: from a shop, link up to the listing pages that aggregate it —
+   its prefecture page, its genre page and the prefecture × genre
+   combination page (the last only when that combination has shops),
+   so evaluation flows from detail pages into the listings. */
+function shopListingLinks(entry, context) {
+  const { t, lang, url, shops, regionGroups } = context;
+  const prefecture = regionGroups.flatMap((group) => group.prefectures).find(({ id }) => id === entry.prefecture);
+  const areaName = prefecture ? localLabel(prefecture.name, lang) : "";
+  const genreName = localLabel(entry.genre, lang);
+  const comboExists = genreShops(shops, genreSlugOf(entry)).some((shop) => shop.prefecture === entry.prefecture);
+  const links = [
+    [url("region", { region: entry.prefecture }), areaName || t("browseRegions")],
+    [url("genre", { genre: genreSlugOf(entry) }), genreName],
+    ...(comboExists ? [[url("combo", { genre: genreSlugOf(entry), region: entry.prefecture }),
+      t("listingComboHeading", { area: areaName, genre: genreName })]] : []),
+  ];
+  return `<section class="region-list shop-listing-links"><h2>${t("browseListings")}</h2>
+    <div class="region-links">${links.map(([href, label]) => `<a class="chip" href="${escape(href)}" data-route>${escape(label)}</a>`).join("")}</div>
+  </section>`;
 }
 
 /* v66: shops without a photo get a designed cover (brand gradient,
@@ -792,6 +872,7 @@ function shopDetail(context) {
       ${shopTerms(entry, context)}
       ${shopPhotoStrip(entry, context)}
     </div>
+    ${shopListingLinks(entry, context)}
     ${shopRelated(entry, context)}`,
     cast: `${cast.length ? shopSchedule(onDuty, context, entry.id) : ""}${castSection}`,
     ranking: shopRankingTab(entry, cast, context),
