@@ -75,12 +75,18 @@ export function clipWall(context) {
   </section>`;
 }
 
-export function clipStrip(context) {
-  const clips = context.feed.shorts;
+export function clipStrip(context, clips = context.feed.shorts) {
   if (!clips.length) return "";
   return `<section class="feed-strip"><h2>${context.t("shorts")}</h2>
     <div class="short-strip">${clips.map((clip) => clipTile(clip, context)).join("")}</div>
   </section>`;
+}
+
+/* v72: the same tiles as a bare strip (no section chrome), for hosts
+   that supply their own heading — the region page's posts section. */
+export function clipTiles(context, clips) {
+  if (!clips.length) return "";
+  return `<div class="short-strip">${clips.map((clip) => clipTile(clip, context)).join("")}</div>`;
 }
 
 function updatePlayback(container, shouldPlay, muted = true, release = false) {

@@ -1,8 +1,12 @@
-import { breadcrumbs, buttonLink, escape, genreSlugOf, homeSegment, pageTitle } from "./components.js";
+import { breadcrumbs, buttonLink, escape, genreSlugOf, homeSegment, memberShop, pageTitle } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { shiftForDate } from "./schedule.js";
-import { listingStatsBlock, prioritizeShops, shopCard } from "./shops.js";
+import { listingStatsBlock, localLabel, prioritizeShops, shopCard } from "./shops.js";
 import { areasWithShopsNav, prefectureShopCounts } from "./area-picker.js";
+import { diaryFeed } from "./diary.js";
+import { clipTiles } from "./clips.js";
+import { castRankCard } from "./ranking.js";
+import { genreDisplayName } from "./guide.js";
 
 function label(value, lang) {
   return value[lang] ?? value.en;
@@ -88,45 +92,47 @@ function emptyRegional(context, { group, prefecture }) {
   </main>`;
 }
 
-function regional(context) {
-  const { t, region, district, regionGroups, curations, lang, members, day, shops, url } = context;
-  const group = regionGroups.find((item) => item.prefectures.some(({ id }) => id === region));
-  if (!group) return index(context);
-  const prefecture = group.prefectures.find(({ id }) => id === region);
-  const data = curations[region];
-  const districts = data?.districts ?? [];
-  if (!districts.length && !shops.some((shop) => shop.prefecture === region)) {
-    return emptyRegional(context, { group, prefecture });
-  }
-  const current = districts.find(({ id }) => id === district);
-  const visible = current ? [current] : districts;
-  const castIds = new Set(visible.flatMap((entry) => entry.cast));
+function districtNav(context, { prefecture, districts, current }) {
+  const { t, region, lang, url } = context;
+  if (!districts.length) return "";
+  return `<nav class="area-filters" aria-label="${t("district")}">
+    ${[{ id: "", name: { en: t("allDistricts") } }, ...districts].map((entry) => `
+      <a class="chip" href="${escape(url("region", { region, district: entry.id }))}" data-route data-stay="district"
+        ${(current?.id ?? "") === entry.id ? 'aria-current="page"' : ""}>${escape(label(entry.name, lang))}</a>`).join("")}
+  </nav>`;
+}
+
+function otherRegionsSection(context, { group, prefecture }) {
+  const { t, region, regionGroups, curations, url } = context;
+  const related = regionGroups.flatMap((entry) => entry.prefectures.filter((item) =>
+    item.id !== region && (entry === group || Object.hasOwn(curations, item.id))));
+  return `<section class="region-list"><h2>${t("otherRegions")}</h2>
+    <div class="region-links">${related.map((item) => regionLink(item, context)).join("")}
+      <a class="chip" href="${escape(url("regions"))}" data-route>${t("browseRegions")}</a>
+    </div>
+  </section>`;
+}
+
+/* A district is selected: the pre-v72 filtered view — the district's
+   curated cast and its shops. The portal-style top below is the
+   prefecture page (no district selected). */
+function districtRegional(context, { group, prefecture, districts, current }) {
+  const { t, region, lang, members, day, shops, url } = context;
+  const data = context.curations[region];
+  const castIds = new Set(current.cast);
   const cast = sortCastEntries(
     members.filter(({ id }) => castIds.has(id)).map((member) => ({ member, shift: shiftForDate(member, day) })),
     context.ui.castSort).map(({ member }) => member);
-  const shopIds = new Set(visible.flatMap((entry) => entry.shops));
-  const regionalShops = prioritizeShops(shops.filter((shop) => shopIds.has(shop.id)
-    || (!current && shop.featured && shop.prefecture === region)));
-  const related = regionGroups.flatMap((entry) => entry.prefectures.filter((item) =>
-    item.id !== region && (entry === group || Object.hasOwn(curations, item.id))));
-  /* v69: combination pages (prefecture × genre) that have shops in
-     this prefecture, linked from the prefecture page. */
-  const comboGenres = [...new Set(shops.filter((shop) => shop.prefecture === region).map((shop) => genreSlugOf(shop)))];
+  const shopIds = new Set(current.shops);
+  const regionalShops = prioritizeShops(shops.filter((shop) => shopIds.has(shop.id)));
   return `<main id="main" class="container content-page feed-container region-page">
-    ${breadcrumbs(context, current
-      ? [homeSegment(context), [url("regions"), t("browseRegions")], [url("region", { region }), label(prefecture.name, lang)], [null, label(current.name, lang)]]
-      : [homeSegment(context), [url("regions"), t("browseRegions")], [null, label(prefecture.name, lang)]])}
+    ${breadcrumbs(context, [homeSegment(context), [url("regions"), t("browseRegions")], [url("region", { region }), label(prefecture.name, lang)], [null, label(current.name, lang)]])}
     <div class="region-title">
       ${pageTitle(t("prefectureTitle", { name: label(prefecture.name, lang) }))}
       ${buttonLink(url("shops", { region }), t("nationalShops"), "light")}
     </div>
     <p class="region-intro">${escape(data?.intro ? label(data.intro, lang) : t("prefectureIntro"))}</p>
-    ${!current ? listingStatsBlock(regionalShops, context) : ""}
-    ${districts.length ? `<nav class="area-filters" aria-label="${t("district")}">
-      ${[{ id: "", name: { en: t("allDistricts") } }, ...districts].map((entry) => `
-        <a class="chip" href="${escape(url("region", { region, district: entry.id }))}" data-route data-stay="district"
-          ${(current?.id ?? "") === entry.id ? 'aria-current="page"' : ""}>${escape(label(entry.name, lang))}</a>`).join("")}
-    </nav>` : ""}
+    ${districtNav(context, { prefecture, districts, current })}
     <section class="region-list"><div class="section-heading-row"><h2>${t("regionalCast")} <span class="directory-count">${cast.length}</span></h2>
       ${cast.length ? sortControl(context) : ""}</div>
       ${cast.length ? `<ul class="cast-grid">${cast.map((member) => castCard(member, shiftForDate(member, day), context)).join("")}</ul>`
@@ -136,18 +142,150 @@ function regional(context) {
       ${regionalShops.length ? `<ul class="shop-grid v4-shop-grid">${regionalShops.map((shop) => shopCard(shop, context)).join("")}</ul>`
         : `<p class="empty-state">${t("noRegionalShops")}</p>`}
     </section>
-    ${comboGenres.length ? `<section class="region-list combo-links"><h2>${t("comboInRegion", { area: label(prefecture.name, lang) })}</h2>
+    ${otherRegionsSection(context, { group, prefecture })}
+  </main>`;
+}
+
+/* v72: the prefecture page becomes a regional top page in the portal
+   mould — the region's shops, per-genre sections, today's on-duty
+   cast, new and popular cast, and the region's posts (fan diaries and
+   shorts, presented as cast posts) aggregated onto one page, so the
+   page works as the entrance to that region's social layer. Every
+   section is computed from the listed shops / cast / diary / feed
+   data only; a section with no data behind it is not rendered at all
+   (no empty social frames, no invented counts). */
+function prefectureTop(context, { group, prefecture, districts }) {
+  const { t, region, lang, members, day, shops, url } = context;
+  const data = context.curations[region];
+  const districtShopIds = new Set(districts.flatMap((entry) => entry.shops));
+  const regionalShops = prioritizeShops(shops.filter((shop) => districtShopIds.has(shop.id)
+    || (shop.featured && shop.prefecture === region)));
+  const byId = new Map(members.map((member) => [member.id, member]));
+  const roster = [...new Set(regionalShops.flatMap((shop) => shop.cast ?? []))]
+    .map((id) => byId.get(id)).filter(Boolean);
+  const areaName = label(prefecture.name, lang);
+
+  /* Today's on-duty cast: the region's rosters filtered by the real
+     shift data, in the visitor's chosen cast sort, paged in through
+     the shared castMore control (12 at a time). */
+  const dutyEntries = sortCastEntries(
+    roster.map((member) => ({ member, shift: shiftForDate(member, day) })).filter(({ shift }) => shift),
+    context.ui.castSort);
+  const dutyKey = `regionDuty:${region}`;
+  const dutyInitial = 12;
+  const dutyShown = dutyEntries.slice(0, context.ui.castLimits?.[dutyKey] ?? dutyInitial);
+  const dutySection = `<section class="region-list region-duty"><div class="section-heading-row"><h2>${t("todayTitle")} <span class="directory-count">${dutyEntries.length}</span></h2>
+      ${dutyEntries.length ? sortControl(context) : ""}</div>
+      ${dutyEntries.length ? `<ul class="cast-grid">${dutyShown.map(({ member, shift }) => castCard(member, shift, context)).join("")}</ul>
+      ${dutyEntries.length > dutyShown.length ? `<div class="cast-more"><button type="button" class="button button--light cast-more-button"
+        data-action="castMore" data-key="${escape(dutyKey)}" data-initial="${dutyInitial}" data-chunk="${dutyInitial}">
+        ${t("showMoreCount", { count: dutyEntries.length - dutyShown.length })}</button></div>` : ""}
+      <div class="region-links region-more-links"><a class="chip" href="${escape(url("roster", { area: region }))}" data-route>${t("regionalCast")} ›</a></div>`
+        : `<p class="empty-state">${t("emptyToday")}</p>`}
+    </section>`;
+
+  /* New faces: only casts whose data carries the new flag. */
+  const byRating = (a, b) => (b.rating ?? 0) - (a.rating ?? 0)
+    || (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || a.id.localeCompare(b.id);
+  const newFaces = roster.filter((member) => member.isNew).sort(byRating);
+  const newSection = newFaces.length ? `<section class="region-list region-new"><h2>${t("regionNewCast")} <span class="directory-count">${newFaces.length}</span></h2>
+      <ul class="cast-grid">${newFaces.slice(0, 8).map((member) => castCard(member, shiftForDate(member, day), context)).join("")}</ul>
+    </section>` : "";
+
+  /* Popular cast: the ranking page's own basis (today's activity,
+     then rating, then review count), top eight with rank cards. */
+  const popular = [...roster].sort((a, b) => (b.activity?.today ?? 0) - (a.activity?.today ?? 0) || byRating(a, b)).slice(0, 8);
+  const popularSection = popular.length ? `<section class="region-list region-popular"><h2>${t("regionPopularCast")}</h2>
+      <ol class="rank-list rk-list">${popular.map((member, index) => `<li class="rank-entry rk-entry">
+        <span class="sr-only">${t("rankNumber", { rank: index + 1 })}</span>${castRankCard(member, index + 1, context)}</li>`).join("")}</ol>
+    </section>` : "";
+
+  /* Genre sections: only when the region actually spans more than
+     one genre — with a single genre the block would just repeat the
+     shop list above it. Each section links into its combination
+     listing (v69). */
+  const byGenre = new Map();
+  for (const shop of regionalShops) {
+    const slug = genreSlugOf(shop);
+    if (!byGenre.has(slug)) byGenre.set(slug, []);
+    byGenre.get(slug).push(shop);
+  }
+  const genreSections = byGenre.size > 1 ? [...byGenre.entries()].map(([slug, genreShopsList]) => {
+    const sample = genreShopsList[0];
+    return `<section class="region-list region-genre"><div class="section-heading-row">
+        <h3>${escape(genreDisplayName(slug, sample.genre, lang))} <span class="directory-count">${t("shopCount", { count: genreShopsList.length })}</span></h3>
+        <a class="chip" href="${escape(url("combo", { genre: slug, region }))}" data-route>${escape(t("listingComboHeading", { area: areaName, genre: localLabel(sample.genre, lang) }))} ›</a></div>
+      <ul class="shop-grid v4-shop-grid">${genreShopsList.map((shop) => shopCard(shop, context)).join("")}</ul>
+    </section>`;
+  }).join("") : "";
+
+  /* The region's posts: fan diaries and shorts belonging to this
+     region's shops, shown as the casts' posts. The cards are the
+     existing diary / clip components, so the diary viewer (follow /
+     like rail) and the reel (follow / votes) open from here with the
+     existing saved state — no new storage keys. Regions whose shops
+     have no posts get no posts section at all. */
+  const shopIds = new Set(regionalShops.map((shop) => shop.id));
+  const posts = (context.diary ?? []).filter((post) => shopIds.has(post.shopId))
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const regionClips = (context.feed?.shorts ?? []).filter((clip) => {
+    const member = byId.get(clip.cast);
+    return member && shopIds.has(memberShop(member, shops)?.id);
+  });
+  const postsSection = (posts.length || regionClips.length) ? `<section class="region-list region-posts"><h2>${t("regionPosts")}</h2>
+      ${posts.length ? `<div class="region-posts-block"><div class="feed-strip-title"><h3>${t("diaryTitle")}</h3>
+        <a href="${escape(url("diary"))}" data-route>${t("diaryTitle")} ›</a></div>
+        ${diaryFeed(posts, context, "h4")}</div>` : ""}
+      ${regionClips.length ? `<div class="region-posts-block"><h3>${t("shorts")}</h3>${clipTiles(context, regionClips)}</div>` : ""}
+    </section>` : "";
+
+  /* v69: combination pages (prefecture × genre) that have shops in
+     this prefecture, linked from the prefecture page. */
+  const comboGenres = [...new Set(shops.filter((shop) => shop.prefecture === region).map((shop) => genreSlugOf(shop)))];
+  return `<main id="main" class="container content-page feed-container region-page">
+    ${breadcrumbs(context, [homeSegment(context), [url("regions"), t("browseRegions")], [null, areaName]])}
+    <div class="region-title">
+      ${pageTitle(t("prefectureTitle", { name: areaName }))}
+      ${buttonLink(url("shops", { region }), t("nationalShops"), "light")}
+    </div>
+    <p class="region-intro">${escape(data?.intro ? label(data.intro, lang) : t("prefectureIntro"))}</p>
+    ${listingStatsBlock(regionalShops, context)}
+    ${districtNav(context, { prefecture, districts, current: null })}
+    <section class="region-list region-shops"><div class="section-heading-row"><h2>${t("regionalShops")} <span class="directory-count">${regionalShops.length}</span></h2></div>
+      ${regionalShops.length ? `<ul class="shop-grid v4-shop-grid">${regionalShops.map((shop) => shopCard(shop, context)).join("")}</ul>`
+        : `<p class="empty-state">${t("noRegionalShops")}</p>`}
+    </section>
+    ${genreSections}
+    ${dutySection}
+    ${newSection}
+    ${popularSection}
+    ${postsSection}
+    <section class="region-list region-search-cta">
+      ${buttonLink(url("shops", { region }), t("searchInRegion", { area: areaName }), "primary")}
+    </section>
+    ${comboGenres.length ? `<section class="region-list combo-links"><h2>${t("comboInRegion", { area: areaName })}</h2>
       <div class="region-links">${comboGenres.map((slug) => {
         const sample = shops.find((shop) => genreSlugOf(shop) === slug);
-        return `<a class="chip" href="${escape(url("combo", { genre: slug, region }))}" data-route>${escape(t("listingComboHeading", { area: label(prefecture.name, lang), genre: label(sample.genre, lang) }))}</a>`;
+        return `<a class="chip" href="${escape(url("combo", { genre: slug, region }))}" data-route>${escape(t("listingComboHeading", { area: areaName, genre: localLabel(sample.genre, lang) }))}</a>`;
       }).join("")}</div>
     </section>` : ""}
-    <section class="region-list"><h2>${t("otherRegions")}</h2>
-      <div class="region-links">${related.map((item) => regionLink(item, context)).join("")}
-        <a class="chip" href="${escape(url("regions"))}" data-route>${t("browseRegions")}</a>
-      </div>
-    </section>
+    ${otherRegionsSection(context, { group, prefecture })}
   </main>`;
+}
+
+function regional(context) {
+  const { region, district, regionGroups, curations, shops } = context;
+  const group = regionGroups.find((item) => item.prefectures.some(({ id }) => id === region));
+  if (!group) return index(context);
+  const prefecture = group.prefectures.find(({ id }) => id === region);
+  const districts = curations[region]?.districts ?? [];
+  if (!districts.length && !shops.some((shop) => shop.prefecture === region)) {
+    return emptyRegional(context, { group, prefecture });
+  }
+  const current = districts.find(({ id }) => id === district);
+  return current
+    ? districtRegional(context, { group, prefecture, districts, current })
+    : prefectureTop(context, { group, prefecture, districts });
 }
 
 export function regionPage(context) {

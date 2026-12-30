@@ -5274,3 +5274,32 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
   .area-picker-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .area-picker { padding: 10px; }
 }
+
+/* ===== v72.css ===== */
+/* v72: the prefecture page becomes a regional top page — the region's
+   shops, per-genre sections, today's on-duty cast, new and popular
+   cast, and the region's posts (fan diaries and shorts shown as cast
+   posts) aggregated on one page. Sections reuse the existing card,
+   ranking, diary and clip components; this file only carries the
+   spacing and heading glue for the new arrangement. Nothing here
+   styles a count or a section the data does not have. */
+
+/* Genre subsections sit inside the shops area with an h3 heading row. */
+.region-genre .section-heading-row h3 { margin: 0; font-size: 1.02rem; }
+.region-genre .section-heading-row .chip { flex: none; }
+
+/* "See all cast in this area" chip under the on-duty grid. */
+.region-more-links { margin-top: 12px; }
+
+/* The region's posts: diary block and shorts block under one h2. */
+.region-posts-block + .region-posts-block { margin-top: 16px; }
+.region-posts-block h3 { margin: 0 0 8px; font-size: .98rem; }
+.region-posts-block .feed-strip-title h3 { margin: 0; }
+.region-posts .diary-feed { margin: 0; }
+
+/* In-region search call to action. */
+.region-search-cta .button { min-height: 44px; padding: 10px 18px; }
+
+@media (max-width: 879.98px) {
+  .region-genre .section-heading-row { flex-wrap: wrap; gap: 6px; }
+}
