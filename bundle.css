@@ -5477,3 +5477,69 @@ a.shop-genre:hover, a.shop-genre:focus-visible { text-decoration: underline; tex
 /* 3. Hero without the strip: tighter bottom edge. */
 .search-hero { padding-bottom: 14px; }
 .search-browse { margin-top: 12px; }
+
+/* ===== v76.css ===== */
+/* FUZOX v76: tap a time, land on booking.
+   - Availability matrix cells (◎ / ○) in the shop blocks link to the
+     shop's booking entry for that date; − cells stay plain text and
+     keep the muted style, so tappable and non-tappable cells read
+     differently at a glance.
+   - Cast shift times — on cast cards and in the cast detail schedule
+     table — link to that cast's booking with the date preselected.
+   - The shop booking entry lists the date's bookable casts. */
+
+/* --- availability matrix --- */
+.avail-matrix td.avail-cell { padding: 1px; }
+.avail-cell-link {
+  display: block;
+  padding: 5px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.avail-cell-link:hover { background: var(--pink-soft); }
+.avail-cell-link:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
+.avail-hint { color: var(--pink-ink); font-weight: 600; }
+
+/* --- cast card shift link --- */
+a.card-shift--link { color: var(--pink-ink); text-decoration: underline; text-underline-offset: 2px; }
+a.card-shift--link:hover { color: var(--pink); }
+
+/* --- cast detail schedule link --- */
+.sched-book-link {
+  color: var(--pink-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.sched-book-link:hover { color: var(--pink); }
+
+/* --- shop booking entry --- */
+.shop-booking h2 { margin-bottom: 2px; }
+.shop-booking-cast { margin: 14px 0 8px; font-size: 1rem; }
+.shop-book-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.shop-book-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--white);
+}
+.shop-book-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.shop-book-main .photo { flex: 0 0 54px; width: 54px; border-radius: 10px; overflow: hidden; }
+.shop-book-copy { display: grid; gap: 2px; min-width: 0; }
+.shop-book-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shop-book-shift { color: var(--muted); font-size: .82rem; }
+.shop-book-row .button { flex: 0 0 auto; }

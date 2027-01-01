@@ -128,7 +128,9 @@ export function castCard(member, shift, context) {
         <a class="cast-name" href="${escape(url("detail", { cast: member.id }))}" data-route>${escape(name)}</a>${shopBracket(member, context)}
       </div>
       <div class="card-rating-row">${rating(member, context)}</div>
-      <div class="card-shift-row"><span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span></div>
+      <div class="card-shift-row">${shift && earliest
+        ? `<a class="card-shift card-shift--link" href="${escape(url("booking", { cast: member.id, date: selectedDay.date }))}" data-route aria-label="${escape(t("book"))} · ${escape(name)} · ${range}"><span class="sr-only">${t("shift")} </span>${range}</a>`
+        : `<span class="card-shift"><span class="sr-only">${t("shift")} </span>${range}</span>`}</div>
       ${adminCastLinks(member)}
       <div class="card-foot">
         <p class="card-price">${fromPrice(member.prices, context)}</p>

@@ -285,8 +285,13 @@ function detail(context) {
         <section class="panel"><h2>${t("schedule")}</h2>
           <table class="price-table"><tbody>${nextDates(day).map((date) => {
             const shift = shiftForDate(member, date);
+            const range = shift ? `${shift.start}–${shift.end}` : "";
+            /* v76: a shift with bookable times links to this cast's
+               booking with the date preselected (the same test and the
+               same URL shape the roster cards' Book buttons use). */
+            const bookable = shift && bookingTimes(member, date.date, day, wallet.reservations).length;
             return `<tr><th scope="row">${dateLabel(date.date, lang, { weekday: "short", month: "short", day: "numeric" })}</th>
-              <td>${shift ? `${shift.start}–${shift.end}` : t("off")}</td></tr>`;
+              <td>${bookable ? `<a class="sched-book-link" href="${escape(url("booking", { cast: member.id, date: date.date }))}" data-route aria-label="${escape(t("book"))} · ${escape(dateLabel(date.date, lang))} ${escape(range)}">${range}</a>` : shift ? range : t("off")}</td></tr>`;
           }).join("")}</tbody></table>
         </section>
         ${detailPricing(context)}
@@ -362,9 +367,70 @@ function bookingDetails(booking, context) {
   </tbody></table>`;
 }
 
+/* v76: the shop-level booking entry. The booking flow itself is
+   cast-based, so this is the step in front of it, reached from the
+   availability matrix cells (◎ / ○) in the shop blocks: it lists the
+   shop's casts who actually have bookable times on the requested date
+   — bookingTimes is the same test the booking page itself applies —
+   each with a Book link into the existing flow with the date
+   preselected. When nobody is bookable that day it shows the same
+   no-slots note the booking page uses; the breadcrumb leads back to
+   the shop page. */
+function shopBookingPage(context, shop) {
+  const { t, lang, url, day, wallet, members } = context;
+  const date = context.date && context.date >= day.date ? context.date : day.date;
+  const target = japanTime(new Date(`${date}T12:00:00+09:00`));
+  const byId = new Map((members ?? []).map((member) => [member.id, member]));
+  const entries = (shop.cast ?? [])
+    .map((id) => byId.get(id))
+    .filter(Boolean)
+    .map((member) => ({
+      member,
+      shift: shiftForDate(member, target),
+      times: bookingTimes(member, date, day, wallet.reservations),
+    }))
+    .filter(({ times }) => times.length);
+  const shopName = localLabel(shop.name, lang);
+  return `<main id="main" class="container content-page narrow-page">
+    ${breadcrumbs(context, [homeSegment(context), [url("shop", { shop: shop.id }), shopName], [null, t("booking")]])}
+    ${pageTitle(t("booking"))}
+    <ol class="progress">
+      ${["stepSelect", "stepReview", "stepComplete"].map((label, index) => `<li
+        class="${index === 0 ? "reached" : ""}"
+        ${index === 0 ? 'aria-current="step"' : ""}>
+        <span>${index + 1}</span>${t(label)}
+      </li>`).join("")}
+    </ol>
+    <section class="panel shop-booking">
+      <h2>${escape(shopName)}</h2>
+      <p class="slot-date">${dateLabel(date, lang)}</p>
+      <h3 class="shop-booking-cast">${t("selectCast")}</h3>
+      ${entries.length ? `<ul class="shop-book-list">${entries.map(({ member, shift, times }) => {
+        const name = personName(member, lang);
+        const source = (member.media?.photos ?? []).find((photoName) => photoSource(photoName));
+        return `<li class="shop-book-row">
+          <a class="shop-book-main" href="${escape(url("detail", { cast: member.id }))}" data-route>
+            ${photo({ src: source, alt: name, label: t("photo"), shape: "square", thumb: true })}
+            <span class="shop-book-copy"><strong>${escape(name)}</strong>
+            <span class="shop-book-shift">${shift ? `${shift.start}–${shift.end} · ` : ""}${escape(t("availableFrom", { time: times[0] }))}</span></span>
+          </a>
+          ${buttonLink(url("booking", { cast: member.id, date }), t("book"))}
+        </li>`;
+      }).join("")}</ul>`
+      : `<p class="muted">${t("noSlots")}</p>`}
+    </section>
+  </main>`;
+}
+
 function bookingPage(context) {
   const { t, member, ui, day, date, url, wallet, lang } = context;
-  if (!member) return missingCast(context);
+  if (!member) {
+    /* v76: a booking URL carrying a shop but no cast (the availability
+       matrix links here) opens that shop's booking entry instead of
+       the missing-cast page. */
+    const entry = context.shops?.find(({ id }) => id === context.shop);
+    return entry ? shopBookingPage(context, entry) : missingCast(context);
+  }
   if (ui.booking?.cast !== member.id) {
     const selected = bookingTimes(member, date, day, wallet.reservations).length ? date : "";
     ui.booking = { cast: member.id, date: selected, month: (selected || day.date).slice(0, 7),

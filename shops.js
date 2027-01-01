@@ -295,7 +295,7 @@ function shopBlockDeal(shop, context) {
 }
 
 function shopBlockMatrix(shop, roster, context) {
-  const { t, day } = context;
+  const { t, day, url } = context;
   const scheduled = roster.some((member) => member.schedule?.weekly || member.schedule?.dates);
   if (!scheduled) return "";
   const days = nextDates(day, 3);
@@ -316,14 +316,27 @@ function shopBlockMatrix(shop, roster, context) {
       return count >= 3 ? "◎" : count >= 1 ? "○" : "−";
     });
   });
+  /* v76: an open cell (◎ / ○) is a link into the shop's booking entry
+     for that date (booking itself stays cast-based: the entry lists the
+     shop's bookable casts for the date, each with its own Book link).
+     A closed cell (−) stays plain text — nothing to book there. */
+  const bandLabel = ([from, to]) => `${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}`;
+  const shopName = localLabel(shop.name, context.lang);
+  const cells = days.flatMap((dayEntry, dayIndex) => AVAIL_BANDS.map((band, bandIndex) => {
+    const mark = marks[dayIndex][bandIndex];
+    if (mark === "−") return `<td class="avail-cell avail-cell--none">−</td>`;
+    const aria = t("availCellBook", { shop: shopName, date: dateLabel(dayEntry.date), band: bandLabel(band) });
+    return `<td class="avail-cell avail-cell--${mark === "◎" ? "many" : "some"}"><a class="avail-cell-link" href="${escape(url("booking", { shop: shop.id, date: dayEntry.date }))}" data-route aria-label="${escape(aria)}">${mark}</a></td>`;
+  })).join("");
+  const anyOpen = marks.some((row) => row.some((mark) => mark !== "−"));
   return `<div class="rshop-avail"><h4>${icon("calendar")} ${escape(t("availMatrixTitle"))}</h4>
     <table class="avail-matrix"><thead>
       <tr><th scope="col"></th>${days.map((dayEntry) => `<th scope="col" colspan="4">${escape(dateLabel(dayEntry.date))}</th>`).join("")}</tr>
-      <tr><th scope="col"></th>${days.map(() => AVAIL_BANDS.map(([from, to]) => `<th scope="col">${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}</th>`).join("")).join("")}</tr>
-    </thead><tbody><tr><th scope="row">${escape(localLabel(shop.name, context.lang))}</th>
-      ${marks.flatMap((row) => row.map((mark) => `<td class="avail-cell avail-cell--${mark === "◎" ? "many" : mark === "○" ? "some" : "none"}">${mark}</td>`)).join("")}
+      <tr><th scope="col"></th>${days.map(() => AVAIL_BANDS.map((band) => `<th scope="col">${bandLabel(band)}</th>`).join("")).join("")}</tr>
+    </thead><tbody><tr><th scope="row">${escape(shopName)}</th>
+      ${cells}
     </tr></tbody></table>
-    <p class="avail-legend">${escape(t("availLegend"))}</p></div>`;
+    <p class="avail-legend">${escape(t("availLegend"))}${anyOpen ? ` <span class="avail-hint">${escape(t("availBookHint"))}</span>` : ""}</p></div>`;
 }
 
 export function shopBlock(shop, roster, context) {
