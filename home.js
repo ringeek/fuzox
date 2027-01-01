@@ -274,7 +274,13 @@ function searchHero(context) {
      (the geolocation result, a manual pick, or the default region).
      v78: "search from current location" is the hero's primary action —
      a full-width primary button above the form (the v65 chip that sat
-     under the form moved up); the saved region stays the default area. */
+     under the form moved up); the saved region stays the default area.
+     v79: the area and genre chip groups are one-line horizontal scroll
+     rows (chip-row--scroll) so the hero stops occupying the screen —
+     the area-picker toggle rides at the end of the area row, and the
+     genre chips show the plain-language name only; the one-line genre
+     explanation stays on the browse tiles below, in the shop search
+     view and in the guide. */
   const initialRegion = prefectures.some(({ id }) => id === preferredRegion) ? preferredRegion : "";
   return `<section class="search-hero">
     <div class="container search-hero-inner">
@@ -289,20 +295,20 @@ function searchHero(context) {
       <form class="search-hero-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
         <fieldset class="hero-chip-group">
           <legend>${t("area")}</legend>
-          <div class="chip-row">
+          <div class="chip-row chip-row--scroll">
             <label class="chip-radio"><input type="radio" name="region" value="" ${initialRegion ? "" : "checked"}><span class="chip">${t("allAreas")}</span></label>
             ${prefectures.map((item) => `<label class="chip-radio"><input type="radio" name="region" value="${item.id}" ${item.id === initialRegion ? "checked" : ""}><span class="chip">${escape(localLabel(item.name, lang))}</span></label>`).join("")}
+            ${areaPickerToggle(context, "hero")}
           </div>
         </fieldset>
         <div class="hero-area-more">
-          ${areaPickerToggle(context, "hero")}
           ${areaPicker(context, { key: "hero", current: initialRegion, hrefFor: (id) => url("shops", { region: id }) })}
         </div>
         <fieldset class="hero-chip-group">
           <legend>${t("genre")}</legend>
-          <div class="chip-row">
+          <div class="chip-row chip-row--scroll">
             <label class="chip-radio"><input type="radio" name="genre" value="" checked><span class="chip">${t("allGenres")}</span></label>
-            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip chip--explained"><span class="chip-main">${escape(genreDisplayName(slug, labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</span></label>`).join("")}
+            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip">${escape(genreDisplayName(slug, labels, lang))}</span></label>`).join("")}
           </div>
         </fieldset>
         <div class="search-hero-keyrow">

@@ -5574,3 +5574,30 @@ a.card-shift--link:hover { color: var(--pink); }
   margin: 2px 0 0;
   text-align: center;
 }
+/* ===== v79.css ===== */
+/* FUZOX v79: the search hero stops occupying the screen (user
+   feedback, 2027-01-02: "too many genres — make it not take over
+   the screen"). The hero's area and genre chip groups become
+   one-line horizontal scroll rows: every option stays reachable by
+   scrolling sideways, the checked chip keeps the existing pink fill,
+   and app.js scrolls the checked chip into view on render. The
+   47-prefecture picker toggle rides at the end of the area row
+   instead of taking a row of its own (its panel still opens below).
+   Genre chips in the hero show the plain-language name only — the
+   one-line explanation (v68) stays on the browse tiles directly
+   below, in the shop search view and in the guide. The v78
+   current-location primary button is unchanged. */
+
+.chip-row--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  /* vertical padding leaves room for the chips' focus ring inside
+     the scroll box instead of clipping it */
+  padding-block: 4px;
+}
+.chip-row--scroll::-webkit-scrollbar { display: none; }
+.chip-row--scroll > * { flex: 0 0 auto; }
+.chip-row--scroll .chip { white-space: nowrap; }

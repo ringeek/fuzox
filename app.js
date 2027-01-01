@@ -396,6 +396,16 @@ function render(focus) {
     const tabRect = activeShopTab.getBoundingClientRect();
     nav.scrollLeft += tabRect.left - navRect.left - (nav.clientWidth - tabRect.width) / 2;
   }
+  /* v79: the hero's chip groups are one-line horizontal scroll rows —
+     bring the checked chip into view (same scrollLeft adjustment as
+     the shop tabs above) so the current selection is always visible. */
+  for (const row of root.querySelectorAll(".search-hero .chip-row--scroll")) {
+    const checked = row.querySelector(".chip-radio input:checked + .chip");
+    if (!checked) continue;
+    const rowRect = row.getBoundingClientRect();
+    const chipRect = checked.getBoundingClientRect();
+    row.scrollLeft += chipRect.left - rowRect.left - (row.clientWidth - chipRect.width) / 2;
+  }
   if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
 }
 
