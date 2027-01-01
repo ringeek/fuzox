@@ -1,10 +1,10 @@
-import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, genreShops, genreSlugOf, homeSegment, pageTitle, personName, photo, photoSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
+import { assetURL, breadcrumbs, buttonLink, categoryPairs, cleanEventText, cleanEventTitle, currency, dedupeEventBody, escape, genreShops, genreSlugOf, homeSegment, icon, pageTitle, personName, photo, photoSource, photoThumbSource, priceGroups, priceTable, rating, couponCard, couponDeal } from "./components.js";
 import { accountText } from "./account-ui.js";
 import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
 import { castCard, isAvailableNow, sortCastEntries, sortControl } from "./directory.js";
 import { shopCourseGachaSection } from "./course-gacha.js";
-import { shiftForDate } from "./schedule.js";
+import { nextDates, shiftForDate } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 import { shopContactRows } from "./contact.js";
 import { genreDisplayName, genreTagline } from "./guide.js";
@@ -217,13 +217,158 @@ export function shopCard(shop, context) {
   </article></li>`;
 }
 
+/* ---------- v73/v75: portal-style shop block (shared) ----------
+   The shop listing block first built for the region pages (v73):
+   a one-row photo strip up front, icon-led fact rows (hours, price
+   guide, intro), meta chips, a coupon strip and a 3-day availability
+   matrix. Every element is derived from the shop's own listed data —
+   a shop without photos, events or schedules simply omits that part.
+   Prices on the strip come from couponDeal (which only surfaces
+   figures actually written in the shop's price table or event texts)
+   or from the base course row; no discount is ever invented. The
+   matrix counts the roster's real shifts per time band: ◎ = 3 or
+   more on duty, ○ = 1-2, − = none (booked shifts do not count as
+   available).
+   v75: the block moved here from regions.js so every shop listing —
+   region pages, the shops search view, genre / category / combo
+   pages, the home featured section and shop pages' related shops —
+   renders through this one component in the same form. */
+const AVAIL_BANDS = [[6, 12], [12, 18], [18, 24], [24, 30]];
+
+function bandMinutes(value) {
+  const [hour, minute] = String(value).split(":").map(Number);
+  return hour * 60 + (minute || 0);
+}
+
+function shopBlockPhotos(roster, context) {
+  const { lang, url } = context;
+  const withPhotos = roster.filter((member) => (member.media?.photos ?? []).some((name) => photoSource(name)));
+  if (!withPhotos.length) return "";
+  const tiles = withPhotos.slice(0, 12).map((member) => {
+    const name = member.media.photos.find((photoName) => photoSource(photoName));
+    const src = photoThumbSource(name) ?? photoSource(name);
+    return `<a class="rshop-photo" href="${escape(url("detail", { cast: member.id }))}" data-route>
+      <img src="${escape(src)}" alt="${escape(personName(member, lang))}" loading="lazy" decoding="async"></a>`;
+  }).join("");
+  return `<div class="rshop-photos">${tiles}</div>`;
+}
+
+function shopBlockInfo(shop, context) {
+  const { t, lang } = context;
+  const rows = [];
+  if (shop.hours) rows.push(`<p class="rshop-row">${icon("clock")}<span>${escape(shop.hours)}</span></p>`);
+  const range = shopPriceRange(shop, lang);
+  if (range) {
+    const minutes = baseCourseMinutes(shop);
+    rows.push(`<p class="rshop-row">${icon("yen")}<span>${minutes ? `${escape(t("minutesShort", { minutes }))} · ` : ""}${escape(range)}</span></p>`);
+  }
+  const intro = shop.features ? localLabel(shop.features, lang) : "";
+  if (intro) rows.push(`<p class="rshop-row rshop-row--intro">${icon("info")}<span>${escape(intro)}</span></p>`);
+  return rows.length ? `<div class="rshop-info">${rows.join("")}</div>` : "";
+}
+
+function shopBlockDeal(shop, context) {
+  const { lang, url } = context;
+  const href = escape(url("shop", { shop: shop.id, tab: "prices" }));
+  for (const event of shop.events ?? []) {
+    const deal = couponDeal(shop, event, lang);
+    if (!deal) continue;
+    const label = deal.label || cleanEventTitle(event.title ?? "");
+    const price = deal.off
+      ? `<strong class="rshop-deal-price">−${escape(currency(deal.off, lang))}</strong>`
+      : `${deal.was ? `<s class="rshop-deal-was">${deal.wasLabel && deal.wasLabel !== deal.label ? `${escape(deal.wasLabel)} ` : ""}${escape(currency(deal.was, lang))}</s>` : ""}
+        <strong class="rshop-deal-price">${escape(currency(deal.price, lang))}</strong>`;
+    return `<a class="rshop-deal" href="${href}" data-route>
+      <span class="rshop-deal-label">${escape(label)}</span>${price}<span class="rshop-deal-arrow" aria-hidden="true">›</span></a>`;
+  }
+  const groups = priceGroups(shop);
+  const base = groups.courses.find((row) => row.price === shop.prices?.course) ?? groups.courses[0];
+  if (!base && !shop.prices?.course) return "";
+  /* Shops without a course table fall back to their listed summary
+     price (the same figure shopPriceRange shows) — still the shop's
+     own data, never an invented course or discount. */
+  const label = base ? localLabel(base.label, lang) : context.t("course");
+  const price = base ? base.price : shop.prices.course;
+  return `<a class="rshop-deal rshop-deal--plain" href="${href}" data-route>
+    <span class="rshop-deal-label">${escape(label)}</span>
+    <strong class="rshop-deal-price">${escape(currency(price, lang))}</strong><span class="rshop-deal-arrow" aria-hidden="true">›</span></a>`;
+}
+
+function shopBlockMatrix(shop, roster, context) {
+  const { t, day } = context;
+  const scheduled = roster.some((member) => member.schedule?.weekly || member.schedule?.dates);
+  if (!scheduled) return "";
+  const days = nextDates(day, 3);
+  const dateLabel = (date) => {
+    const [, month, dateNum] = date.split("-").map(Number);
+    return `${month}/${dateNum}`;
+  };
+  const marks = days.map((dayEntry) => {
+    const shifts = roster.map((member) => shiftForDate(member, dayEntry)).filter(Boolean);
+    return AVAIL_BANDS.map(([from, to]) => {
+      const count = shifts.filter((shift) => {
+        if (shift.status === "booked") return false;
+        const start = bandMinutes(shift.start);
+        let end = bandMinutes(shift.end);
+        if (end <= start) end += 1440;
+        return start < to * 60 && end > from * 60;
+      }).length;
+      return count >= 3 ? "◎" : count >= 1 ? "○" : "−";
+    });
+  });
+  return `<div class="rshop-avail"><h4>${icon("calendar")} ${escape(t("availMatrixTitle"))}</h4>
+    <table class="avail-matrix"><thead>
+      <tr><th scope="col"></th>${days.map((dayEntry) => `<th scope="col" colspan="4">${escape(dateLabel(dayEntry.date))}</th>`).join("")}</tr>
+      <tr><th scope="col"></th>${days.map(() => AVAIL_BANDS.map(([from, to]) => `<th scope="col">${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}</th>`).join("")).join("")}</tr>
+    </thead><tbody><tr><th scope="row">${escape(localLabel(shop.name, context.lang))}</th>
+      ${marks.flatMap((row) => row.map((mark) => `<td class="avail-cell avail-cell--${mark === "◎" ? "many" : mark === "○" ? "some" : "none"}">${mark}</td>`)).join("")}
+    </tr></tbody></table>
+    <p class="avail-legend">${escape(t("availLegend"))}</p></div>`;
+}
+
+export function shopBlock(shop, roster, context) {
+  const { t, lang, url, wallet } = context;
+  const title = localLabel(shop.name, lang);
+  const kept = wallet.shopFavorites?.includes(shop.id) ?? false;
+  const availPill = shopCastState(shop, context).available
+    ? `<span class="card-earliest card-earliest--available shop-card-avail"><span class="avail-dot" aria-hidden="true"></span>${escape(t("available"))}</span>`
+    : "";
+  return `<li class="shop-card region-shop" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
+    <div class="rshop-head">
+      <div class="rshop-title">
+        <h3><a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(title)}</a></h3>
+        <p class="rshop-sub">${escape(localLabel(shop.genre, lang))} · ${escape(localLabel(shop.area, lang))}</p>
+      </div>
+      ${availPill}
+      <button type="button" class="button ${kept ? "button--dark" : "button--light"} rshop-keep" data-action="shopKeepToggle"
+        data-shop="${escape(shop.id)}" aria-pressed="${kept}">${kept ? "✓ " : "☆ "}${escape(t(kept ? "keptShop" : "keepShop"))}</button>
+    </div>
+    ${shopBlockPhotos(roster, context)}
+    ${shopBlockInfo(shop, context)}
+    <div class="rshop-chips">
+      ${shop.reviewCount > 0 ? `<span class="rshop-chip rshop-chip--reviews">${escape(t("reviewsCountChip", { count: shop.reviewCount }))}</span>` : ""}
+      <span class="rshop-chip">${escape(t("countCast", { count: (shop.cast ?? []).length }))}</span>
+      ${shop.reviewCount > 0 ? rating(shop, context) : ""}
+      ${intlBadges(shop, context)}
+    </div>
+    ${shopBlockDeal(shop, context)}
+    ${shopBlockMatrix(shop, roster, context)}
+  </article></li>`;
+}
+
+export function shopBlockList(shops, context) {
+  const byId = new Map(context.members.map((member) => [member.id, member]));
+  const rosterOf = (shop) => (shop.cast ?? []).map((id) => byId.get(id)).filter(Boolean);
+  return `<ul class="region-shop-list">${shops.map((shop) => shopBlock(shop, rosterOf(shop), context)).join("")}</ul>`;
+}
+
 export function featuredShopSection(shops, context) {
   const featured = prioritizeShops(shops.filter((shop) => shop.featured));
   if (!featured.length) return "";
   return `<section class="featured-shops">
     <div class="feed-strip-title"><h2>${context.t("featuredShops")}</h2>
       <a href="${escape(context.url("shops"))}" data-route>${context.t("nationalShops")} ›</a></div>
-    <ul class="shop-grid v4-shop-grid">${featured.map((shop) => shopCard(shop, context)).join("")}</ul>
+    ${shopBlockList(featured, context)}
   </section>`;
 }
 
@@ -441,7 +586,7 @@ function shopList(context) {
     <p class="guide-cta-row"><a href="${escape(url("guide"))}" data-route>${t("firstTimeCta")} ›</a></p>
     ${shopSearchPanel(context)}
     ${searching ? "" : featuredShopSection(matched, context)}
-    ${standard.length ? `<ul class="shop-grid v4-shop-grid">${standard.map((shop) => shopCard(shop, context)).join("")}</ul>` : ""}
+    ${standard.length ? shopBlockList(standard, context) : ""}
     ${matched.length ? "" : emptyResult}
   </main>`;
 }
@@ -882,7 +1027,7 @@ function shopRelated(entry, context) {
   const others = prioritizeShops(context.shops.filter((shop) => shop.prefecture === entry.prefecture && shop.id !== entry.id)).slice(0, 3);
   if (!others.length) return "";
   return `<section class="region-list shop-related"><h2>${escape(localLabel(relatedShopsLabel, lang))}</h2>
-    <ul class="shop-grid v4-shop-grid">${others.map((shop) => shopCard(shop, context)).join("")}</ul></section>`;
+    ${shopBlockList(others, context)}</section>`;
 }
 
 /* v42: shop pages get the same fixed CTA bar cast pages already have.

@@ -1,7 +1,7 @@
-import { breadcrumbs, buttonLink, cleanEventTitle, couponDeal, currency, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photoSource, photoThumbSource, priceGroups, rating } from "./components.js";
+import { breadcrumbs, buttonLink, escape, genreSlugOf, homeSegment, memberShop, pageTitle, rating } from "./components.js";
 import { castCard, sortCastEntries, sortControl } from "./directory.js";
-import { nextDates, shiftForDate } from "./schedule.js";
-import { baseCourseMinutes, intlBadges, listingStatsBlock, localLabel, prioritizeShops, shopCastState, shopPriceRange } from "./shops.js";
+import { shiftForDate } from "./schedule.js";
+import { listingStatsBlock, localLabel, prioritizeShops, shopBlockList } from "./shops.js";
 import { areasWithShopsNav, prefectureShopCounts } from "./area-picker.js";
 import { diaryFeed } from "./diary.js";
 import { clipTiles } from "./clips.js";
@@ -113,146 +113,10 @@ function otherRegionsSection(context, { group, prefecture }) {
   </section>`;
 }
 
-/* ---------- v73: portal-style shop blocks for region pages ----------
-   The region page's shop listings adopt the dense grammar of a shop
-   profile block: a photo grid up front, icon-led fact rows (hours,
-   price guide, intro), meta chips, a coupon strip and a 3-day
-   availability matrix. Every element is derived from the shop's own
-   listed data — a shop without photos, events or schedules simply
-   omits that part. Prices on the strip come from couponDeal (which
-   only surfaces figures actually written in the shop's price table
-   or event texts) or from the base course row; no discount is ever
-   invented. The matrix counts the roster's real shifts per time
-   band: ◎ = 3 or more on duty, ○ = 1-2, − = none (booked shifts do
-   not count as available). */
-const AVAIL_BANDS = [[6, 12], [12, 18], [18, 24], [24, 30]];
-
-function bandMinutes(value) {
-  const [hour, minute] = String(value).split(":").map(Number);
-  return hour * 60 + (minute || 0);
-}
-
-function regionShopPhotos(roster, context) {
-  const { lang, url } = context;
-  const withPhotos = roster.filter((member) => (member.media?.photos ?? []).some((name) => photoSource(name)));
-  if (!withPhotos.length) return "";
-  const tiles = withPhotos.slice(0, 12).map((member) => {
-    const name = member.media.photos.find((photoName) => photoSource(photoName));
-    const src = photoThumbSource(name) ?? photoSource(name);
-    return `<a class="rshop-photo" href="${escape(url("detail", { cast: member.id }))}" data-route>
-      <img src="${escape(src)}" alt="${escape(personName(member, lang))}" loading="lazy" decoding="async"></a>`;
-  }).join("");
-  return `<div class="rshop-photos">${tiles}</div>`;
-}
-
-function regionShopInfo(shop, context) {
-  const { t, lang } = context;
-  const rows = [];
-  if (shop.hours) rows.push(`<p class="rshop-row">${icon("clock")}<span>${escape(shop.hours)}</span></p>`);
-  const range = shopPriceRange(shop, lang);
-  if (range) {
-    const minutes = baseCourseMinutes(shop);
-    rows.push(`<p class="rshop-row">${icon("yen")}<span>${minutes ? `${escape(t("minutesShort", { minutes }))} · ` : ""}${escape(range)}</span></p>`);
-  }
-  const intro = shop.features ? localLabel(shop.features, lang) : "";
-  if (intro) rows.push(`<p class="rshop-row rshop-row--intro">${icon("info")}<span>${escape(intro)}</span></p>`);
-  return rows.length ? `<div class="rshop-info">${rows.join("")}</div>` : "";
-}
-
-function regionShopDeal(shop, context) {
-  const { lang, url } = context;
-  const href = escape(url("shop", { shop: shop.id, tab: "prices" }));
-  for (const event of shop.events ?? []) {
-    const deal = couponDeal(shop, event, lang);
-    if (!deal) continue;
-    const label = deal.label || cleanEventTitle(event.title ?? "");
-    const price = deal.off
-      ? `<strong class="rshop-deal-price">−${escape(currency(deal.off, lang))}</strong>`
-      : `${deal.was ? `<s class="rshop-deal-was">${deal.wasLabel && deal.wasLabel !== deal.label ? `${escape(deal.wasLabel)} ` : ""}${escape(currency(deal.was, lang))}</s>` : ""}
-        <strong class="rshop-deal-price">${escape(currency(deal.price, lang))}</strong>`;
-    return `<a class="rshop-deal" href="${href}" data-route>
-      <span class="rshop-deal-label">${escape(label)}</span>${price}<span class="rshop-deal-arrow" aria-hidden="true">›</span></a>`;
-  }
-  const groups = priceGroups(shop);
-  const base = groups.courses.find((row) => row.price === shop.prices?.course) ?? groups.courses[0];
-  if (!base && !shop.prices?.course) return "";
-  /* Shops without a course table fall back to their listed summary
-     price (the same figure shopPriceRange shows) — still the shop's
-     own data, never an invented course or discount. */
-  const label = base ? localLabel(base.label, lang) : context.t("course");
-  const price = base ? base.price : shop.prices.course;
-  return `<a class="rshop-deal rshop-deal--plain" href="${href}" data-route>
-    <span class="rshop-deal-label">${escape(label)}</span>
-    <strong class="rshop-deal-price">${escape(currency(price, lang))}</strong><span class="rshop-deal-arrow" aria-hidden="true">›</span></a>`;
-}
-
-function regionShopMatrix(shop, roster, context) {
-  const { t, day } = context;
-  const scheduled = roster.some((member) => member.schedule?.weekly || member.schedule?.dates);
-  if (!scheduled) return "";
-  const days = nextDates(day, 3);
-  const dateLabel = (date) => {
-    const [, month, dateNum] = date.split("-").map(Number);
-    return `${month}/${dateNum}`;
-  };
-  const marks = days.map((dayEntry) => {
-    const shifts = roster.map((member) => shiftForDate(member, dayEntry)).filter(Boolean);
-    return AVAIL_BANDS.map(([from, to]) => {
-      const count = shifts.filter((shift) => {
-        if (shift.status === "booked") return false;
-        const start = bandMinutes(shift.start);
-        let end = bandMinutes(shift.end);
-        if (end <= start) end += 1440;
-        return start < to * 60 && end > from * 60;
-      }).length;
-      return count >= 3 ? "◎" : count >= 1 ? "○" : "−";
-    });
-  });
-  return `<div class="rshop-avail"><h4>${icon("calendar")} ${escape(t("availMatrixTitle"))}</h4>
-    <table class="avail-matrix"><thead>
-      <tr><th scope="col"></th>${days.map((dayEntry) => `<th scope="col" colspan="4">${escape(dateLabel(dayEntry.date))}</th>`).join("")}</tr>
-      <tr><th scope="col"></th>${days.map(() => AVAIL_BANDS.map(([from, to]) => `<th scope="col">${String(from).padStart(2, "0")}–${String(to).padStart(2, "0")}</th>`).join("")).join("")}</tr>
-    </thead><tbody><tr><th scope="row">${escape(localLabel(shop.name, context.lang))}</th>
-      ${marks.flatMap((row) => row.map((mark) => `<td class="avail-cell avail-cell--${mark === "◎" ? "many" : mark === "○" ? "some" : "none"}">${mark}</td>`)).join("")}
-    </tr></tbody></table>
-    <p class="avail-legend">${escape(t("availLegend"))}</p></div>`;
-}
-
-function regionShopBlock(shop, roster, context) {
-  const { t, lang, url, wallet } = context;
-  const title = localLabel(shop.name, lang);
-  const kept = wallet.shopFavorites?.includes(shop.id) ?? false;
-  const availPill = shopCastState(shop, context).available
-    ? `<span class="card-earliest card-earliest--available shop-card-avail"><span class="avail-dot" aria-hidden="true"></span>${escape(t("available"))}</span>`
-    : "";
-  return `<li class="shop-card region-shop" data-shop-id="${escape(shop.id)}"><article aria-label="${escape(title)}">
-    <div class="rshop-head">
-      <div class="rshop-title">
-        <h3><a href="${escape(url("shop", { shop: shop.id }))}" data-route>${escape(title)}</a></h3>
-        <p class="rshop-sub">${escape(localLabel(shop.genre, lang))} · ${escape(localLabel(shop.area, lang))}</p>
-      </div>
-      ${availPill}
-      <button type="button" class="button ${kept ? "button--dark" : "button--light"} rshop-keep" data-action="shopKeepToggle"
-        data-shop="${escape(shop.id)}" aria-pressed="${kept}">${kept ? "✓ " : "☆ "}${escape(t(kept ? "keptShop" : "keepShop"))}</button>
-    </div>
-    ${regionShopPhotos(roster, context)}
-    ${regionShopInfo(shop, context)}
-    <div class="rshop-chips">
-      ${shop.reviewCount > 0 ? `<span class="rshop-chip rshop-chip--reviews">${escape(t("reviewsCountChip", { count: shop.reviewCount }))}</span>` : ""}
-      <span class="rshop-chip">${escape(t("countCast", { count: (shop.cast ?? []).length }))}</span>
-      ${shop.reviewCount > 0 ? rating(shop, context) : ""}
-      ${intlBadges(shop, context)}
-    </div>
-    ${regionShopDeal(shop, context)}
-    ${regionShopMatrix(shop, roster, context)}
-  </article></li>`;
-}
-
-function regionShopList(shops, context) {
-  const byId = new Map(context.members.map((member) => [member.id, member]));
-  const rosterOf = (shop) => (shop.cast ?? []).map((id) => byId.get(id)).filter(Boolean);
-  return `<ul class="region-shop-list">${shops.map((shop) => regionShopBlock(shop, rosterOf(shop), context)).join("")}</ul>`;
-}
+/* v75: the portal-style shop block (photos strip, fact rows, chips,
+   coupon strip, availability matrix) is now the shared shopBlockList
+   component in shops.js, so region pages and every other shop
+   listing render shops in exactly the same form. */
 
 /* A district is selected: the pre-v72 filtered view — the district's
    curated cast and its shops. The portal-style top below is the
@@ -280,7 +144,7 @@ function districtRegional(context, { group, prefecture, districts, current }) {
         : `<p class="empty-state">${t("noRegionalCast")}</p>`}
     </section>
     <section class="region-list"><h2>${t("regionalShops")}</h2>
-      ${regionalShops.length ? regionShopList(regionalShops, context)
+      ${regionalShops.length ? shopBlockList(regionalShops, context)
         : `<p class="empty-state">${t("noRegionalShops")}</p>`}
     </section>
     ${otherRegionsSection(context, { group, prefecture })}
@@ -356,7 +220,7 @@ function prefectureTop(context, { group, prefecture, districts }) {
     return `<section class="region-list region-genre"><div class="section-heading-row">
         <h3>${escape(genreDisplayName(slug, sample.genre, lang))} <span class="directory-count">${t("shopCount", { count: genreShopsList.length })}</span></h3>
         <a class="chip" href="${escape(url("combo", { genre: slug, region }))}" data-route>${escape(t("listingComboHeading", { area: areaName, genre: localLabel(sample.genre, lang) }))} ›</a></div>
-      ${regionShopList(genreShopsList, context)}
+      ${shopBlockList(genreShopsList, context)}
     </section>`;
   }).join("") : "";
 
@@ -393,7 +257,7 @@ function prefectureTop(context, { group, prefecture, districts }) {
     ${listingStatsBlock(regionalShops, context)}
     ${districtNav(context, { prefecture, districts, current: null })}
     <section class="region-list region-shops"><div class="section-heading-row"><h2>${t("regionalShops")} <span class="directory-count">${regionalShops.length}</span></h2></div>
-      ${regionalShops.length ? regionShopList(regionalShops, context)
+      ${regionalShops.length ? shopBlockList(regionalShops, context)
         : `<p class="empty-state">${t("noRegionalShops")}</p>`}
     </section>
     ${genreSections}

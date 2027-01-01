@@ -241,36 +241,6 @@ function shopGenreList(shops) {
   return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
 }
 
-/* v66: the hero gains a photo strip assembled from real data only —
-   shop photos first (in recommended order), then the first photo of
-   each cast member belonging to those shops. Decorative: no links. */
-function heroStripPhotos(context) {
-  const picks = [];
-  const seen = new Set();
-  const push = (path) => {
-    if (path && !seen.has(path) && picks.length < 12) { seen.add(path); picks.push(path); }
-  };
-  const ordered = prioritizeShops(context.shops);
-  for (const shop of ordered) {
-    const source = shop.photos.find(photoSource);
-    if (source) push(photoSource(source));
-  }
-  const byId = new Map((context.members ?? []).map((member) => [member.id, member]));
-  for (const shop of ordered) {
-    for (const id of shop.cast ?? []) {
-      const first = byId.get(id)?.media?.photos?.[0];
-      if (first) push(photoThumbSource(first) ?? photoSource(first));
-    }
-  }
-  return picks;
-}
-
-function heroStrip(context) {
-  const picks = heroStripPhotos(context);
-  if (!picks.length) return "";
-  return `<div class="search-hero-strip" aria-hidden="true">${picks.map((path) => `<img src="${escape(path)}" alt="" loading="lazy">`).join("")}</div>`;
-}
-
 /* v66: browse tiles get a media band — a representative photo when the
    data has one, otherwise a designed gradient band carrying the name
    in large type (same visual grammar as the no-photo shop cover). */
@@ -339,7 +309,6 @@ function searchHero(context) {
         <p class="search-hero-privacy">${t("geoPrivacy")}</p>
       </div>
       ${ui.geoStatus === "nearbyFallback" ? `<p class="location-status search-hero-status" role="status">${t("geoFailed")}</p>` : ""}
-      ${heroStrip(context)}
       <div class="search-browse">
         <div class="search-browse-block">
           <h3>${t("searchByArea")}</h3>

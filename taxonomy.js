@@ -3,7 +3,7 @@ import { castCard, sortCastEntries, sortControl } from "./directory.js";
 import { tagLabel } from "./i18n.js";
 import { genreDisplayName, genreIntroBlock } from "./guide.js";
 import { shiftForDate } from "./schedule.js";
-import { listingStatsBlock, localLabel, prioritizeShops, shopCard } from "./shops.js";
+import { listingStatsBlock, localLabel, prioritizeShops, shopBlockList } from "./shops.js";
 
 /* v36: genre and category listing pages. Genres come from the shops'
    `genre` field; categories from the shops' `categories` lists (five
@@ -40,7 +40,7 @@ function shopSection(shopList, context) {
   const { t } = context;
   if (!shopList.length) return "";
   return `<section class="region-list taxonomy-shops"><h2>${t("shops")} <span class="directory-count">${shopList.length}</span></h2>
-    <ul class="shop-grid v4-shop-grid">${prioritizeShops(shopList).map((shop) => shopCard(shop, context)).join("")}</ul>
+    ${shopBlockList(prioritizeShops(shopList), context)}
   </section>`;
 }
 

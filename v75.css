@@ -1,0 +1,49 @@
+/* v75: one shop-listing form everywhere, and the home hero loses
+   its photo strip.
+   1. The portal shop block (v73, strip form since v74) is now the
+      shared component behind every shop listing — region pages, the
+      shops search view, genre / category / combo pages, the home
+      featured section and shop pages' related shops (shops.js
+      shopBlockList). The rules below only add the breathing room
+      those new contexts need; the block itself keeps the v73/v74
+      styling.
+   2. The shop detail page's own photo strip (.shop-photos-strip,
+      a grid since v35) takes the same one-row horizontal-scroll
+      form as the block's strip.
+   3. The v66 hero photo strip is removed from the home page
+      (nameless photos with no context read as decoration), so the
+      hero closes up the space it occupied. */
+
+/* 1. Block-list spacing in its new contexts. */
+.shops-page .region-shop-list { margin-top: 16px; }
+.featured-shops .region-shop-list,
+.taxonomy-shops .region-shop-list,
+.shop-related .region-shop-list { margin-top: 12px; }
+
+/* 2. Shop detail photos: one row, fixed tiles, sideways scroll. */
+.shop-photos-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 8px;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, .28) transparent;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.shop-photos-strip::-webkit-scrollbar { height: 4px; }
+.shop-photos-strip::-webkit-scrollbar-track { background: transparent; }
+.shop-photos-strip::-webkit-scrollbar-thumb { background: rgba(17, 17, 17, .25); border-radius: 2px; }
+.shop-photos-strip > .photo {
+  flex: 0 0 168px;
+  scroll-snap-align: start;
+}
+@media (min-width: 880px) {
+  .shop-photos-strip > .photo { flex-basis: 232px; }
+}
+
+/* 3. Hero without the strip: tighter bottom edge. */
+.search-hero { padding-bottom: 14px; }
+.search-browse { margin-top: 12px; }
