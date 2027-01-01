@@ -36,3 +36,10 @@
   overflow: hidden;
   scroll-snap-align: start;
 }
+
+/* The intro fact row is nowrap + ellipsis by design (v73), but as a
+   flex/grid child it refuses to shrink below its text width and
+   pushes the whole page sideways. Let it shrink so the ellipsis
+   actually applies. */
+.rshop-info, .rshop-row { min-width: 0; }
+.rshop-row > span { min-width: 0; }
