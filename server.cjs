@@ -27,6 +27,21 @@ const server = http.createServer((req, res) => {
   const file = path.join(root, urlPath);
   if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
   fs.stat(file, (err, stat) => {
+    if (!err && stat.isDirectory()) {
+      /* v73: directory URLs (/admin/ etc.) serve their index.html,
+         matching how the production hosting behaves. */
+      const indexFile = path.join(file, "index.html");
+      fs.stat(indexFile, (indexErr, indexStat) => {
+        if (indexErr || !indexStat.isFile()) {
+          res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+          res.end("404: " + urlPath);
+          return;
+        }
+        res.writeHead(200, { "content-type": types[".html"], "cache-control": "no-store" });
+        fs.createReadStream(indexFile).pipe(res);
+      });
+      return;
+    }
     if (err || !stat.isFile()) {
       res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
       res.end("404: " + urlPath);

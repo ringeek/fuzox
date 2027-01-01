@@ -331,8 +331,6 @@ function mobileNav({ t, view, wallet }) {
 
 function innerPage(context) {
   const { t, copy, view, loadError } = context;
-  // v16: Cast Jobs (recruitment) is Japanese-only; other locales fall back to the feed.
-  if (view === "recruitment" && context.lang !== "ja") return feedPage({ ...context, view: "today" });
   if (legalPages.includes(view)) {
     return `<main id="main" class="container content-page">
       ${breadcrumbs(context, [homeSegment(context), [null, t(view)]])}
@@ -347,6 +345,11 @@ function innerPage(context) {
       ${failed ? `<button type="button" class="button button--dark" data-action="retry">${t("retry")}</button>` : ""}
     </div></main>`;
   }
+  /* v16: Cast Jobs (recruitment) is Japanese-only; other locales fall back
+     to the feed. v73: this fallback sits below the data guard — it renders
+     the home feed, which needs the core tier (regionGroups etc.); running
+     it before the guard crashed a cold direct load with a white screen. */
+  if (view === "recruitment" && context.lang !== "ja") return feedPage({ ...context, view: "today" });
   if (view === "roster") return rosterPage(context);
   if (guideViews.includes(view)) return guidePage(context);
   if (taxonomyViews.includes(view)) return taxonomyPage(context);

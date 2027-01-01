@@ -109,7 +109,10 @@ function gxCard({ theme, title, sub, members, poolKey, castMember, context }) {
     : members.some((candidate) => stockFor(candidate, wallet) > 0) && wallet.points >= drawCost;
   const photos = castMember
     ? (() => { const own = castMember.media.photos.map(photoSource).filter(Boolean);
-        if (!own.length) own.push(noPhoto);
+        /* v73: the fallback must be a resolved asset URL like the mapped
+           entries — pushing the bare file name made the browser request
+           /NOPHOTO-01.jpg from the page root (404). */
+        if (!own.length) own.push(photoSource(noPhoto));
         while (own.length && own.length < 3) own.push(own[own.length % own.length]);
         return own.slice(0, 3).map((src, index) => `<img class="gx-tilt gx-tilt--${index}" src="${escape(src)}" alt="" loading="lazy" decoding="async">`).join(""); })()
     : tiltedPhotos(members, context);
@@ -190,7 +193,7 @@ export function gachaPage(context) {
         </div>
       </div>
       ${featured ? `<a class="gx-hero-feature" href="${escape(url("detail", { cast: featured.id }))}" data-route>
-        ${photo({ src: featured.media.photos.map(photoSource).find(Boolean) ?? noPhoto, alt: personName(featured, lang), label: t("photo"), shape: "square" })}
+        ${photo({ src: featured.media.photos.find((name) => photoSource(name)) ?? noPhoto, alt: personName(featured, lang), label: t("photo"), shape: "square" })}
         <span>${escape(personName(featured, lang))}</span>
       </a>` : ""}
     </section>

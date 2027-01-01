@@ -4,7 +4,7 @@ import { castRankCard } from "./ranking.js";
 import { diaryFeed } from "./diary.js";
 import { castCard, isAvailableNow, sortCastEntries, sortControl } from "./directory.js";
 import { shopCourseGachaSection } from "./course-gacha.js";
-import { shiftForDate, shiftStatus } from "./schedule.js";
+import { shiftForDate } from "./schedule.js";
 import { areaLabel, optionLabel, trField } from "./i18n.js";
 import { shopContactRows } from "./contact.js";
 import { genreDisplayName, genreTagline } from "./guide.js";
@@ -751,8 +751,13 @@ function managerPicks(cast, context) {
 }
 
 function availableNow(cast, context, shopId) {
-  const { t, day } = context;
-  const ready = cast.filter(({ shift }) => shift && shiftStatus(shift, day.time).key === "available");
+  const { t } = context;
+  /* v73: count with the shared isAvailableNow helper (the pill's own
+     logic) — the old shiftStatus check read overnight shifts
+     (end <= start, e.g. 15:00-01:00) as ended in the evening, so the
+     heading count disagreed with the green pills on the same page
+     (the v52 residual). */
+  const ready = cast.filter(({ member, shift }) => isAvailableNow(member, shift, context));
   if (!ready.length) return "";
   const limited = limitedPickCards(ready, `now:${shopId}`, context, "now-strip", 9);
   return `<section class="region-list shop-sokuhime"><h2>${t("availableNow")} <span class="directory-count">${ready.length}</span></h2>

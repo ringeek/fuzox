@@ -100,6 +100,7 @@ const STR = {
     aiUnconnected: "AI整形サービスは未接続です。実接続にはバックエンドが別途必要です（APIキーは公開サイトに置けないため）。上の「整える」は今すぐ使えます。",
     notices: "お知らせ", noticesEmpty: "新しいお知らせはありません。", markRead: "すべて既読",
     noticeReview: (title) => `新しい口コミが届きました：「${title}」`,
+    noticeReviewNoTitle: "新しい口コミが届きました",
     noticeDiaryLike: (title) => `日記「${title}」にいいねがつきました`,
     distTitle: "評価の分布", recentTitle: "直近の口コミ", calTitle: "出勤カレンダー（今月）",
     trendTitle: "日記投稿の推移（直近7日）", calNote: "※ ピンクの日は週間スケジュールの出勤日です。●＝出勤希望／×＝休み希望",
@@ -195,6 +196,7 @@ const STR = {
     aiUnconnected: "The AI polishing service is not connected yet. Connecting it needs a separate backend (an API key cannot be placed on a public site). The “Polish” button above works right now.",
     notices: "Notices", noticesEmpty: "No new notices.", markRead: "Mark all read",
     noticeReview: (title) => `New review arrived: "${title}"`,
+    noticeReviewNoTitle: "New review arrived",
     noticeDiaryLike: (title) => `Your diary "${title}" got a like`,
     distTitle: "Rating breakdown", recentTitle: "Latest reviews", calTitle: "Shift calendar (this month)",
     trendTitle: "Diary posts (last 7 days)", calNote: "* Pink days are workdays in your weekly schedule. ● = wants to work / × = wants off",
@@ -493,7 +495,7 @@ function syncNotices() {
       seen.add(k);
       store.list.unshift({
         id: "N-" + Date.now() + "-" + k, kind: "review",
-        text: t().noticeReview(r.title || ""), at: new Date().toISOString(), read: false,
+        text: r.title ? t().noticeReview(r.title) : t().noticeReviewNoTitle, at: new Date().toISOString(), read: false,
       });
     }
   }
