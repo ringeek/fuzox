@@ -136,7 +136,7 @@ function regionShopPhotos(roster, context) {
   const { lang, url } = context;
   const withPhotos = roster.filter((member) => (member.media?.photos ?? []).some((name) => photoSource(name)));
   if (!withPhotos.length) return "";
-  const tiles = withPhotos.slice(0, 6).map((member) => {
+  const tiles = withPhotos.slice(0, 12).map((member) => {
     const name = member.media.photos.find((photoName) => photoSource(photoName));
     const src = photoThumbSource(name) ?? photoSource(name);
     return `<a class="rshop-photo" href="${escape(url("detail", { cast: member.id }))}" data-route>

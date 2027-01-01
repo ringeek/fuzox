@@ -1,0 +1,38 @@
+/* v74: region shop photos become a single-row horizontal scroll
+   strip. User feedback on v73: the SP 3-column / PC 6-column grid
+   looked stretched and sparse on PC. Now the same shape on SP and
+   PC — fixed-size tiles in one row, anything past the edge scrolls
+   sideways. The scrollbar stays thin and quiet. */
+
+/* The shop block sits in a grid list and is itself a grid
+   (.shop-card sets justify-items:start, which shrink-wraps the
+   article to its widest content). Stretch the article back to the
+   block width and let it shrink below content size, so the flex
+   strip scrolls inside the block instead of stretching it. */
+.region-shop { min-width: 0; justify-items: stretch; }
+.region-shop > article { min-width: 0; }
+
+.rshop-photos {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  gap: 6px;
+  margin-top: 12px;
+  padding-bottom: 6px;
+  border-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 17, 17, .28) transparent;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.rshop-photos::-webkit-scrollbar { height: 4px; }
+.rshop-photos::-webkit-scrollbar-track { background: transparent; }
+.rshop-photos::-webkit-scrollbar-thumb { background: rgba(17, 17, 17, .25); border-radius: 2px; }
+.rshop-photo {
+  flex: 0 0 118px;
+  aspect-ratio: 3 / 4;
+  border-radius: 8px;
+  overflow: hidden;
+  scroll-snap-align: start;
+}
