@@ -5544,83 +5544,33 @@ a.card-shift--link:hover { color: var(--pink); }
 .shop-book-shift { color: var(--muted); font-size: .82rem; }
 .shop-book-row .button { flex: 0 0 auto; }
 
-/* ===== v77.css ===== */
-/* FUZOX v77: feed-first top page (user decision, 2027-01-02).
-   - The v64 search hero (title, copy, chip-radio form, browse tiles)
-     is compressed into a slim search band: one keyword row plus small
-     count-bearing area / genre chips on single scrollable lines.
-   - The home feed stream leads with the shorts strip; today's casts
-     and the newest diary posts follow in the same column.
-   The old hero / tile rules stay in v64–v66.css unused by the home
-   page (the shops view keeps its own panel); nothing else restyles. */
+/* ===== v78.css ===== */
+/* FUZOX v78: top page returns to the v76 layout (the v77 feed-first
+   rebuild went too far — user feedback, 2027-01-02); the only change
+   kept is in the search hero: "search from current location" becomes
+   the hero's primary action. The locate button moves above the search
+   form as a full-width primary button, and the saved region (the
+   geolocation result in fuzox.geo.v1) stays the default area. The
+   v65 chip that sat under the form is gone; its current-location
+   label, privacy note and fallback status live in the new block. */
 
-/* --- slim search band --- */
-.search-band {
-  background: var(--pink-soft);
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0 10px;
-}
-.search-band-inner { display: grid; gap: 8px; }
-.search-band-form { display: flex; gap: 8px; }
-.search-band-keyword { flex: 1 1 auto; min-width: 0; }
-.search-band-keyword input[type="search"] {
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid #cbc6d0;
-  border-radius: 7px;
-  background: white;
-  color: var(--black);
-}
-.search-band-button { flex: 0 0 auto; min-height: 42px; }
-
-.band-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.band-row-label {
-  flex: 0 0 auto;
-  color: #4c4750;
-  font-size: .78rem;
-  font-weight: 850;
-  letter-spacing: .05em;
-}
-.band-chips {
-  display: flex;
+.search-hero-locate-main {
+  display: grid;
   gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  padding-bottom: 2px;
+  margin: 0 0 16px;
 }
-.band-chip { min-height: 34px; padding: 4px 11px; font-size: .8rem; gap: 6px; }
-.band-chip-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  padding: 1px 5px;
-  border-radius: 99px;
-  background: var(--pink-soft);
-  color: var(--pink-ink);
-  font-size: .72rem;
-  font-weight: 850;
+.search-hero-locate-button {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
 }
-.band-chips .area-picker-toggle { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
-
-.search-band-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 14px;
-  margin: 0;
+.search-hero-locate-main .search-hero-current {
+  text-align: center;
 }
-.search-band-link { color: var(--pink-ink); font-size: .85rem; font-weight: 800; }
-.search-band-links .chip { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
-.search-band-current { color: var(--black); font-size: .85rem; font-weight: 900; }
-.search-band-privacy { margin: 0; color: var(--muted); font-size: .76rem; font-weight: 700; }
-.search-band-status { margin: 0; }
-
-/* --- home feed stream --- */
-.home-feed { display: grid; gap: 6px; }
-.home-diary { padding-block: 11px; }
-.home-diary .feed-strip-title { margin-bottom: 6px; }
-.home-diary .feed-strip-title h2 { margin: 0; font-size: .99rem; }
+.search-hero-locate-main .search-hero-privacy {
+  text-align: center;
+}
+.search-hero-locate-main .search-hero-status {
+  margin: 2px 0 0;
+  text-align: center;
+}

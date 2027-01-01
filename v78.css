@@ -1,0 +1,29 @@
+/* FUZOX v78: top page returns to the v76 layout (the v77 feed-first
+   rebuild went too far — user feedback, 2027-01-02); the only change
+   kept is in the search hero: "search from current location" becomes
+   the hero's primary action. The locate button moves above the search
+   form as a full-width primary button, and the saved region (the
+   geolocation result in fuzox.geo.v1) stays the default area. The
+   v65 chip that sat under the form is gone; its current-location
+   label, privacy note and fallback status live in the new block. */
+
+.search-hero-locate-main {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.search-hero-locate-button {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.05rem;
+}
+.search-hero-locate-main .search-hero-current {
+  text-align: center;
+}
+.search-hero-locate-main .search-hero-privacy {
+  text-align: center;
+}
+.search-hero-locate-main .search-hero-status {
+  margin: 2px 0 0;
+  text-align: center;
+}
