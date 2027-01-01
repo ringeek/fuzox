@@ -1,0 +1,79 @@
+/* FUZOX v77: feed-first top page (user decision, 2027-01-02).
+   - The v64 search hero (title, copy, chip-radio form, browse tiles)
+     is compressed into a slim search band: one keyword row plus small
+     count-bearing area / genre chips on single scrollable lines.
+   - The home feed stream leads with the shorts strip; today's casts
+     and the newest diary posts follow in the same column.
+   The old hero / tile rules stay in v64–v66.css unused by the home
+   page (the shops view keeps its own panel); nothing else restyles. */
+
+/* --- slim search band --- */
+.search-band {
+  background: var(--pink-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0 10px;
+}
+.search-band-inner { display: grid; gap: 8px; }
+.search-band-form { display: flex; gap: 8px; }
+.search-band-keyword { flex: 1 1 auto; min-width: 0; }
+.search-band-keyword input[type="search"] {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #cbc6d0;
+  border-radius: 7px;
+  background: white;
+  color: var(--black);
+}
+.search-band-button { flex: 0 0 auto; min-height: 42px; }
+
+.band-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.band-row-label {
+  flex: 0 0 auto;
+  color: #4c4750;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .05em;
+}
+.band-chips {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+.band-chip { min-height: 34px; padding: 4px 11px; font-size: .8rem; gap: 6px; }
+.band-chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: var(--pink-soft);
+  color: var(--pink-ink);
+  font-size: .72rem;
+  font-weight: 850;
+}
+.band-chips .area-picker-toggle { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
+
+.search-band-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 14px;
+  margin: 0;
+}
+.search-band-link { color: var(--pink-ink); font-size: .85rem; font-weight: 800; }
+.search-band-links .chip { min-height: 34px; padding: 4px 12px; font-size: .8rem; }
+.search-band-current { color: var(--black); font-size: .85rem; font-weight: 900; }
+.search-band-privacy { margin: 0; color: var(--muted); font-size: .76rem; font-weight: 700; }
+.search-band-status { margin: 0; }
+
+/* --- home feed stream --- */
+.home-feed { display: grid; gap: 6px; }
+.home-diary { padding-block: 11px; }
+.home-diary .feed-strip-title { margin-bottom: 6px; }
+.home-diary .feed-strip-title h2 { margin: 0; font-size: .99rem; }

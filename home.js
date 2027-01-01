@@ -1,12 +1,12 @@
-import { clipStrip, clipWall } from "./clips.js";
-import { assetURL, breadcrumbs, dateLabel, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, photoSource, photoThumbSource, shopBracket } from "./components.js";
+import { clipStrip } from "./clips.js";
+import { assetURL, breadcrumbs, dateLabel, escape, genreSlugOf, homeSegment, icon, memberShop, pageTitle, personName, photo, shopBracket } from "./components.js";
 import { areas, castCard, faq } from "./directory.js";
-import { diaryPage } from "./diary.js";
+import { diaryFeed, diaryPage } from "./diary.js";
 import { nextDates, shiftForDate, shiftStatus } from "./schedule.js";
 import { defaultRegion } from "./location.js";
 import { rankingPage } from "./ranking.js";
-import { featuredShopSection, localLabel, prioritizeShops } from "./shops.js";
-import { genreDisplayName, genreTagline } from "./guide.js";
+import { featuredShopSection, localLabel } from "./shops.js";
+import { genreDisplayName } from "./guide.js";
 import { areaPicker, areaPickerToggle } from "./area-picker.js";
 
 export const feedViews = ["today", "diary", "ranking", "goods", "recruitment", "partner"];
@@ -226,7 +226,9 @@ export function homeDate(context) {
 /* v64: the home page leads with a portal-style search hero — prefecture,
    genre and keyword in one form — followed by browse tiles for the
    prefectures and genres that actually have shops. Every option and
-   count comes from shops.json; nothing is listed that has no shop. */
+   count comes from shops.json; nothing is listed that has no shop.
+   v77: the hero and its browse tiles are replaced by the slim search
+   band below (searchBand); these data helpers carry over unchanged. */
 function shopPrefectures(context) {
   const live = new Set(context.shops.map((shop) => shop.prefecture));
   return context.regionGroups.flatMap((group) => group.prefectures).filter(({ id }) => live.has(id));
@@ -241,102 +243,91 @@ function shopGenreList(shops) {
   return [...bySlug.entries()].map(([slug, labels]) => ({ slug, labels }));
 }
 
-/* v66: browse tiles get a media band — a representative photo when the
-   data has one, otherwise a designed gradient band carrying the name
-   in large type (same visual grammar as the no-photo shop cover). */
-function tileMedia(path, label) {
-  return `<span class="search-tile-media">${path
-    ? `<img src="${escape(path)}" alt="" loading="lazy">`
-    : `<span class="search-tile-cover">${escape(label)}</span>`}</span>`;
-}
-
-function searchHero(context) {
+/* v77: the v64 search hero and its browse tiles are compressed into a
+   slim search band. One keyword row (the same shopSearch form and
+   handler as before), then small count-bearing chips for the
+   prefectures and genres that actually have shops — every option and
+   count still comes from shops.json. The 47-prefecture picker, the
+   geolocation button, the cast-search link and the first-timer guide
+   link all stay reachable from the band in compact form. */
+function searchBand(context) {
   const { t, lang, url, shops, ui, preferredRegion } = context;
   const prefectures = shopPrefectures(context);
   const genres = shopGenreList(shops);
   const inPrefecture = (id) => shops.filter((shop) => shop.prefecture === id).length;
   const inGenre = (slug) => shops.filter((shop) => genreSlugOf(shop) === slug).length;
-  /* v66: representative photos for the browse tiles — a shop photo from
-     the prefecture / genre first, then a cast photo from the area. */
-  const prefecturePhoto = (id) => {
-    const shop = prioritizeShops(shops.filter((item) => item.prefecture === id))
-      .find((item) => item.photos.find(photoSource));
-    if (shop) return photoSource(shop.photos.find(photoSource));
-    const member = (context.members ?? []).find((item) => item.area === id && item.media?.photos?.[0]);
-    return member ? (photoThumbSource(member.media.photos[0]) ?? photoSource(member.media.photos[0])) : null;
-  };
-  const genrePhoto = (slug) => {
-    const shop = prioritizeShops(shops.filter((item) => genreSlugOf(item) === slug))
-      .find((item) => item.photos.find(photoSource));
-    return shop ? photoSource(shop.photos.find(photoSource)) : null;
-  };
-  /* v65: the hero's area select starts from the saved preferred region
-     (the geolocation result, a manual pick, or the default region). */
+  /* The picker's current selection starts from the saved preferred
+     region (geolocation result, a manual pick, or the default). */
   const initialRegion = prefectures.some(({ id }) => id === preferredRegion) ? preferredRegion : "";
-  return `<section class="search-hero">
-    <div class="container search-hero-inner">
-      <h2 class="search-hero-title">${t("searchHeroTitle")}</h2>
-      <p class="search-hero-copy">${t("searchHeroCopy")}</p>
-      <form class="search-hero-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
-        <fieldset class="hero-chip-group">
-          <legend>${t("area")}</legend>
-          <div class="chip-row">
-            <label class="chip-radio"><input type="radio" name="region" value="" ${initialRegion ? "" : "checked"}><span class="chip">${t("allAreas")}</span></label>
-            ${prefectures.map((item) => `<label class="chip-radio"><input type="radio" name="region" value="${item.id}" ${item.id === initialRegion ? "checked" : ""}><span class="chip">${escape(localLabel(item.name, lang))}</span></label>`).join("")}
-          </div>
-        </fieldset>
-        <div class="hero-area-more">
-          ${areaPickerToggle(context, "hero")}
-          ${areaPicker(context, { key: "hero", current: initialRegion, hrefFor: (id) => url("shops", { region: id }) })}
-        </div>
-        <fieldset class="hero-chip-group">
-          <legend>${t("genre")}</legend>
-          <div class="chip-row">
-            <label class="chip-radio"><input type="radio" name="genre" value="" checked><span class="chip">${t("allGenres")}</span></label>
-            ${genres.map(({ slug, labels }) => `<label class="chip-radio"><input type="radio" name="genre" value="${slug}"><span class="chip chip--explained"><span class="chip-main">${escape(genreDisplayName(slug, labels, lang))}</span>${genreTagline(slug, lang) ? `<span class="chip-sub">${escape(genreTagline(slug, lang))}</span>` : ""}</span></label>`).join("")}
-          </div>
-        </fieldset>
-        <div class="search-hero-keyrow">
-          <label class="field search-hero-keyword">${t("shopKeyword")}<input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
-          <button class="button button--primary search-hero-button" type="submit">${t("searchShops")}</button>
-        </div>
+  return `<section class="search-band">
+    <div class="container search-band-inner">
+      <form class="search-band-form" data-form="shopSearch" role="search" aria-label="${t("shopSearch")}">
+        <label class="search-band-keyword"><span class="sr-only">${t("shopKeyword")}</span>
+          <input type="search" name="keyword" maxlength="60" placeholder="${escape(t("shopKeywordPlaceholder"))}"></label>
+        <button class="button button--primary search-band-button" type="submit">${t("searchShops")}</button>
       </form>
-      <p class="search-hero-castrow"><a class="search-hero-cast" href="${escape(url("roster"))}" data-route>${t("searchByCast")} ›</a>
-        <a class="search-hero-guide" href="${escape(url("guide"))}" data-route>${t("firstTimeCta")} ›</a></p>
-      <div class="search-hero-locate">
+      <div class="band-row">
+        <span class="band-row-label" id="band-area-label">${t("searchByArea")}</span>
+        <div class="band-chips" role="group" aria-labelledby="band-area-label">
+          ${prefectures.map((item) => `<a class="chip band-chip" href="${escape(url("shops", { region: item.id }))}" data-route>${escape(localLabel(item.name, lang))}<span class="band-chip-count">${inPrefecture(item.id)}</span></a>`).join("")}
+          ${areaPickerToggle(context, "band")}
+        </div>
+      </div>
+      ${areaPicker(context, { key: "band", current: initialRegion, hrefFor: (id) => url("shops", { region: id }) })}
+      <div class="band-row">
+        <span class="band-row-label" id="band-genre-label">${t("searchByGenre")}</span>
+        <div class="band-chips" role="group" aria-labelledby="band-genre-label">
+          ${genres.map(({ slug, labels }) => `<a class="chip band-chip" href="${escape(url("shops", { genre: slug }))}" data-route>${escape(genreDisplayName(slug, labels, lang))}<span class="band-chip-count">${inGenre(slug)}</span></a>`).join("")}
+        </div>
+      </div>
+      <p class="search-band-links">
+        <a class="search-band-link" href="${escape(url("roster"))}" data-route>${t("searchByCast")} ›</a>
+        <a class="search-band-link" href="${escape(url("guide"))}" data-route>${t("firstTimeCta")} ›</a>
         <button type="button" class="chip" data-action="locate" ${ui.locating ? "disabled" : ""}>${t(ui.locating ? "locating" : "nearby")}</button>
-        ${ui.geoStatus === "nearbyResult" && ui.geoArea ? `<span class="search-hero-current">${t("currentLocation", { area: t(ui.geoArea) })}</span>` : ""}
-        <p class="search-hero-privacy">${t("geoPrivacy")}</p>
-      </div>
-      ${ui.geoStatus === "nearbyFallback" ? `<p class="location-status search-hero-status" role="status">${t("geoFailed")}</p>` : ""}
-      <div class="search-browse">
-        <div class="search-browse-block">
-          <h3>${t("searchByArea")}</h3>
-          <div class="search-tiles">${prefectures.map((item) => `<a class="search-tile" href="${escape(url("shops", { region: item.id }))}" data-route>
-            ${tileMedia(prefecturePhoto(item.id), localLabel(item.name, lang))}
-            <span class="search-tile-body"><strong>${escape(localLabel(item.name, lang))}</strong><span>${t("shopCount", { count: inPrefecture(item.id) })}</span></span></a>`).join("")}</div>
-        </div>
-        <div class="search-browse-block">
-          <h3>${t("searchByGenre")}</h3>
-          <div class="search-tiles">${genres.map(({ slug, labels }) => `<a class="search-tile" href="${escape(url("shops", { genre: slug }))}" data-route>
-            ${tileMedia(genrePhoto(slug), localLabel(labels, lang))}
-            <span class="search-tile-body"><strong>${escape(genreDisplayName(slug, labels, lang))}</strong><span>${t("shopCount", { count: inGenre(slug) })}</span>${genreTagline(slug, lang) ? `<span class="search-tile-tagline">${escape(genreTagline(slug, lang))}</span>` : ""}</span></a>`).join("")}</div></div>
-        </div>
-      </div>
+        ${ui.geoStatus === "nearbyResult" && ui.geoArea ? `<span class="search-band-current">${t("currentLocation", { area: t(ui.geoArea) })}</span>` : ""}
+      </p>
+      <p class="search-band-privacy">${t("geoPrivacy")}</p>
+      ${ui.geoStatus === "nearbyFallback" ? `<p class="location-status search-band-status" role="status">${t("geoFailed")}</p>` : ""}
     </div>
   </section>`;
 }
 
+/* v77: the home feed's diary block — the newest photo-diary posts,
+   rendered with the diary page's own card component. Post dates are
+   "MM/DD HH:MM" strings, so a descending string sort is chronological
+   within the dataset (the same property diary.js relies on). */
+function latestDiarySection(context) {
+  const posts = [...(context.diary ?? [])]
+    .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  if (!posts.length) return "";
+  return `<section class="home-diary">
+    <div class="feed-strip-title"><h2>${context.t("diaryTitle")}</h2>
+      <a href="${escape(context.url("diary"))}" data-route>${context.t("diary")} ›</a></div>
+    ${diaryFeed(posts, context, "h3")}
+  </section>`;
+}
+
+/* v77: the top page is rebuilt feed-first (user decision, 2027-01-02).
+   The slim search band sits on top; the first thing in the feed stream
+   is the shorts strip, then today's casts (the existing filter
+   controls + cast feed, whose slots still carry the featured-shops
+   block and promos), then the newest diary posts, then the promo
+   carousel.
+   Everything the old layout had stays reachable — only the order and
+   the compression changed. */
 function home(context) {
   const { dates, selectedDay } = homeDate(context);
   return `<main id="main" class="home-page"><h1 id="page-title" class="sr-only" tabindex="-1">${context.t("feed")}</h1>
-    ${searchHero(context)}
-    ${clipWall(context)}
+    ${searchBand(context)}
     <div class="container feed-container">
       ${breadcrumbs(context, [[null, context.t("home")]])}
-      ${carousel(context)}
-      ${filterControls(context, dates, selectedDay)}
-      <div id="home-list">${homeCards(context, selectedDay)}</div>
+      <div class="home-feed">
+        ${clipStrip(context)}
+        ${filterControls(context, dates, selectedDay)}
+        <div id="home-list">${homeCards(context, selectedDay)}</div>
+        ${latestDiarySection(context)}
+        ${carousel(context)}
+      </div>
       <p class="time-note">${context.t("listedTimeZone")}</p>
       ${faq(context)}
       <a class="back-link columns-home-link" href="${escape(context.url("columns"))}" data-route>${context.t("columns")} ›</a>

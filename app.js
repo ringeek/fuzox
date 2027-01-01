@@ -473,6 +473,10 @@ function viewDataNeeds(view = route.view) {
   if (["region", "genre", "category", "combo"].includes(view)) needs.push("diary");
   if (view === "shop") needs.push("shop-content");
   if (view === "diary" || view === "diarypost") needs.push("diary");
+  /* v77: the rebuilt home feed shows the newest diary posts, so the
+     top page joins the diary lazy tier (one extra request; core tier
+     unchanged). */
+  if (view === "today") needs.push("diary");
   if (view === "columns" || view === "column") needs.push("columns");
   return needs;
 }
